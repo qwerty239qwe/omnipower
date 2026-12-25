@@ -1,0 +1,130 @@
+"""What a pilot table says about one layer."""
+
+import numpy as np
+from scipy import stats
+
+from .layers import require
+
+
+def _name_columns(bad, ids):
+    names = [str(ids[k]) if ids else f"number {k + 1}" for k in np.flatnonzero(bad)]
+    return ", ".join(names[:5]) + (f" and {len(names) - 5} more" if len(names) > 5 else "")
+
+
+def check_columns(bad, ids, message):
+    require(not bad.any(), f"{message}: column(s) {_name_columns(bad, ids)}")
+
+
+def check_order(table, labels, name):
+    """Two pandas objects must list the same samples in the same order."""
+    if hasattr(table, "columns") and hasattr(labels, "index") and not callable(labels.index):
+        require(list(table.index) == list(labels.index),
+                f"{name} must list the samples in the same order as the pilot, with the same "
+                f"index; try {name}.loc[table.index]")
+
+
+def _any_missing(labels):
+    return any(g is None or str(g) in ("", "nan", "NaN", "<NA>", "NaT") for g in labels)
+
+
+def read_table(table, groups):
+    """Values (samples x features), column IDs or None, and each sample's group number."""
+    ids = tuple(map(str, table.columns)) if hasattr(table, "columns") else None
+    try:
+        values = np.asarray(table, float)
+    except (TypeError, ValueError):
+        raise ValueError("the pilot must hold only numbers, samples in rows and features in "
+                         "columns; move sample IDs and metadata out of it") from None
+    require(values.ndim == 2 and values.shape[1], "the pilot must be a table: samples x features")
+    require(len(values) >= 4, f"the pilot needs at least 4 samples, got {len(values)}")
+    check_columns(~np.isfinite(values).all(0), ids,
+                  "the pilot has missing or infinite values; fill them in or drop the features")
+    if groups is None:
+        return values, ids, np.zeros(len(values), int)
+    check_order(table, groups, "groups")
+    groups = np.asarray(groups, object)
+    require(not _any_missing(groups.ravel()), "groups has missing labels")
+    require(groups.shape == (len(values),),
+            f"groups must have one label per sample ({len(values)})")
+    names, index, sizes = np.unique(groups.astype(str), return_inverse=True, return_counts=True)
+    require((sizes > 1).all(), f"group '{names[np.argmin(sizes)]}' has only one sample")
+    require(len(values) - len(names) >= 3, "too few samples for this many groups")
+    return values, ids, index
+
+
+def control_rows(groups, control, n):
+    """Which samples are the controls; all of them if no control label is given."""
+    if control is None:
+        return np.ones(n, bool)
+    require(groups is not None, "control names one of the groups, so give groups too")
+    # Labels 0 and 1 may have become 0.0 and 1.0 in pandas, hence both comparisons.
+    labels = list(np.asarray(groups, object))
+    rows = np.array([bool(g == control) or str(g) == str(control) for g in labels])
+    require(rows.any(), f"no sample is in the control group {control!r}; the groups are "
+                        + ", ".join(sorted({repr(str(g)) for g in labels})[:10]))
+    return rows
+
+
+def pair_rows(table, groups, person):
+    """Row numbers of each person's two visits, or None without person."""
+    if person is None:
+        return None
+    require(groups is not None, "with person, give groups too: which visit each sample is from")
+    check_order(table, person, "person")
+    require(not _any_missing(np.asarray(person, object).ravel()), "person has missing labels")
+    who, visit = (np.asarray(v, object).astype(str) for v in (person, groups))
+    require(who.shape == visit.shape == (len(table),),
+            f"person must have one label per sample ({len(table)})")
+    visits = np.unique(visit)
+    require(len(visits) == 2, f"with person, groups must have two labels, got {len(visits)}")
+    people = np.unique(who)
+    rows = [{p: k for k, p in enumerate(who) if visit[k] == v} for v in visits]
+    odd = [p for p in people if (who == p).sum() != 2 or any(p not in r for r in rows)]
+    require(not odd, "each person must appear once in each group; not so for "
+                     + ", ".join(odd[:5]))
+    require(len(people) >= 4, f"the pilot needs at least 4 people, got {len(people)}")
+    return tuple(np.array([r[p] for p in people]) for r in rows)
+
+
+def group_sums(values, index):
+    """Sum over each sample's own group, one row per sample."""
+    sums = np.zeros((index.max() + 1, *values.shape[1:]))
+    np.add.at(sums, index, values)
+    return sums[index]
+
+
+def group_sizes(index):
+    return np.bincount(index)[index][:, None]
+
+
+def check_variation(residuals, scale, ids):
+    check_columns(np.abs(residuals).max(0) <= 1e-12 * scale, ids,
+                  "no variation between samples (within groups, if given); drop the features")
+
+
+def remove_groups(values, index):
+    """Each value minus the mean of its group."""
+    return values - group_sums(values, index) / group_sizes(index)
+
+
+def pooled_sd(residuals, index):
+    return np.sqrt((residuals**2).sum(0) / (len(residuals) - index.max() - 1))
+
+
+def correlation_factor(residuals):
+    """(F, shrink): correlations are (1 - shrink) * F.T @ F off the diagonal.
+
+    Uses normal scores. Small pilots give wild correlations, so they are pulled towards
+    zero by the Schafer-Strimmer amount. None if there is a single feature.
+    """
+    m, p = residuals.shape
+    if p == 1:
+        return None
+    f = stats.norm.ppf((stats.rankdata(residuals, axis=0) - 0.5) / m)
+    f -= f.mean(0)
+    f /= np.sqrt((f**2).sum(0))
+    total = max(((f @ f.T)**2).sum() - p, 1e-12)            # sum of r**2 over i != j
+    z = f * np.sqrt(m - 1)
+    products = ((z**2).sum(1)**2 - (z**4).sum(1)).sum()     # sum of (z_i z_j)**2
+    noise = m / (m - 1)**3 * (products - m * total * ((m - 1) / m)**2)
+    return f, float(np.clip(noise / total, 0, 1))

@@ -1,0 +1,8 @@
+# Regenerate expected.csv: Rscript reference/spearman_bh.R  (from the package root)
+x <- read.csv("reference/x.csv"); y <- read.csv("reference/y.csv")
+out <- expand.grid(x = names(x), y = names(y), stringsAsFactors = FALSE)
+out$p <- mapply(function(a, b)
+  cor.test(x[[a]], y[[b]], method = "spearman", exact = FALSE)$p.value, out$x, out$y)
+out$adjusted <- p.adjust(out$p, method = "BH")
+out$p <- sprintf("%.17g", out$p); out$adjusted <- sprintf("%.17g", out$adjusted)
+write.csv(out, "reference/expected.csv", row.names = FALSE, quote = FALSE)

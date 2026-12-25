@@ -1,0 +1,151 @@
+"""Power by formula, one test at a time."""
+
+import numpy as np
+from scipy.stats import nbinom, nct, norm, t
+
+from .comparison import FISHER_LIMIT, ComparisonDesign
+from .group_tests import fisher_power
+from .layers import Counts, LogNormal, require
+from .questions import meets, rank
+from .results import CutoffResult, Result
+
+
+def spearman_power(rho_s, n, alpha):
+    """Power of one two-sided test. Fisher z, with variance (1 + rho**2 / 2) / (n - 3)."""
+    rho_s = np.clip(rho_s, -1 + 1e-12, 1 - 1e-12)
+    critical = t.isf(alpha / 2, n - 2)
+    z = np.arctanh(critical / np.sqrt(n - 2 + critical**2))
+    se = np.sqrt((1 + rho_s**2 / 2) / (n - 3))
+    centre = np.arctanh(rho_s)
+    return norm.sf((z - centre) / se) + norm.cdf((-z - centre) / se)
+
+
+def t_power(gap, var_a, var_b, n, m, alpha):
+    """Power of the equal-variance t-test, whose groups may in truth differ in variance."""
+    df = n + m - 2
+    se = np.sqrt(var_a / n + var_b / m)
+    pooled = np.sqrt(((n - 1) * var_a + (m - 1) * var_b) / df * (1 / n + 1 / m))
+    critical = t.isf(alpha / 2, df) * pooled / se
+    size = abs(gap) / se
+    # The wrong-direction tail is nan when too small to compute.
+    return nct.sf(critical, df, size) + np.nan_to_num(nct.cdf(-critical, df, size))
+
+
+def paired_power(gap, sd, n, alpha):
+    """Power of the paired t-test; sd is that of one person's change."""
+    critical, size = t.isf(alpha / 2, n - 1), abs(gap) / sd * np.sqrt(n)
+    return nct.sf(critical, n - 1, size) + np.nan_to_num(nct.cdf(-critical, n - 1, size))
+
+
+def _log_count(mean, dispersion):
+    """Mean and variance of log(count + 0.5)."""
+    if mean > 20_000 and dispersion < 0.01:     # nearly normal, so the usual approximation is
+        variance = 1 / mean + dispersion        # accurate, and the sum below would be huge
+        return np.log(mean) - variance / 2, variance
+    # From 20,000 on counting adds nothing to such a dispersion: larger means only shift the log.
+    scale = max(1, mean / 20_000)
+    law = nbinom(1 / dispersion, 1 / (1 + dispersion * mean / scale))
+    k = np.arange(law.ppf(1 - 1e-12) + 1)
+    weight, logs = law.pmf(k), np.log(k + 0.5)
+    centre = weight @ logs
+    return centre + np.log(scale), weight @ (logs - centre)**2
+
+
+def _group_power(data, i, effect, n, m, alpha, within):
+    """Power for feature i, changed by effect."""
+    if isinstance(data, Counts):
+        mean, dispersion = data.mean[i], data.dispersion[i]
+        a, var_a = _log_count(mean * effect, dispersion)
+        b, var_b = _log_count(mean, dispersion)
+        return t_power(a - b, var_a, var_b, n, m, alpha)
+    if isinstance(data, LogNormal):
+        effect = np.log(effect) / np.sqrt(np.log1p(data.cv[i]**2))
+    if within is not None:
+        return paired_power(effect, np.sqrt(2 * (1 - within[i])), n, alpha)
+    return t_power(effect, 1, 1, n, m, alpha)
+
+
+def comparison_power(design, n):
+    """Power for each feature the user named; or for each feature, as any may be the changed one."""
+    data, m, tests = design.data, design.controls(n), design.family_size
+    alpha = design.alpha / (tests if design.correction == "bonferroni" else 1)
+    if design.exact:
+        require(max(n, m) <= FISHER_LIMIT, f"the exact formula stops at {FISHER_LIMIT} per group; "
+                                           'use method="simulation"')
+        known = {"p": data.p}
+    else:
+        require(not design.moderate, "no formula for limma's moderated t-test, used when features "
+                                     'differ in spread; use method="simulation"')
+        require(data.pilot is None, "no formula from a pilot, whose spread is uncertain; use "
+                                    'method="simulation"')
+        require(not (design.paired and data.counts),
+                'no formula for paired counts; use method="simulation"')
+        known = {k: getattr(data, k) for k in ("cv", "mean", "dispersion") if hasattr(data, k)}
+        require(getattr(data, "log_var", None) is None,
+                'no formula for log-normal counts; use method="simulation"')
+        if design.paired:
+            known["within"] = design.within
+    features = design.named or dict.fromkeys(
+        range(tests), data.no_effect if design.effect is None else design.effect)
+    if data.counts:
+        lowest = min(data.mean[i] * min(1, e) for i, e in features.items())
+        require(lowest >= 3 - 1e-9 and data.dispersion.max() <= 1.5 and min(n, m) >= 5,
+                "the formula for counts needs an average count of at least 3 in both groups, "
+                'dispersion up to 1.5 and at least 5 people per group; use method="simulation"')
+    done, power = {}, []
+    for i, effect in features.items():      # equal features need computing only once
+        key = (*(float(v[i]) for v in known.values()), effect)
+        if key not in done:
+            if design.exact:
+                done[key] = float(fisher_power(n, m, data.share(effect)[i], data.p[i], alpha))
+            else:
+                done[key] = float(_group_power(data, i, effect, n, m, alpha, known.get("within")))
+        power.append(done[key])
+    return np.array(power)
+
+
+def formula_power(design, n, cutoffs):
+    m = design.family_size
+    groups = isinstance(design, ComparisonDesign)
+    if not groups:
+        require(not (design.x.counts or design.y.counts),
+                'no formula for counts; use method="simulation"')
+        require(cutoffs == (None,) or (design.x.factor is None and design.y.factor is None),
+                'no formula for cutoffs with pilot layers; use method="simulation"')
+    require(design.test is None, 'no formula for a custom test; use method="simulation"')
+    require(design.correction in (None, "bonferroni")
+            or (m == 1 and not callable(design.correction)),
+            f'no formula for this correction with {m} tests; use method="simulation"')
+    alpha = design.alpha / (m if design.correction == "bonferroni" else 1)
+
+    if groups:
+        power = comparison_power(design, n)
+        rho = np.ones(len(power) if design.n_changed else 0)    # all of them are targets
+    elif design.pairs is None:
+        # Any pair may be the linked one, all equally likely.
+        i, j = design.tested
+        rho = np.full(m, design.rho)
+    else:
+        tested = set(zip(*design.tested))
+        links = [p for p in design.pairs if p[:2] in tested]
+        i, j, rho = (np.array(v) for v in zip(*links)) if links else (np.zeros(0, int),) * 3
+    if not groups:
+        power = spearman_power(rank(design.observed_r(i, j, rho)), n, alpha)
+
+    by_cutoff = {}
+    for cutoff in cutoffs:
+        k = design.n_targets(cutoff)
+        chosen = power[:len(rho)][meets(rho, cutoff)]
+        mean = float(chosen.mean()) if k else float("nan")
+        by_cutoff[cutoff] = CutoffResult(mean, None, mean if k == 1 else None, k)
+    unavailable = {k: "the formula does not estimate it; use simulation"
+                   for k in ("fdr", "fdr_ci", "fwer", "power_ci")}
+    if any(c.p_any_target is None for c in by_cutoff.values()):
+        unavailable["p_any_target"] = "the formula gives it only for a single target"
+    p_any = None
+    if m == 1:
+        p_any = float(power[0]) if len(power) else design.alpha
+    else:
+        unavailable["p_any_rejection"] = "the formula gives it only for a single test"
+    return Result(**design.summary(n), method="formula", simulations=None, fdr=None, fdr_ci=None,
+                  fwer=None, p_any_rejection=p_any, by_cutoff=by_cutoff, unavailable=unavailable, notes=design.notes)

@@ -1,0 +1,18 @@
+[project]
+name = "omnipower"
+version = "0.1.0"
+description = "Sample size planning for cross-omics studies, by simulation or formula"
+readme = "README.md"
+requires-python = ">=3.11"
+classifiers = ["Private :: Do Not Upload"]
+dependencies = ["numpy>=1.26", "scipy>=1.11"]
+
+[dependency-groups]
+dev = [
+    "pandas>=3.1.2",
+    "pytest",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
