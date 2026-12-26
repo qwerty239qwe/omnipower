@@ -168,7 +168,8 @@ for b in range(PILOTS):
     layer, features = learn(pilot, np.repeat(["patient", "control"], 10))
     a, c, try_a, try_c = (v[10:][k::2] for k in (0, 1) for v in (a, c))
     va, vc = values[np.ix_(a, features)], values[np.ix_(c, features)]
-    real = reject(p_values(va, vc, a, c), .05, "bh")
+    p_seen = p_values(va, vc, a, c)
+    real = reject(p_seen, .05, "bh")
     if real.sum() == 0:
         print(f"  pilot {b + 1}: nothing discovered")
         continue
@@ -183,8 +184,11 @@ for b in range(PILOTS):
         effect = np.exp(np.log(va).mean(0) - np.log(vc).mean(0))
     effect = np.clip(effect, 1e-3, 1e3)
     typical = float(np.exp(np.median(np.abs(np.log(effect[real])))))
-    named = op.plan_comparison(layer, **{EFFECT + "s": {
-        layer.ids[i] if layer.ids else f"F{i + 1}": effect[i] for i in np.flatnonzero(real)}})
+    names = {i: layer.ids[i] if layer.ids else f"F{i + 1}" for i in np.flatnonzero(real)}
+    sizes = {EFFECT + "s": {name: effect[i] for i, name in names.items()}}
+    named = op.plan_comparison(layer, **sizes)
+    shrunk = op.plan_comparison(layer, **{EFFECT + "s": op.shrink_effects(
+        **sizes, p_values={name: p_seen[i] for i, name in names.items()}, cutoff=p_seen[real].max())})
     one = op.plan_comparison(layer, **{EFFECT: typical}, changed_fraction=real.mean())
     most = min(len(try_a), len(try_c))
     for n in sorted({min(v, most) for v in (10, 20, 40)}):
@@ -197,5 +201,6 @@ for b in range(PILOTS):
             found.append(hit[real].mean())
         print(f"  pilot {b + 1}, n = {n}: {real.sum()} discovered ({real.mean():.0%}), typically {typical:.2f}-fold; found again "
               f"{np.mean(found):.0%}; predicted {named.estimate_power(n, simulations=40).power:.0%} "
-              f"with each effect given, {one.estimate_power(n, simulations=40).power:.0%} with the "
+              f"with each effect given, {shrunk.estimate_power(n, simulations=40).power:.0%} "
+              f"after shrinking them, {one.estimate_power(n, simulations=40).power:.0%} with the "
               "typical one", flush=True)

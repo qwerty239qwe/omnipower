@@ -218,7 +218,8 @@ whole = op.Microbiome.from_pilot(taxa_table, compositional=True)        # reads 
 - **`compositional`** is for tables with *all* microbes. If one blooms, the others get fewer reads and look
   reduced. Finding those counts as false, and `fdr` shows how bad it gets: with the most common
   microbe growing tenfold, over 90% of findings were false. More people make that worse, not better.
-  It works in `plan_comparison`, where you can pass your own `test` to try a remedy.
+  It works in `plan_comparison`, where you can pass your own `test` to try a remedy. Give a pilot if
+  you can: people's real shares are then used, which are not log-normal.
 
 ## Comparing two groups
 
@@ -341,6 +342,26 @@ controls. Comparing only the "after" values needs fewer people if `within_person
 
 Spearman uses only ranks, so for continuous layers `cv`, `mean` and `sd` matter only if you
 supply your own test. For counts, `mean` and `dispersion` always matter.
+
+## Effects from a paper or a pilot
+
+Effects are reported because they reached significance, and those are too large on average. A plan
+built on them is too small. `shrink_effects` corrects them:
+
+```python
+betas = op.shrink_effects(betas={("rs1", "IL6"): 0.5, ("rs2", "TNF"): 0.4},
+                          p_values={("rs1", "IL6"): 1e-9, ("rs2", "TNF"): 3e-6},
+                          cutoff=1e-5)
+genes = op.Genotype(maf=0.3, features=["rs1", "rs2"])
+op.plan_correlation(genes, op.Proteomics(cv=0.5, features=["IL6", "TNF"]), betas=betas)
+```
+
+It takes any effect under the name that the plan uses (`fold_changes`, `rho`, ...). `p_values` are
+those of the original study, unadjusted, and `cutoff` is the largest one it would have reported:
+0.05 / tests for Bonferroni, or about the largest p-value among the findings for an FDR.
+
+**Use it when few of the things tested were significant.** If a third or more were, most effects are
+real and hardly exaggerated, and this would shrink them too much; see [Checked on real data](#checked-on-real-data).
 
 ## Is 0.4 the real correlation, or the measured one?
 
@@ -483,20 +504,21 @@ same scripts split each cohort into three separate groups of people: a pilot of 
 pairs), a discovery group, whose significant features and their changes are what the plan expects,
 and an evaluation group, where small studies look for those features again. Averages of five splits:
 
-| Data | Per group | Found again | Predicted |
-|---|---:|---:|---:|
-| RNA-seq, psoriasis | 20 | 73% | 81% |
-| RNA-seq, childhood Crohn's | 16 | 23% | 44% |
-| Microbes, Franzosa | 20 | 77% | 74% |
-| Metabolites, Franzosa | 20 | 66% | 68% |
-| Tumour and normal, kidney (TCGA KIRC) | 20 pairs | 76% | 79% |
-| Tumour and normal, thyroid (TCGA THCA) | 20 pairs | 75% | 79% |
+| Data | Significant | Per group | Found again | Predicted | After `shrink_effects` |
+|---|---:|---:|---:|---:|---:|
+| Microbes, Yachida | 0-7% | 40 | 0% | 40% | 2% |
+| Metabolites, Yachida | 0-6% | 40 | 1% | 31% | 5% |
+| RNA-seq, childhood Crohn's | 7-30% | 16 | 23% | 44% | 21% |
+| Metabolites, Franzosa | 36-42% | 20 | 66% | 68% | 49% |
+| Tumour and normal, thyroid (TCGA THCA) | 44-55% | 20 pairs | 75% | 79% | 64% |
+| Microbes, Franzosa | 56-64% | 20 | 77% | 74% | 60% |
+| Tumour and normal, kidney (TCGA KIRC) | 59-69% | 20 pairs | 76% | 79% | 70% |
+| RNA-seq, psoriasis | 63-70% | 20 | 73% | 81% | 73% |
 
-In Yachida hardly anything was discovered, and it was not found again: 0-3% at 40 per group, where
-20-52% was predicted. **Discovered changes are partly luck.** Those that only just reach significance
-look larger than they are, and some are false. Expect the same if you take changes from a small
-study: use smaller ones in your plan. In all these checks, common features were picked on the
-whole cohort beforehand.
+**Discovered changes are partly luck**, and more so the rarer they are. Those that only just reach
+significance look larger than they are, and some are false. `shrink_effects` puts that right where
+discoveries were rare, and overdoes it where a third or more of the features differed. In all these
+checks, common features were picked on the whole cohort beforehand.
 
 `validation/real_pairs.py` does the same for pairs, planning from 10 real pairs. Two stool samples of a
 person, 5% of the features lowered in one:
@@ -506,9 +528,17 @@ person, 5% of the features lowered in one:
 | Metabolites, iHMP | to a quarter | 32-40 | 35-37 | 77-83% |
 | Microbes, iHMP | to a tenth | 9-27 | 14-15 | 49-98% |
 
-Ten pairs are few: single pilots can be well off in either direction. With a control arm, 20 + 20
-people from the same cohort, averages of five pilots: metabolites found 33%, predicted 40%;
-microbes found 58%, predicted 68% (43-82%).
+Ten pairs are few: single pilots can be well off in either direction. Averages of 24 pilots, with the
+same script and the same changes:
+
+| Data | Pilot | 15 pairs: found | Predicted | 20 + 20, control arm: found | Predicted |
+|---|---:|---:|---:|---:|---:|
+| Metabolites | 10 pairs | 47% | 53% | 36% | 44% |
+| Metabolites | 30 pairs | 47% | 45% | 35% | 38% |
+| Microbes | 10 pairs | 82% | 76% | 61% | 65% |
+| Microbes | 30 pairs | 82% | 76% | 62% | 58% |
+
+So a pilot of 10 pairs can promise somewhat too much, and one of 30 hardly does.
 
 `validation/real_variants.py` uses 360 Europeans with known genotypes and gene expression (1000 Genomes,
 GEUVADIS). With 20 variants x 20 genes and known betas added:
@@ -519,7 +549,7 @@ GEUVADIS). With 20 variants x 20 genes and known betas added:
 | 0.8 | 42% | 39% | 80% | 79% | 96% | 96% |
 
 Real links, picked in half of the people and looked for in the other half, were found 64% of the time
-with 60 people, where 81% was predicted: again, discovered effects are exaggerated.
+with 60 people. 81% was predicted from the betas as they were, and 58% after `shrink_effects`.
 
 `validation/real_cells.py` uses blood cells of 8 lupus patients, 4 against 4, with 5% of the genes halved:
 
@@ -536,7 +566,7 @@ The pilot is the same 8 donors, so this checks the arithmetic of cells, not how 
 other donors.
 
 `validation/real_assays.py` hides the lowest 30% of complete metabolites, and lets common microbes grow
-tenfold at a fixed number of reads. Pilots are 20 other people:
+tenfold at a fixed number of reads. Pilots are 20 other people, six for the microbes:
 
 | Metabolites, about 20 per group | Found | Predicted | If `missing` is left out |
 |---|---:|---:|---:|
@@ -545,12 +575,20 @@ tenfold at a fixed number of reads. Pilots are 20 other people:
 
 | Microbes that grow | False findings, real | Predicted | Without `compositional` |
 |---|---:|---:|---:|
-| The most common one | 94-98% | 94-98% | 4-6% |
-| The three most common | 98-99% | 98-99% | 5-6% |
-| Numbers 6 to 8, Yachida | 38-55% | 40-50% | 6% |
-| Numbers 6 to 8, Franzosa | 69-90% | 46-56% | 5% |
+| The most common one | 91-98% | 71-99% | 4-7% |
+| The three most common | 98-99% | 98-99% | 4-7% |
+| Numbers 6 to 8, Yachida | 45% (42-48%) | 45% (28-61%) | 5% |
+| Numbers 6 to 8, Franzosa | 70% (61-92%) | 85% (64-95%) | 5% |
 
-`absent` was not checked on real data.
+For `absent`, it takes microbes that 20-80% of people carry, and describes each by its `mean` and
+`log_sd` among carriers and by `absent`, with 5% of them lowered:
+
+| Cohort, per group | Lowered to | Found | Predicted | If `absent` is left out |
+|---|---|---:|---:|---:|
+| Yachida, 63 | a tenth | 42% | 38% | 98% |
+| Yachida, 63 | a hundredth | 71% | 79% | 100% |
+| Franzosa, 28 | a tenth | 17% | 22% | 86% |
+| Franzosa, 28 | a hundredth | 49% | 67% | 100% |
 
 ## Development
 
@@ -560,7 +598,7 @@ uv run python validation/three_pair_example.py
 uv run python validation/real_cohorts.py FOLDER     # see the file for the public data
 uv run python validation/real_groups.py FOLDER
 uv run python validation/real_pilots.py FOLDER KIND
-uv run python validation/real_pairs.py FOLDER KIND
+uv run python validation/real_pairs.py FOLDER KIND [PAIRS]
 uv run python validation/real_variants.py FOLDER
 uv run python validation/real_cells.py FOLDER
 uv run python validation/real_assays.py FOLDER

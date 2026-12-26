@@ -8,7 +8,7 @@ http://duffel.rail.bio/recount3, gene sums and sra metadata of ERP001942 and the
 
 Planted: a real variant changes a gene elsewhere in the genome by a known beta. Real: the strongest
 variants for chromosome 22 genes are picked, with their betas, in one half of the people and looked
-for in the other half.
+for in the other half. Predicted from those betas as they are, and after shrink_effects.
 """
 
 import gzip
@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import t as t_law
 
 import omnipower as op
 from omnipower.simulation import pearson, reject
@@ -109,15 +110,20 @@ for split in range(3):
     k = len(strong)
     maf = np.clip(x[first].mean(0) / 2, .01, .5)
     betas = signed / np.sqrt(2 * maf * (1 - maf))
-    plan = op.plan_correlation(op.Genotype(maf), op.RNASeq(1000, .05, k), effect_scale="underlying",
-                               betas={(f"X{q + 1}", f"Y{q + 1}"): betas[q] for q in range(k)},
-                               tested_pairs=[(f"X{q + 1}", f"Y{q + 1}") for q in range(k)],
-                               correction="bonferroni")
+    names, df = [(f"X{q + 1}", f"Y{q + 1}") for q in range(k)], len(first) - 2
+    strength = np.abs(signed) * np.sqrt(df / (1 - signed**2))
+    betas = dict(zip(names, betas))
+    shrunk = op.shrink_effects(betas=betas, p_values=dict(zip(names, 2 * t_law.sf(strength, df))),
+                               cutoff=2 * t_law.sf(strength.min(), df))
+    plans = [op.plan_correlation(op.Genotype(maf), op.RNASeq(1000, .05, k), betas=v, tested_pairs=names,
+                                 effect_scale="underlying", correction="bonferroni")
+             for v in (betas, shrunk)]
     for n in (30, 60, 100):
         found = []
         for _ in range(200):
             i = rng.choice(second, n, replace=False)
             p = pearson(x[i], v[i], (np.arange(k), np.arange(k)))
             found.append(reject(p, .05, "bonferroni").mean())
+        before, after = (plan.estimate_power(n, simulations=200).power for plan in plans)
         print(f"  split {split + 1}, {k} variants, n = {n}: found again {np.mean(found):.0%}, "
-              f"predicted {plan.estimate_power(n, simulations=200).power:.0%}", flush=True)
+              f"predicted {before:.0%}, {after:.0%} from shrunk effects", flush=True)

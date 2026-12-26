@@ -7,7 +7,8 @@ from https://github.com/borenstein-lab/microbiome-metabolome-curated-data. Contr
 
 Missing: complete metabolites have their lowest 30% hidden, after 5% of them were lowered to a
 quarter in half of the people. Shares: one or a few common microbes grow tenfold in half of the
-people, and every sample is read again to its old depth. Pilots are 20 other people.
+people, and every sample is read again to its old depth. Pilots are 20 other people. Absent: microbes
+that 20-80% of people carry, described by three numbers each, 5% of them lowered to 10% or 1%.
 """
 
 import sys
@@ -64,6 +65,32 @@ for q in range(3):
 
 taxa = pd.read_csv(folder / "genera.counts.tsv", sep="\t", index_col=0)
 taxa = taxa.loc[taxa.index.intersection(control)]
+carried = (taxa > 0).mean()
+some = taxa.loc[:, (carried > .2) & (carried < .8)].to_numpy(float)
+depth = taxa.sum(axis=1).to_numpy(float)
+some = np.round(some / depth[:, None] * 1e6)
+# Clearly there when present, so that a zero means absent and not unlucky
+some = some[:, some.sum(0) > 20 * (some > 0).sum(0)]
+people, p = some.shape
+there = np.where(some > 0, some, np.nan)
+mean, log_sd, absent = np.nanmean(there, 0), np.nanstd(np.log(there), 0, ddof=1), (some == 0).mean(0)
+print(f"{folder.name} absent: {people} controls, {p} microbes that {1 - absent.mean():.0%} carry")
+n, k = people // 2, max(1, round(.05 * p))
+for size in (.1, .01):
+    found = []
+    for _ in range(300):
+        v = some[rng.permutation(people)[:2 * n]]
+        changed = np.zeros(p, bool)
+        changed[rng.choice(p, k, replace=False)] = True
+        v[:n, changed] = rng.binomial(v[:n, changed].astype(np.int64), size)
+        v = np.log(v + .5)
+        found.append(score(reject(t_test(v[:n], v[n:], True), .05, "bh"), changed))
+    text = [op.plan_comparison(layer, fold_change=size, changed_fraction=k / p).estimate_power(
+        n, simulations=300).power for layer in (op.Microbiome(mean, log_sd, absent=absent),
+                                                op.Microbiome(mean, log_sd))]
+    print(f"  lowered to {size:.0%}, n = {n}: found {np.mean(found, 0)[0]:.0%} (false "
+          f"{np.mean(found, 0)[1]:.0%}), predicted {text[0]:.0%}, {text[1]:.0%} without absent", flush=True)
+
 taxa = taxa.loc[:, (taxa.div(taxa.sum(axis=1), axis=0) > 1e-4).mean() > .5].to_numpy(float)
 depth = taxa.sum(1)
 taxa = np.round(taxa / depth[:, None] * 1e6)     # one depth: a million reads
@@ -73,7 +100,7 @@ print(f"{folder.name} shares: {people} controls, {p} microbes")
 for grown in (common[:1], common[:3], common[5:8]):
     changed = np.zeros(p, bool)
     changed[grown] = True
-    for q in range(2):
+    for q in range(6):
         order = np.random.default_rng([2, q]).permutation(people)
         pilot, rest = taxa[order[:20]], order[20:]
         ok = (pilot.max(0) > 0) | changed

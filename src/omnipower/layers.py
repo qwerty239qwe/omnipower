@@ -375,6 +375,8 @@ class Microbiome(Counts):
         require((self.log_sd > 0).all(), "log_sd must be positive")
         self.log_var = self.log_sd**2
 
+    shares = None       # from a pilot with compositional: each control's share of every microbe
+
     def _set_compositional(self, compositional):
         require(not compositional or self.n_features > 1,
                 "compositional needs all microbes in the layer, not one")
@@ -387,8 +389,13 @@ class Microbiome(Counts):
     def from_pilot(cls, table, groups=None, depth=None, control=None, person=None,
                    compositional=False):
         """See Counts.from_pilot. compositional: the table holds all microbes, see Microbiome."""
+        from . import pilot
         layer = super().from_pilot(table, groups, depth, control, person)
         layer._set_compositional(compositional)
+        if compositional:
+            y = np.asarray(table, float)[pilot.control_rows(groups, control, len(table))]
+            y = y[y.sum(1) > 0]
+            layer.shares = y / y.sum(1, keepdims=True)
         return layer
 
     @classmethod
@@ -406,8 +413,14 @@ class Microbiome(Counts):
         before = self._abundance(z) * (self._carried(z.shape, rng) if carried is None else carried)
         after = before * effect
         if self.compositional:      # people already differ in shares; only the change is new
-            total = after.sum(1, keepdims=True)
-            after = after * before.sum(1, keepdims=True) / np.where(total > 0, total, 1)
+            old, new = before.sum(1), after.sum(1)
+            grown = np.where(old > 0, new, 1) / np.where(old > 0, old, 1)
+            if self.shares is not None:
+                # Shares are not log-normal: common microbes are common in nearly everyone. So
+                # take how much people's totals grow from the pilot's, keeping who grows most.
+                real = self.shares @ np.broadcast_to(effect, (self.n_features,))
+                grown[np.argsort(grown)] = np.sort(rng.choice(real, len(grown)))
+            after = after / np.where(grown > 0, grown, 1)[:, None]
         return rng.poisson(after).astype(float)
 
     def set_variance(self, variance):

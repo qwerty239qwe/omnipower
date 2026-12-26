@@ -139,3 +139,18 @@ def test_compositional_pilot_and_messages():
         op.Microbiome(50, 1, absent=1)
     with pytest.raises(ValueError, match="plan_comparison"):
         op.plan_correlation(layer, op.Normal(), rho=.3)
+
+
+def test_shares_come_from_the_pilot():
+    """A microbe that is half of everyone's reads, except in a few who lack it: no log-normal."""
+    rng = np.random.default_rng(1)
+    y = rng.poisson(200 * np.exp(rng.normal(0, .5, (60, 30))))
+    y[:, 0] = np.where(np.arange(60) < 9, 1, y[:, 1:].sum(1))
+    layer = op.Microbiome.from_pilot(y, compositional=True)
+    effect = np.ones(30)
+    effect[0] = 10
+    z = layer.normals(4000, rng)
+    before, after = (layer.sample(z, np.random.default_rng(2), e) for e in (np.ones(30), effect))
+    shift = after[:, 1:].sum(1) / before[:, 1:].sum(1)
+    assert np.median(shift) == pytest.approx(1 / 5.5, rel=.1)
+    assert (shift > .8).mean() == pytest.approx(.15, abs=.03)
