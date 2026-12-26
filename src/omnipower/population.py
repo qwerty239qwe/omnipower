@@ -77,6 +77,8 @@ class Population:
                 np.add.at(closeness[k], groups[ends], (layer.correlation(ends)**2).sum(0))
             x_wins_ties = closeness[0] >= closeness[1]
         x_drives = load[0] <= load[1] + np.where(x_wins_ties, 1e-12, -1e-12)    # per group
+        if x.drives:
+            x_drives[:] = True
 
         def connect(x_drives):
             by_x = x_drives[group[i]]
@@ -85,7 +87,7 @@ class Population:
             return cls(x, y, down, up), np.concatenate([group[:p][bad_x], group[p:][bad_y]])
 
         population, bad = connect(x_drives)
-        if len(bad):        # the other side may still be able to drive these groups
+        if len(bad) and not x.drives:       # the other side may still be able to drive these groups
             x_drives[np.unique(bad)] ^= True
             population, bad = connect(x_drives)
         if len(bad):

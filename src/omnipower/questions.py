@@ -1,6 +1,7 @@
 """What a study wants to detect."""
 
 from collections.abc import Mapping
+from copy import copy
 from dataclasses import dataclass, replace
 from functools import cached_property
 from math import ceil
@@ -9,7 +10,7 @@ from typing import Any
 
 import numpy as np
 
-from .layers import Binary, _Layer, require
+from .layers import Binary, Genotype, _Layer, require
 from .population import Impossible, Population, check_reliability, noise_fits
 
 CORRECTIONS = ("bh", "by", "bonferroni", "holm", None)
@@ -77,6 +78,7 @@ class CorrelationDesign:
     x_ids: tuple
     y_ids: tuple
     rho: float | None       # one effect, partners unknown
+    beta: float | None      # or, for genotypes, one effect per copy, in SDs
     pairs: tuple | None     # or fixed links, as (x index, y index, rho)
     n_links: int
     partners: int           # with rho: links per chosen feature of the smaller layer
@@ -90,7 +92,8 @@ class CorrelationDesign:
     dropout: float
     test: Any
 
-    effect_label = "correlation"
+    effect_label = property(lambda self: "beta" if self.genetic else "correlation")
+    genetic = property(lambda self: isinstance(self.x, Genotype))
     advice = "raise max_n if a larger study is realistic"
     exact = False
 
@@ -99,6 +102,10 @@ class CorrelationDesign:
                 f"{self.n_links} true link(s)")
 
     def __post_init__(self):
+        if self.beta is not None:
+            strongest = abs(self.beta) * self.x.scale.max()
+            require(0 < strongest < 1, f"beta must not be 0, and {self.beta:g} would explain more "
+                                       "than all of the trait's variance at this maf")
         for rho in [self.rho] if self.pairs is None else [r for *_, r in self.pairs]:
             require(rho is None or (0 < abs(rho) <= 1),
                     f"rho must be between -1 and 1 and not 0, got {rho}; "
@@ -108,7 +115,7 @@ class CorrelationDesign:
         check_reliability(self.y, self.rel_y, "y")
         if self.pairs is not None:      # fail now, not on the first estimate
             self._fixed_truth
-        elif self.rho is not None:
+        elif self.has_effect:
             self._check_placements()
 
     def _check_placements(self):
@@ -126,13 +133,25 @@ class CorrelationDesign:
     def _check_observed(self):
         if self.effect_scale != "observed":
             return
-        # Noise caps what can be measured; a scalar rho may land on any pair.
+        # Noise caps what can be measured; a single rho or beta may land on any pair.
+        if self.beta is not None:
+            most = np.sqrt(self.rel_y.min()) / self.x.scale.max()
+            require(abs(self.beta) <= most * (1 + 1e-12),
+                    f"an observed beta of {self.beta:g} is impossible with this reliability and maf; "
+                    f"the largest possible is {most:.3f}")
         checks = ([(self.rel_x.min() * self.rel_y.min(), self.rho)] if self.rho is not None
                   else [(self.rel_x[i] * self.rel_y[j], r) for i, j, r in self.pairs or ()])
         for product, rho in checks:
-            require(abs(latent(rho)) <= np.sqrt(product) * (1 + 1e-12),
+            require(abs(self.to_r(rho)) <= np.sqrt(product) * (1 + 1e-12),
                     f"an observed rho of {rho} is impossible with this reliability; "
-                    f"the largest possible is {rank(np.sqrt(product)):.3f}")
+                    f"the largest possible is {self.to_rho(np.sqrt(product)):.3f}")
+
+    def to_r(self, rho):
+        """Correlation of the normals. Links from genotypes are ordinary correlations already."""
+        return np.asarray(rho, float) if self.genetic else latent(rho)
+
+    def to_rho(self, r):
+        return r if self.genetic else rank(r)
 
     @cached_property
     def notes(self):
@@ -140,7 +159,8 @@ class CorrelationDesign:
                if not noise_fits(layer, rel)]
         return tuple(f"the {name} pilot's correlations are too close to come with this much assay "
                      "noise, so the strength of neighbours' links is approximate; the links you "
-                     "specify are exact" for name in bad)
+                     "specify are exact" for name in bad) + tuple(
+            layer.note for layer in (self.x, self.y) if layer.note)
 
     @property
     def min_n(self):
@@ -156,10 +176,13 @@ class CorrelationDesign:
 
     @property
     def has_effect(self):
-        return self.rho is not None or self.pairs is not None
+        return not (self.rho is None and self.beta is None and self.pairs is None)
 
     def largest_size(self, sign, method):
         """Largest effect size this design allows."""
+        if self.genetic:
+            most = np.sqrt(self.rel_y.min()) if self.effect_scale == "observed" else 0.999
+            return min(0.999, float(most) - 1e-9) / self.x.scale.max()
         if self.effect_scale != "observed":
             return 0.999
         return min(0.999, float(rank(np.sqrt(self.rel_x.min() * self.rel_y.min()))) - 1e-9)
@@ -167,7 +190,7 @@ class CorrelationDesign:
     def n_targets(self, cutoff=None):
         """How many tested true links are at least this strong."""
         if self.pairs is None:
-            return self.n_links if meets(self.rho, cutoff) else 0
+            return self.n_links if cutoff is None or meets(self.rho, cutoff) else 0
         _, effect, chosen = self._fixed_truth
         target = chosen if cutoff is None else (effect != 0) & meets(effect, cutoff)
         return int(target[self.tested].sum())
@@ -176,11 +199,12 @@ class CorrelationDesign:
         """The Result fields that do not depend on the engine."""
         return dict(
             n=n, n_total=n, n_recruited=ceil(n / (1 - self.dropout) - 1e-9),
-            effect=self.rho, effect_scale=self.effect_scale, family_size=self.family_size,
+            effect=self.rho if self.beta is None else self.beta,
+            effect_name="rho" if self.beta is None else "beta", effect_scale=self.effect_scale, family_size=self.family_size,
             correction=correction_name(self.correction), alpha=self.alpha)
 
     def sized(self, size, sign):
-        return replace(self, rho=sign * size)
+        return replace(self, **{"beta" if self.genetic else "rho": sign * size})
 
     def links(self, rng):
         """Planted links as index arrays and signed effects."""
@@ -189,14 +213,18 @@ class CorrelationDesign:
             return np.array(i, int), np.array(j, int), np.array(rho, float)
         # Unknown partners: redraw every time, so power averages over them.
         p, q, k = self.x.n_features, self.y.n_features, self.partners
-        rho = np.full(self.n_links, self.rho)
+        def with_effects(i, j):
+            if self.beta is not None:
+                return i, j, self.beta * self.x.scale[i]
+            return i, j, np.full(self.n_links, self.rho)
+
         if k == 1:
-            return (rng.choice(p, self.n_links, replace=False),
-                    rng.choice(q, self.n_links, replace=False), rho)
+            return with_effects(rng.choice(p, self.n_links, replace=False),
+                                rng.choice(q, self.n_links, replace=False))
         few = np.repeat(rng.choice(min(p, q), self.n_links // k, replace=False), k)
         # Dealt round like cards: partners are shared only once everyone has been used.
         many = np.resize(rng.permutation(max(p, q)), self.n_links)
-        return (few, many, rho) if p <= q else (many, few, rho)
+        return with_effects(few, many) if p <= q else with_effects(many, few)
 
     @cached_property
     def _fixed_truth(self):
@@ -216,7 +244,7 @@ class CorrelationDesign:
             r = population.correlation()
             if self.effect_scale == "underlying":
                 r /= np.sqrt(np.outer(self.rel_x, self.rel_y))
-            effect = rank(np.clip(r, -1, 1))
+            effect = self.to_rho(np.clip(r, -1, 1))
         effect[i, j] = rho
         return population, effect, chosen
 
@@ -234,7 +262,7 @@ class CorrelationDesign:
 
     def observed_r(self, i, j, rho):
         """Correlation of the normals behind the noisy measurements."""
-        r = latent(rho)
+        r = self.to_r(rho)
         if self.effect_scale == "underlying":
             r = r * np.sqrt(self.rel_x[i] * self.rel_y[j])
         return r
@@ -258,13 +286,17 @@ def _locate(pair, x_index, y_index):
     return x_index[a], y_index[b]
 
 
-def correlation_design(x, y, *, rho=None, pairs=None, effect_scale=None,
+def correlation_design(x, y, *, rho=None, pairs=None, beta=None, betas=None, effect_scale=None,
                        partner_fraction=None, partners=1, reliability=(1, 1), tested_pairs=None,
                        alpha=0.05, correction="bh", dropout=0.0, test=None):
     """Validate the arguments of plan_correlation."""
-    require(rho is None or pairs is None, "give rho or pairs, not both")
+    require(sum(v is not None for v in (rho, pairs, beta, betas)) <= 1,
+            "give rho or pairs, not both; with genotypes, only one of beta, betas, rho and pairs")
+    named = "pairs" if betas is None else "betas"
+    if betas is not None:
+        pairs = betas
     require(pairs is None or (partner_fraction is None and partners == 1),
-            "partner_fraction and partners only apply to rho")
+            "partner_fraction and partners only apply to rho and beta")
     check_layer(x)
     check_layer(y)
     require(x.between is None and y.between is None, "a pilot with person describes repeated "
@@ -273,6 +305,10 @@ def correlation_design(x, y, *, rho=None, pairs=None, effect_scale=None,
     require(not isinstance(x, Binary) and not isinstance(y, Binary),
             "Binary data works only in plan_comparison for now")
 
+    require(not (x.compositional or y.compositional), "compositional only works in plan_comparison")
+    genetic = isinstance(x, Genotype)
+    require(not isinstance(y, Genotype), "give the genotypes first: plan_correlation(genotypes, y)")
+    require(genetic or (beta is None and betas is None), "beta and betas need a Genotype layer")
     x_ids = x.ids or tuple(f"X{i + 1}" for i in range(x.n_features))
     y_ids = y.ids or tuple(f"Y{i + 1}" for i in range(y.n_features))
     x_index, y_index = ({v: i for i, v in enumerate(ids)} for ids in (x_ids, y_ids))
@@ -281,14 +317,20 @@ def correlation_design(x, y, *, rho=None, pairs=None, effect_scale=None,
             "reliability must be a pair: (for x, for y)")
     rel_x = _reliability(reliability[0], x.n_features, "x")
     rel_y = _reliability(reliability[1], y.n_features, "y")
+    require(not genetic or (rel_x == 1).all(), "reliability for genotypes must be 1")
     require(effect_scale in (None, "underlying", "observed"),
             'effect_scale must be "underlying" or "observed"')
-    if x.counts or y.counts:
+    if x.counts or y.counts or any(np.any(getattr(v, "missing", 0)) for v in (x, y)):
         require(effect_scale != "observed", 'effect_scale="observed" is not supported for counts '
-                                            'yet; use "underlying"')
-        require(effect_scale, "with counts, say what rho means:\n"
-                '  effect_scale="underlying": the correlation of the true abundances, before '
-                "counting noise weakens it")
+                                            'or missing values yet; use "underlying"')
+        require(effect_scale, "with counts or missing values, say what the effect means:\n"
+                '  effect_scale="underlying": the link of the true abundances, before counting '
+                "noise or values too low to detect weaken it")
+    if genetic and y.counts and y.log_var is None:
+        # A gamma would bend the line; beta is a slope on the log scale, so abundances are
+        # log-normal here, with the same variance.
+        y = copy(y)
+        y.log_var = np.log1p(y.dispersion)
     require(effect_scale or ((rel_x == 1).all() and (rel_y == 1).all()),
             "with reliability below 1, say what rho means:\n"
             '  effect_scale="underlying": the real correlation, before assay noise weakens it\n'
@@ -296,12 +338,15 @@ def correlation_design(x, y, *, rho=None, pairs=None, effect_scale=None,
             "(use this for a correlation from a comparable published study)")
 
     if pairs is not None:
-        require(isinstance(pairs, Mapping), "pairs must be a dict of {(x ID, y ID): rho}")
+        require(isinstance(pairs, Mapping), f"{named} must be a dict of {{(x ID, y ID): size}}")
         pairs = tuple((*_locate(p, x_index, y_index), float(r)) for p, r in pairs.items())
-        require(len({p[:2] for p in pairs}) == len(pairs), "pairs lists the same link twice")
+        require(len({p[:2] for p in pairs}) == len(pairs), f"{named} lists the same link twice")
+        if betas is not None:
+            pairs = tuple((i, j, b * x.scale[i]) for i, j, b in pairs)
         n_links = len(pairs)
     else:
         rho = None if rho is None else float(rho)
+        beta = None if beta is None else float(beta)
         smaller = min(x.n_features, y.n_features)
         fraction = 0.05 if partner_fraction is None else partner_fraction
         require(0 < fraction <= 1, "partner_fraction must be above 0 and at most 1")
@@ -312,6 +357,9 @@ def correlation_design(x, y, *, rho=None, pairs=None, effect_scale=None,
         require(n_links, f"partner_fraction={fraction} of {smaller} features rounds to no links; "
                          "increase it, or use pairs={} for a study with no associations")
 
+    require(tested_pairs is not None or x.n_features * y.n_features <= 20_000_000,
+            "that is too many tests to list; plan one pair instead, with correction=None and "
+            f"alpha={alpha / x.n_features / y.n_features:.2g} (alpha divided by the tests)")
     if tested_pairs is None:
         tested = (np.repeat(np.arange(x.n_features), y.n_features),
                   np.tile(np.arange(y.n_features), x.n_features))
@@ -323,5 +371,5 @@ def correlation_design(x, y, *, rho=None, pairs=None, effect_scale=None,
         tested = tuple(np.array(v) for v in zip(*located))
     tested_ids = tuple((x_ids[i], y_ids[j]) for i, j in zip(*tested))
 
-    return CorrelationDesign(x, y, x_ids, y_ids, rho, pairs, n_links, int(partners), effect_scale,
+    return CorrelationDesign(x, y, x_ids, y_ids, rho, beta, pairs, n_links, int(partners), effect_scale,
                              rel_x, rel_y, tested, tested_ids, alpha, correction, dropout, test)

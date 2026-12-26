@@ -38,7 +38,7 @@ class Result:
     confirmed: bool | None = None     # did a fresh run reach the target too?
     effect_name: str = "rho"
     n_controls: int | None = None     # None unless comparing groups
-    paired: bool = False              # n counts pairs: one person twice, or two matched people
+    paired: bool = False              # measured twice: n counts pairs, or the treated people
     test: str | None = None           # the test used, when comparing groups
 
     def at(self, cutoff=None):
@@ -55,12 +55,13 @@ class Result:
 
     def __str__(self):
         groups = self.paired or self.n_controls is not None
-        if self.paired:
+        if self.paired and self.n_controls is None:
             lines = [f"n = {self.n} pairs"
                      + (f" (recruit {self.n_recruited})" if self.n_recruited != self.n else "")]
         elif groups:
             usable = {"cases": self.n, "controls": self.n_controls}
-            lines = [f"n = {self.n} cases and {self.n_controls} controls"]
+            lines = [f"n = {self.n} cases and {self.n_controls} controls" if not self.paired else
+                     f"n = {self.n} treated and {self.n_controls} controls, each measured twice"]
             if self.n_recruited != usable:
                 lines[0] += " (recruit " + " and ".join(
                     f"{k} {name}" for name, k in self.n_recruited.items() if k) + ")"
@@ -79,8 +80,10 @@ class Result:
                          + ("changed feature(s)" if groups else "link(s)" if cutoff is None else "true association(s)"))
         if self.fdr is not None:
             lines.append(f"  false discovery rate: {self.fdr:.1%}")
-        noise = (f"rho is the {self.effect_scale} correlation" if self.effect_scale
-                 else self.test or "assumes no assay noise")
+        noise = self.test or "assumes no assay noise"
+        if self.effect_scale:
+            noise = (f"beta is the change per copy in SDs of the {self.effect_scale} trait"
+                     if self.effect_name == "beta" else f"rho is the {self.effect_scale} correlation")
         lines.append(f"  {self.family_size} test(s), correction: {self.correction}, "
                      f"alpha {self.alpha:g}; {noise}")
         runs = f", {self.simulations} simulated studies" if self.simulations else ""

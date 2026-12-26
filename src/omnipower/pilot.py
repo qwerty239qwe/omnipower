@@ -2,6 +2,7 @@
 
 import numpy as np
 from scipy import stats
+from scipy.sparse import csr_array, issparse
 
 from .layers import require
 
@@ -27,7 +28,7 @@ def _any_missing(labels):
     return any(g is None or str(g) in ("", "nan", "NaN", "<NA>", "NaT") for g in labels)
 
 
-def read_table(table, groups):
+def read_table(table, groups, missing=False):
     """Values (samples x features), column IDs or None, and each sample's group number."""
     ids = tuple(map(str, table.columns)) if hasattr(table, "columns") else None
     try:
@@ -37,7 +38,7 @@ def read_table(table, groups):
                          "columns; move sample IDs and metadata out of it") from None
     require(values.ndim == 2 and values.shape[1], "the pilot must be a table: samples x features")
     require(len(values) >= 4, f"the pilot needs at least 4 samples, got {len(values)}")
-    check_columns(~np.isfinite(values).all(0), ids,
+    check_columns(~(np.isfinite(values) | (missing & np.isnan(values))).all(0), ids,
                   "the pilot has missing or infinite values; fill them in or drop the features")
     if groups is None:
         return values, ids, np.zeros(len(values), int)
@@ -50,6 +51,101 @@ def read_table(table, groups):
     require((sizes > 1).all(), f"group '{names[np.argmin(sizes)]}' has only one sample")
     require(len(values) - len(names) >= 3, "too few samples for this many groups")
     return values, ids, index
+
+
+class Named:
+    """A bare table with column names."""
+
+    def __init__(self, values, columns):
+        self.values = values
+        if columns is not None:
+            self.columns = columns
+
+    def __array__(self, dtype=None, copy=None):
+        return np.asarray(self.values, dtype)
+
+    def __len__(self):
+        return len(self.values)
+
+
+def read_cells(table, donor, groups, depth, features):
+    """Counts (cells x genes, sparse), each cell's sample number, and per sample its group and
+    person (None if no donor is in two groups); then depth per cell and gene names."""
+    ids = tuple(map(str, table.columns)) if hasattr(table, "columns") else features
+    for labels, name in ((donor, "donor"), (groups, "groups"), (depth, "depth")):
+        check_order(table, labels, name)
+    try:
+        y = csr_array(table if issparse(table) else np.asarray(table, float), dtype=float)
+    except (TypeError, ValueError):
+        raise ValueError("the pilot must hold only numbers, cells in rows and genes in columns") from None
+    require(ids is None or len(ids) == y.shape[1],
+            f"features must have one name per column ({y.shape[1]})")
+    require(np.isfinite(y.data).all() and (y.data >= 0).all() and (y.data == np.round(y.data)).all(),
+            "SingleCell needs raw whole numbers, not normalised values")
+    labels = []
+    for v, name in ((donor, "donor"), (["all"] * y.shape[0] if groups is None else groups, "groups")):
+        v = np.asarray(v, object)
+        require(v.shape == (y.shape[0],), f"{name} must have one label per cell ({y.shape[0]})")
+        require(not _any_missing(v), f"{name} has missing labels")
+        labels.append(v.astype(str))
+    require(depth is not None or y.shape[1] >= 10,
+            "with fewer than 10 genes give depth, the total reads per cell")
+    depth = np.asarray(y.sum(1) if depth is None else depth, float).ravel()
+    require(depth.shape == (y.shape[0],) and np.isfinite(depth).all() and (depth > 0).all(),
+            "every cell needs a depth above zero; drop empty cells")
+    names, first, sample = np.unique(np.array(labels), axis=1, return_index=True,
+                                     return_inverse=True)
+    sample = sample.ravel()
+    few = np.bincount(sample) < 2
+    require(not few.any(), "every donor needs at least 2 cells (in each group); not so for "
+                           + ", ".join(names[0, few][:5]))
+    who = names[0]
+    group = np.asarray(["all"] * y.shape[0] if groups is None else groups, object)[first]
+    seen = np.unique(who, return_counts=True)[1]
+    if (seen == 1).all():
+        return y, sample, None if groups is None else group, None, depth, ids
+    kinds = len(np.unique(names[1]))
+    odd = np.unique(who)[seen != kinds]
+    require(kinds == 2, "donors in several groups need exactly two groups: before and after")
+    require(not len(odd), "either every donor or none must have cells in both groups; only one "
+                          "for " + ", ".join(odd[:5]))
+    return y, sample, group, who, depth, ids
+
+
+def sum_cells(y, sample, depth):
+    """Counts and depth per sample, the cells' dispersion per gene, the average of 1 / cells as
+    far as it matters for noise, and the average number of cells."""
+    k = sample.max() + 1
+    n = np.bincount(sample)[:, None]
+    s = depth / depth.mean()
+    add = csr_array((np.ones(len(sample)), (sample, np.arange(len(sample)))))
+    sums, size, squares = (add @ y).toarray(), add @ s, add @ s**2
+    mean = sums / size[:, None]
+    # Sum over cells of (count - s * mean)**2, without filling in the zeros.
+    off = ((add @ (y * y)).toarray() - 2 * mean * (add @ (y * s[:, None])).toarray()
+           + mean**2 * squares[:, None])
+    excess = (off * n / (n - 1) - sums).sum(0)
+    phi = np.maximum(0, excess / np.maximum((mean**2 * squares[:, None]).sum(0), 1e-300))
+    return sums, add @ depth, phi, (squares / size**2).mean(), len(sample) / k
+
+
+def fill_low(logs, index, ids):
+    """Logs with values below the detection limit replaced by what is expected there, and the SD
+    within groups of all values, seen or not. By EM, for a normal cut off at the lowest value."""
+    lost = np.isnan(logs)
+    check_columns((2 * group_sums(lost.astype(float), index) > group_sizes(index)).any(0), ids,
+                  "more than half of the values are missing (in a group); drop the features")
+    limit = np.nanmin(logs, axis=0)
+    x, unsure = np.where(lost, limit, logs), 0.0
+    for _ in range(200):
+        mean = group_sums(x, index) / group_sizes(index)
+        sd = np.sqrt((((x - mean)**2 + lost * unsure).sum(0)) / (len(x) - index.max() - 1))
+        sd = np.maximum(sd, 1e-12)
+        z = (limit - mean) / sd
+        below = np.exp(stats.norm.logpdf(z) - stats.norm.logcdf(z))
+        x = np.where(lost, mean - sd * below, logs)
+        unsure = sd**2 * (1 - z * below - below**2)
+    return x, sd
 
 
 def control_rows(groups, control, n):

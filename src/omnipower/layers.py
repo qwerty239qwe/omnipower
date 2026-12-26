@@ -31,10 +31,15 @@ class _Layer:
     """
 
     counts = False
+    drives = False      # Genotype: always the cause of its links
     factor = None   # from a pilot: (F, shrink), see pilot.correlation_factor
     pilot = None    # from a pilot: (variances, their df, prior df, typical variance)
     between = within = None     # from a pilot of people measured twice, see learn_pairs
     noise = 0.0     # part of the pilot's variances that sample() adds by itself
+    extra = 0.0     # SingleCell pilots: variance from the cells that a new study samples
+    steady = 1.0    # share of the variation that belongs to the person, not to the sample taken
+    note = None     # for every result
+    compositional = False
     baseline_known = True   # False: a pilot mixing cases and controls, unlabelled
     effect_name, no_effect = "fold_change", 1.0     # what a group difference is called
 
@@ -92,7 +97,7 @@ class _Layer:
         if self.counts:     # some real change must remain once counting noise is taken out
             visit = np.maximum(visit - self.noise, 0.0025) + self.noise
         self.set_variance(self.between + visit)
-        self.within = self.between / (self.between + visit - self.noise)
+        self.within = self.between / (self.between + visit - self.noise + self.extra)
 
     def redrawn(self, rng):
         """This layer with variances that could be the true ones, given the pilot.
@@ -112,13 +117,18 @@ class _Layer:
         layer.set_variance(variance) if self.between is None else layer._set_parts(variance)
         return layer
 
-    def draw_pairs(self, n, rng, count_rng, effect, within):
+    def draw_pairs(self, n, rng, count_rng, effect, within, **same_people):
         """The same people twice, changed by effect the first time. within: correlation
-        between a person's two underlying values."""
+        between a person's two underlying values. same_people: for sample()."""
         same = self.normals(n, rng)
         first, second = (np.sqrt(within) * same + np.sqrt(1 - within) * self.normals(n, rng)
                          for _ in range(2))
-        return self.sample(first, count_rng, effect), self.sample(second, count_rng)
+        return (self.sample(first, count_rng, effect, **same_people),
+                self.sample(second, count_rng, **same_people))
+
+    def fill(self, *tables):
+        """The tables of one study with missing values filled in, as the built-in tests need."""
+        return tables
 
     def draw(self, n, rng, count_rng, effect):
         """People (samples x features) whose features are changed by effect."""
@@ -179,33 +189,44 @@ class LogNormal(_Layer):
     """Positive, skewed values: metabolites, proteins, cytokines.
 
     cv: coefficient of variation, SD / mean, e.g. 0.6 for 60%. The median is 1.
+    missing: share of values that are missing because they are too low to detect, among
+    controls or without any change. Built-in tests fill in half of the lowest value measured;
+    your own test sees NaN. Values that go missing by chance only cost people: see dropout.
     """
 
     spread = property(lambda self: self.cv)
 
-    def __init__(self, cv, features=None):
-        super().__init__(features, cv=cv)
+    def __init__(self, cv, features=None, missing=0.0):
+        super().__init__(features, cv=cv, missing=missing)
         require((self.cv > 0).all(), "cv must be positive")
+        require(((self.missing >= 0) & (self.missing <= 0.9)).all(),
+                "missing must be between 0 and 0.9, e.g. 0.2 for 20%")
 
     @classmethod
     def from_pilot(cls, table, groups=None, person=None):
         """Learn cv and correlations from a table of samples x features, all above zero.
 
+        Leave values too low to detect as NaN. How many are missing is learned too.
         groups: one label per sample; differences between groups are removed first.
         person: who each sample is from, if everyone was measured twice, once in each group.
         """
         from . import pilot
-        values, ids, index = pilot.read_table(table, groups)
+        values, ids, index = pilot.read_table(table, groups, missing=True)
         pairs = pilot.pair_rows(table, groups, person)
         pilot.check_columns((values <= 0).any(0), ids,
-                            f"{cls.__name__} needs values above zero; fill in zeros or drop the features")
-        logs = np.log(values)
+                            f"{cls.__name__} needs values above zero; if zeros mean too low to detect, make them NaN")
+        logs, lost = np.log(values), np.isnan(values)
+        if lost.any():
+            require(person is None, "with person, the pilot cannot have missing values; fill them in or "
+                                    "drop the features")
+            logs, sd = pilot.fill_low(logs, index, ids)
         residuals = pilot.remove_groups(logs, index)
-        sd = pilot.pooled_sd(residuals, index)
+        if not lost.any():
+            sd = pilot.pooled_sd(residuals, index)
         pilot.check_variation(residuals, np.maximum(1, np.abs(logs).max(0)), ids)
-        layer = cls(np.sqrt(np.expm1(sd**2)), ids or values.shape[1])
+        layer = cls(np.sqrt(np.expm1(sd**2)), ids or values.shape[1], lost.mean(0))
         layer.factor = pilot.correlation_factor(residuals)
-        layer.learn_variance(sd**2, len(values) - index.max() - 1)
+        layer.learn_variance(sd**2, (len(values) - index.max() - 1) * (1 - lost.mean()))
         if pairs:
             layer.learn_pairs(logs, pairs, ids, 1)
         return layer
@@ -215,7 +236,18 @@ class LogNormal(_Layer):
 
     def sample(self, z, rng=None, effect=1.0):
         """Turn standard normals (samples x features) into measurements."""
-        return np.exp(np.sqrt(np.log1p(self.cv**2)) * z) * effect
+        sd = np.sqrt(np.log1p(self.cv**2))
+        values = np.exp(sd * z) * effect
+        if self.missing.any():
+            values[values < np.exp(sd * ndtri(self.missing))] = np.nan
+        return values
+
+    def fill(self, *tables):
+        if not self.missing.any():
+            return tables
+        low = np.fmin.reduce([np.fmin.reduce(v.reshape(-1, v.shape[-1])) for v in tables]) / 2
+        low = np.where(np.isnan(low), 1, low)
+        return tuple(np.where(np.isnan(v), low, v) for v in tables)
 
     def for_test(self, values):
         return np.log(values)
@@ -298,7 +330,8 @@ class Counts(_Layer):
     def _abundance(self, z):
         if self.log_var is None:
             return gamma.ppf(ndtr(z), 1 / self.dispersion, scale=self.mean * self.dispersion)
-        return self.mean * np.exp(np.sqrt(self.log_var) * z - self.log_var / 2)
+        # The limit is absurd, but a very rare variant can push someone there, and beyond the sampler.
+        return np.minimum(1e15, self.mean * np.exp(np.sqrt(self.log_var) * z - self.log_var / 2))
 
     def sample(self, z, rng, effect=1.0):
         """Turn standard normals (samples x features) into counts."""
@@ -325,24 +358,120 @@ class Microbiome(Counts):
 
     mean: average count at your sequencing depth. log_sd: SD of the natural log of the
     abundance between people; the typical microbe had 1.4 and 1.9 in two gut cohorts.
+    absent: share of people who do not carry the microbe at all, whatever the depth. mean and
+    log_sd then describe the carriers. A pilot has this in its log_sd already.
+    compositional: True if these are all microbes, so that reads are shares of a fixed total and
+    one that blooms makes the others look smaller. For plan_comparison.
     A dispersion will not do: a few extreme people decide it, and plans come out too small.
     """
 
     spread = property(lambda self: self.log_sd)
 
-    def __init__(self, mean, log_sd, features=None):
-        _Layer.__init__(self, features, mean=mean, log_sd=log_sd)
+    def __init__(self, mean, log_sd, features=None, absent=0.0, compositional=False):
+        _Layer.__init__(self, features, mean=mean, log_sd=log_sd, absent=absent)
+        require(((self.absent >= 0) & (self.absent < 1)).all(), "absent must be at least 0 and below 1")
+        self._set_compositional(compositional)
         require((self.mean > 0).all(), "mean must be positive")
         require((self.log_sd > 0).all(), "log_sd must be positive")
         self.log_var = self.log_sd**2
+
+    def _set_compositional(self, compositional):
+        require(not compositional or self.n_features > 1,
+                "compositional needs all microbes in the layer, not one")
+        self.compositional = bool(compositional)
+        if compositional:
+            self.note = ("reads are shares of a total, so real changes shift the other microbes "
+                         "too; finding those counts as false")
+
+    @classmethod
+    def from_pilot(cls, table, groups=None, depth=None, control=None, person=None,
+                   compositional=False):
+        """See Counts.from_pilot. compositional: the table holds all microbes, see Microbiome."""
+        layer = super().from_pilot(table, groups, depth, control, person)
+        layer._set_compositional(compositional)
+        return layer
 
     @classmethod
     def _fitted(cls, mean, dispersion, features):
         return cls(mean, 1, features)       # from_pilot sets the spread next
 
+    def _carried(self, shape, rng):
+        return rng.random(shape) >= self.absent if self.absent.any() else 1.0
+
+    def draw_pairs(self, n, rng, count_rng, effect, within):
+        carried = self._carried((n, self.n_features), count_rng)
+        return super().draw_pairs(n, rng, count_rng, effect, within, carried=carried)
+
+    def sample(self, z, rng, effect=1.0, carried=None):
+        before = self._abundance(z) * (self._carried(z.shape, rng) if carried is None else carried)
+        after = before * effect
+        if self.compositional:      # people already differ in shares; only the change is new
+            total = after.sum(1, keepdims=True)
+            after = after * before.sum(1, keepdims=True) / np.where(total > 0, total, 1)
+        return rng.poisson(after).astype(float)
+
     def set_variance(self, variance):
         super().set_variance(variance)
         self.log_sd = np.sqrt(self.log_var)
+
+
+class SingleCell(Counts):
+    """Single-cell RNA-seq of one cell type, summed per donor. n counts donors, not cells.
+
+    mean: average count per cell. dispersion: how much donors differ, as in Counts.
+    cells: cells of this type per donor; if donors differ a lot, take a low typical number.
+    cell_dispersion: how much the cells of a donor differ beyond counting noise. The typical
+    gene had about 0.5 in blood cells. Zeros need no extra care: they come from low counts.
+    """
+
+    def __init__(self, mean, dispersion, cells, cell_dispersion=0.5, features=None):
+        require(np.ndim(cells) == 0 and np.isfinite(cells) and cells >= 1,
+                "cells, per donor, must be one number of at least 1")
+        _Layer.__init__(self, features, mean=mean, dispersion=dispersion,
+                        cell_dispersion=cell_dispersion)
+        require((self.dispersion >= 0).all() and (self.cell_dispersion >= 0).all(),
+                "dispersion and cell_dispersion cannot be negative")
+        of_donors, self.cells = self.dispersion, float(cells)
+        # The average of many cells: their differences shrink, those between donors do not.
+        super().__init__(self.mean * cells, of_donors + self.cell_dispersion / cells,
+                         self.ids or self.n_features)
+        self.steady = of_donors / self.dispersion
+
+    note = property(lambda self: f"n counts donors, each with {self.cells:.0f} cells of this type")
+
+    @classmethod
+    def from_pilot(cls, table, donor, groups=None, depth=None, control=None, cells=None,
+                   features=None):
+        """Learn from raw counts of one cell type, cells x genes; may be a scipy sparse matrix.
+
+        donor: who each cell is from. groups, control: as in Counts, one label per cell. If
+        every donor has cells in both of two groups, the layer is for paired=True.
+        depth: total reads per cell; needed if the table holds only some of the genes.
+        cells: per donor in the study you plan, if not as in the pilot.
+        features: gene names, for a table without column names.
+        """
+        from . import pilot
+        y, who, visit, person, depth, ids = pilot.read_cells(table, donor, groups, depth, features)
+        sums, total, phi, share, average = pilot.sum_cells(y, who, depth)
+        layer = super().from_pilot(pilot.Named(sums, ids), visit, total, control, person)
+        cells = average if cells is None else cells
+        require(np.ndim(cells) == 0 and np.isfinite(cells) and cells >= 1,
+                "cells, per donor, must be one number of at least 1")
+        layer.cells, layer.cell_dispersion = float(cells), phi
+        layer.mean = layer.mean * cells / average
+        layer.noise = layer.noise + phi * share
+        layer.extra = phi * share * average / cells
+        variance = layer.pilot[0]
+        layer.set_variance(variance) if person is None else layer._set_parts(variance)
+        return layer
+
+    @classmethod
+    def _fitted(cls, mean, dispersion, features):
+        return cls(mean, dispersion, 1, 0, features)
+
+    def set_variance(self, variance):
+        super().set_variance(variance)
+        self.log_var = self.log_var + self.extra
 
 
 class Metabolomics(LogNormal):
@@ -389,3 +518,36 @@ class Binary(_Layer):
 
     def sample(self, z, rng=None, effect=1.0):
         return (z < ndtri(self.share(effect))).astype(float)
+
+
+class Genotype(_Layer):
+    """Copies of the rarer allele: 0, 1 or 2. For plan_correlation, as the first layer.
+
+    maf: minor allele frequency, e.g. 0.3. Variants are independent of each other, so leave out
+    those inherited together, and people are unrelated.
+    """
+
+    drives = True
+
+    def __init__(self, maf, features=None):
+        super().__init__(features, maf=maf)
+        require(((self.maf > 0) & (self.maf <= 0.5)).all(), "maf must be above 0 and at most 0.5")
+        self.scale = np.sqrt(2 * self.maf * (1 - self.maf))
+
+    @classmethod
+    def from_pilot(cls, table):
+        """Learn maf from a table of 0, 1 and 2, samples x variants."""
+        from . import pilot
+        y, ids, _ = pilot.read_table(table, None)
+        pilot.check_columns(~np.isin(y, (0, 1, 2)).all(0), ids, "Genotype needs copies: 0, 1 or 2")
+        pilot.check_columns(np.ptp(y, axis=0) == 0, ids,
+                            "everyone has the same genotype; drop the variants")
+        share = y.mean(0) / 2
+        return cls(np.minimum(share, 1 - share), ids or y.shape[1])
+
+    def normals(self, n, rng):
+        """Not normal, but with mean 0 and SD 1, which is all that linear links need."""
+        return (rng.binomial(2, self.maf, (n, self.n_features)) - 2 * self.maf) / self.scale
+
+    def sample(self, z, rng=None):
+        return np.rint(z * self.scale + 2 * self.maf)

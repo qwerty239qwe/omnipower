@@ -21,6 +21,9 @@ def plan_correlation(x, y, **options):
     rho               one Spearman correlation for every true link, partners unknown
     pairs             or known links, {(x ID, y ID): rho}; {} means no associations.
                       Unnamed features are called X1, X2, ... and Y1, Y2, ...
+    beta              with a Genotype layer as x, instead of rho: change of y per copy, in
+                      SDs of y (of its log, for LogNormal and Counts)
+    betas             or named, {(variant ID, y ID): beta}
     effect_scale      "underlying" (before assay noise) or "observed" (as measured);
                       required when reliability is below 1
     partner_fraction  with rho: share of the smaller layer that has partners (0.05);
@@ -37,6 +40,9 @@ def plan_correlation(x, y, **options):
     dropout           share of participants without a complete pair (0)
     test              your own analysis: f(x, y, pairs) -> {pair: p-value}, where x and
                       y are dicts of feature ID to values
+
+    With genotypes the test is linear regression on the number of copies, and rho or pairs
+    mean ordinary correlations. Otherwise it is Spearman.
 
     Features within a layer are independent, unless the layer comes from a pilot. Power
     counts the links you specify. In a pilot layer, neighbours of the feature with several
@@ -68,6 +74,9 @@ def plan_comparison(data, **options):
     n_controls        or a fixed number of controls you already have
     paired            True for before and after, tumour and normal tissue of one person, or
                       matched pairs. n then counts pairs, and "cases" are the changed half
+    control_arm       with paired: True to compare the change in n treated people with that in
+                      controls (ratio or n_controls), who are measured twice too. The effect
+                      is the change beyond that of controls
     within_person     with paired: correlation between a person's two measurements when
                       nothing changes, on logs for LogNormal and Counts. For counts, that of
                       the true abundances: counting noise weakens what you would measure.
@@ -77,7 +86,8 @@ def plan_comparison(data, **options):
                       p-values into adjusted p-values
     dropout           share of recruited participants without usable data (0)
     test              your own analysis: f(cases, controls) -> {feature: p-value}, where
-                      both are dicts of feature ID to values
+                      both are dicts of feature ID to values; with control_arm, to a table of
+                      people x (before, after)
 
     n is the number of usable cases, or pairs. cohens_d is always in SDs between people, not
     SDs of the change. The built-in test is a t-test on the values, or
@@ -136,7 +146,7 @@ class Study:
         run = self._engine(cutoffs, method, simulations, seed)
         if self.design.exact and method == "formula":
             tried, first, notes = self._first_exact(start, max_n, power, run)
-            return replace(first, tried=tuple(tried), crossing=first, notes=notes)
+            return replace(first, tried=tuple(tried), crossing=first, notes=first.notes + notes)
         tried = []
 
         def reaches(n):
@@ -162,7 +172,7 @@ class Study:
         crossing = next(r for r in tried if r.n == hi)
         tried = tuple(sorted(tried, key=lambda r: r.n))
         if method == "formula":
-            return replace(crossing, tried=tried, crossing=crossing, notes=uneven)
+            return replace(crossing, tried=tried, crossing=crossing, notes=crossing.notes + uneven)
         result = simulate(self.design, hi, cutoffs, simulations, seed, confirm=True)
         confirmed, notes = result.power >= power, result.notes + uneven
         if not confirmed:
@@ -250,8 +260,11 @@ class Study:
         if (d.pairs is not None or d.partners > 1 or most < 2 or d.test is not None
                 or d.correction not in ("bh", "by")):
             return ()
-        more = replace(d, partners=most, n_links=d.n_links * most)
-        power = simulate(more, n, (None,), simulations, seed).power
+        try:
+            more = replace(d, partners=most, n_links=d.n_links * most)
+            power = simulate(more, n, (None,), simulations, seed).power
+        except Impossible:      # links this strong leave no room for more partners
+            return ()
         return (f"assumes each linked feature has one partner. With {most} each, power at this n "
                 f"would be {power:.0%}, so fewer people could be enough; see partners",)
 
@@ -271,6 +284,8 @@ class Study:
         require(not isinstance(self.design, ComparisonDesign),
                 "cutoffs are strengths of correlation; they do not apply to group comparisons")
         require(np.ndim(cutoffs) == 1 and len(cutoffs), "cutoffs must be a list, e.g. [0.3, 0.4]")
+        require(self.design.beta is None, "cutoffs do not apply to one beta: the correlation it "
+                                          "gives depends on the maf of each variant")
         for c in cutoffs:
             require(0 < c <= 1, "each cutoff must be above 0 and at most 1")
         return tuple(dict.fromkeys(round(float(c), 10) for c in cutoffs))

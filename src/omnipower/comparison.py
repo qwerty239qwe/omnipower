@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 
 from .group_tests import fisher, paired_t_test, t_test
-from .layers import Binary, require
+from .layers import Binary, Genotype, require
 from .questions import check_analysis, check_layer, correction_name, read_p_values
 
 FISHER_LIMIT = 600      # per group, for exact power
@@ -33,6 +33,7 @@ class ComparisonDesign:
     dropout: float
     test: Any
     paired: bool
+    control_arm: bool                   # paired: compare changes with those of untreated people
     given_within: np.ndarray | None     # paired, and not from a pilot of pairs
 
     within = property(lambda self: self.data.within if self.given_within is None
@@ -45,11 +46,11 @@ class ComparisonDesign:
     exact = property(lambda self: isinstance(self.data, Binary) and self.test is None)
 
     def __str__(self):
-        kind = "pairs" if self.paired else "cases against controls"
+        kind = "changes in two arms" if self.control_arm else "pairs" if self.paired else "cases against controls"
         return f"{kind}, {self.family_size} feature(s), {self.n_changed} changed"
 
     def controls(self, n):
-        if self.paired:
+        if self.paired and not self.control_arm:
             return n
         return self.n_controls or round(self.ratio * n)
 
@@ -76,9 +77,10 @@ class ComparisonDesign:
 
     @property
     def notes(self):
+        notes = () if self.data.note is None else (self.data.note,)
         if self.given_within is None or not self.data.counts:
-            return ()
-        return ("within_person is the correlation of true abundances, before counting noise; "
+            return notes
+        return notes + ("within_person is the correlation of true abundances, before counting noise; "
                 "measured on low counts it is weaker",)
 
     @property
@@ -87,8 +89,9 @@ class ComparisonDesign:
             return getattr(self.test, "__name__", "custom")
         if self.exact:
             return "Fisher's exact test"
-        return ("paired " if self.paired else "") + (
-            "limma's moderated t-test" if self.moderate else "t-test")
+        name = "limma's moderated t-test" if self.moderate else "t-test"
+        return f"{name} on changes" if self.control_arm else (
+            f"paired {name}" if self.paired else name)
 
     @property
     def advice(self):
@@ -105,11 +108,11 @@ class ComparisonDesign:
 
         def recruit(k):
             return ceil(k / (1 - self.dropout) - 1e-9)
-        people = (dict(n=n, n_total=n, n_recruited=recruit(n), paired=True) if self.paired else
-                  dict(n=n, n_controls=m, n_total=n + m, n_recruited={
+        people = (dict(n=n, n_total=n, n_recruited=recruit(n))
+                  if self.paired and not self.control_arm else dict(n=n, n_controls=m, n_total=n + m, n_recruited={
                       "cases": recruit(n), "controls": 0 if self.n_controls else recruit(m)}))
         return dict(
-            **people,
+            **people, paired=self.paired,
             effect=self.effect, effect_name=self.effect_label, effect_scale=None,
             family_size=self.family_size, correction=correction_name(self.correction),
             alpha=self.alpha, test=self.test_name)
@@ -137,20 +140,29 @@ class ComparisonDesign:
         data = self.data.redrawn(effect_rng)
         if self.paired:
             within = data.within if self.given_within is None else self.given_within
-            return (*data.draw_pairs(n, data_rng, count_rng, effect, within), ~changed, effect,
-                    changed)
+            after, before = data.draw_pairs(n, data_rng, count_rng, effect, within)
+            if self.control_arm:
+                later, sooner = data.draw_pairs(self.controls(n), data_rng, count_rng,
+                                                data.no_effect, within)
+                after, before = np.stack([before, after]), np.stack([sooner, later])
+            return after, before, ~changed, effect, changed
         cases = data.draw(n, data_rng, count_rng, effect)
         controls = data.draw(self.controls(n), data_rng, count_rng, self.data.no_effect)
         return cases, controls, ~changed, effect, changed
 
     def p_values(self, cases, controls):
+        """cases and controls: people x features, or with a control arm visits x people x
+        features, the earlier visit first."""
         if self.test is not None:
             return read_p_values(self.test(dict(zip(self.ids, cases.T)),
                                            dict(zip(self.ids, controls.T))), self.ids, "feature")
         if self.exact:
             return fisher(cases, controls)
-        test = paired_t_test if self.paired else t_test
-        return test(self.data.for_test(cases), self.data.for_test(controls), self.moderate)
+        cases, controls = map(self.data.for_test, self.data.fill(cases, controls))
+        if self.control_arm:
+            cases, controls = cases[1] - cases[0], controls[1] - controls[0]
+        test = paired_t_test if self.paired and not self.control_arm else t_test
+        return test(cases, controls, self.moderate)
 
 
 def _size(value, name):
@@ -166,9 +178,10 @@ def _size(value, name):
 def comparison_design(data, *, cohens_d=None, cohens_ds=None, fold_change=None,
                       fold_changes=None, odds_ratio=None, odds_ratios=None, changed_fraction=None,
                       ratio=None, n_controls=None, alpha=0.05, correction="bh", dropout=0.0,
-                      test=None, paired=False, within_person=None):
+                      test=None, paired=False, control_arm=False, within_person=None):
     """Validate the arguments of plan_comparison."""
     check_layer(data)
+    require(not isinstance(data, Genotype), "Genotype data works only in plan_correlation")
     check_analysis(alpha, correction, dropout, test)
     given = {k: v for k, v in dict(
         cohens_d=cohens_d, cohens_ds=cohens_ds, fold_change=fold_change, fold_changes=fold_changes,
@@ -203,13 +216,14 @@ def comparison_design(data, *, cohens_d=None, cohens_ds=None, fold_change=None,
                            f"changed features; increase it, or use {several}={{}} for a study "
                            "with no differences")
 
+    require(paired or not control_arm, "control_arm is for before and after studies: add paired=True")
     require(paired or within_person is None, "within_person is for paired=True")
     require(paired or data.between is None, "this pilot has people measured twice; use "
                                             "paired=True, or leave person out of the pilot")
     if paired:
         require(not isinstance(data, Binary), "paired studies of Binary data are not supported yet")
-        require(ratio is None and n_controls is None,
-                "ratio and n_controls do not apply to pairs")
+        require(control_arm or (ratio is None and n_controls is None),
+                "ratio and n_controls do not apply to pairs without control_arm=True")
         if data.between is not None:
             require(within_person is None, "leave out within_person: the pilot supplies it")
         else:
@@ -223,6 +237,7 @@ def comparison_design(data, *, cohens_d=None, cohens_ds=None, fold_change=None,
                 raise ValueError("within_person must be one number, or one per feature") from None
             require(((within_person >= 0) & (within_person < 1)).all(),
                     "within_person must be at least 0 and below 1")
+            within_person = within_person * data.steady
     require(ratio is None or n_controls is None, "give ratio or n_controls, not both")
     require(n_controls is None or (isinstance(n_controls, Integral) and n_controls >= 2),
             "n_controls must be a whole number of at least 2")
@@ -231,4 +246,4 @@ def comparison_design(data, *, cohens_d=None, cohens_ds=None, fold_change=None,
             "ratio, the controls per case, must be between 0.01 and 100")
     return ComparisonDesign(data, ids, effect, named, n_changed, float(ratio),
                             None if n_controls is None else int(n_controls), alpha, correction,
-                            dropout, test, bool(paired), within_person)
+                            dropout, test, bool(paired), bool(control_arm), within_person)

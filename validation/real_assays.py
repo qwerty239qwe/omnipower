@@ -1,0 +1,99 @@
+"""Missing low values, and reads that are shares of a total, on real cohorts.
+
+    uv run python validation/real_assays.py FOLDER
+
+FOLDER holds mtb.tsv, genera.counts.tsv and metadata.tsv of YACHIDA_CRC_2019 or FRANZOSA_IBD_2019,
+from https://github.com/borenstein-lab/microbiome-metabolome-curated-data. Controls only.
+
+Missing: complete metabolites have their lowest 30% hidden, after 5% of them were lowered to a
+quarter in half of the people. Shares: one or a few common microbes grow tenfold in half of the
+people, and every sample is read again to its old depth. Pilots are 20 other people.
+"""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import omnipower as op
+from omnipower.group_tests import t_test
+from omnipower.simulation import reject
+
+folder = Path(sys.argv[1])
+rng = np.random.default_rng(0)
+info = pd.read_csv(folder / "metadata.tsv", sep="\t", index_col=0).set_index("Sample")
+control = info.index[info["Study.Group"].isin(["Control", "Healthy"])]
+assert len(control) > 40, info["Study.Group"].value_counts()
+
+
+def score(hit, changed):
+    return hit[changed].mean(), (hit & ~changed).sum() / max(1, hit.sum())
+
+
+header = pd.read_csv(folder / "mtb.tsv", sep="\t", index_col=0, nrows=1).columns
+some = rng.permutation(header)[:3000]
+mets = pd.read_csv(folder / "mtb.tsv", sep="\t", usecols=["Sample", *some]).set_index("Sample")
+mets = mets.loc[mets.index.intersection(control)]
+mets = mets.loc[:, (mets > 0).all() & (mets.nunique() > 20)].to_numpy(float)
+mets = mets[:, :400]
+limit = np.quantile(mets, .3, axis=0)
+people, p = mets.shape
+print(f"{folder.name} missing values: {people} controls, {p} metabolites")
+for q in range(3):
+    order = np.random.default_rng([1, q]).permutation(people)
+    pilot, rest = mets[order[:20]], order[20:]
+    ok = (pilot < limit).mean(0) <= .5
+    layer = op.Metabolomics.from_pilot(np.where(pilot < limit, np.nan, pilot)[:, ok])
+    n = min(20, len(rest) // 2)
+    found = []
+    for _ in range(200):
+        who = rng.permutation(rest)[:2 * n]
+        v = mets[np.ix_(who, ok)].copy()
+        changed = np.zeros(ok.sum(), bool)
+        changed[rng.choice(ok.sum(), round(.05 * ok.sum()), replace=False)] = True
+        v[:n, changed] /= 4
+        v[v < limit[ok]] = np.nan
+        v = np.log(np.where(np.isnan(v), np.nanmin(v, 0) / 2, v))
+        found.append(score(reject(t_test(v[:n], v[n:], True), .05, "bh"), changed))
+    want = op.plan_comparison(layer, fold_change=.25).estimate_power(n, simulations=200)
+    layer.missing = 0 * layer.missing
+    naive = op.plan_comparison(layer, fold_change=.25).estimate_power(n, simulations=200)
+    print(f"  pilot {q + 1}, n = {n}: found {np.mean(found, 0)[0]:.0%}, predicted {want.power:.0%}, "
+          f"{naive.power:.0%} if missing values are ignored", flush=True)
+
+taxa = pd.read_csv(folder / "genera.counts.tsv", sep="\t", index_col=0)
+taxa = taxa.loc[taxa.index.intersection(control)]
+taxa = taxa.loc[:, (taxa.div(taxa.sum(axis=1), axis=0) > 1e-4).mean() > .5].to_numpy(float)
+depth = taxa.sum(1)
+taxa = np.round(taxa / depth[:, None] * 1e6)     # one depth: a million reads
+people, p = taxa.shape
+common = np.argsort(-taxa.mean(0))
+print(f"{folder.name} shares: {people} controls, {p} microbes")
+for grown in (common[:1], common[:3], common[5:8]):
+    changed = np.zeros(p, bool)
+    changed[grown] = True
+    for q in range(2):
+        order = np.random.default_rng([2, q]).permutation(people)
+        pilot, rest = taxa[order[:20]], order[20:]
+        ok = (pilot.max(0) > 0) | changed
+        n = min(20, len(rest) // 2)
+        found = []
+        for _ in range(100):
+            who = rng.permutation(rest)[:2 * n]
+            v = taxa[np.ix_(who, ok)].copy()
+            v[:n, changed[ok]] *= 10
+            v = np.array([rng.multinomial(1_000_000, row / row.sum()) for row in v])
+            v = np.log(v + .5)
+            found.append(score(reject(t_test(v[:n], v[n:], True), .05, "bh"), changed[ok]))
+        text = []
+        for shares in (True, False):
+            layer = op.Microbiome.from_pilot(pilot[:, ok], compositional=shares)
+            names = np.flatnonzero(changed[ok])
+            r = op.plan_comparison(layer, fold_changes={f"F{k + 1}": 10 for k in names}).estimate_power(
+                n, simulations=200)
+            text.append(f"{r.power:.0%} (false {r.fdr:.0%})")
+        real, wrong = np.mean(found, 0)
+        print(f"  microbes ranked {[int(np.flatnonzero(common == v)[0]) + 1 for v in grown]}, pilot "
+              f"{q + 1}, n = {n}: found {real:.0%} (false {wrong:.0%}), predicted {text[0]}, "
+              f"without shares {text[1]}", flush=True)

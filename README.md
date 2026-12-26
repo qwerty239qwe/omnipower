@@ -114,7 +114,8 @@ supplies `rho` or `partners`: small pilots exaggerate both.
 - Without a pilot: `op.RNASeq(mean=50, dispersion=0.5, features=300)`.
 - For counts, `rho` is the correlation of the true abundances, before counting noise, and you
   confirm that with `effect_scale="underlying"`.
-- Missing values, and zeros in `LogNormal`, are errors. Fill them in or drop the features.
+- Missing values are errors, except in `LogNormal` layers such as `Proteomics`: leave values too low to
+  detect as NaN there, not zero. See [What the instrument does](#what-the-instrument-does).
 
 **Power counts the links you specify.** With a pilot, a link can also bring weaker real links.
 If IL6 is linked to a metabolite and TNF follows IL6, TNF is weakly linked to it too. Finding
@@ -134,14 +135,16 @@ more lenient, so counting them again in `partners` makes power look too high.
 | Your data | Layer | You give, without a pilot |
 |---|---|---|
 | Bulk RNA-seq read counts | `RNASeq` | `mean`, `dispersion` |
+| Single-cell RNA-seq, one cell type | `SingleCell` | `mean` per cell, `dispersion`, `cells` |
 | Microbiome read counts | `Microbiome` | `mean`, `log_sd` |
 | Metabolites | `Metabolomics` | `cv` |
 | Proteins, cytokines | `Proteomics` | `cv` |
 | Values already on a log scale, scores | `Normal` | `mean`, `sd` |
 | Yes or no: carrying a mutation or a microbe | `Binary` | `p` |
+| Variants: 0, 1 or 2 copies | `Genotype` | `maf` |
 
-`Counts` and `LogNormal` are the general versions of the first four. All but `Binary` work in both
-functions, and all have `from_pilot`. The name picks the distribution, never the numbers: variation
+`Counts` and `LogNormal` are the general versions of the first five. `Binary` works only in
+`plan_comparison`, `Genotype` only in `plan_correlation`, the others in both. All have `from_pilot`. The name picks the distribution, never the numbers: variation
 differs too much between tissues and cohorts to guess.
 
 ```python
@@ -153,6 +156,69 @@ gut = op.Microbiome(mean=1000, log_sd=1.5, features=100)     # or without a pilo
 had about 1.4 and 1.9 in two gut cohorts. Without a pilot, but with each microbe's own `log_sd`,
 plans for those cohorts were 15 and 25 per group where 16 and 24 were needed. A published
 *dispersion* will not do: turned into a log-normal spread, it gave 9 and 10.
+
+## Variants and another layer
+
+```python
+study = op.plan_correlation(op.Genotype(maf=0.3), op.Proteomics(cv=0.5), beta=0.4)
+print(study.estimate_sample_size(power=0.8, method="formula"))
+```
+
+`beta` is the change per copy of the variant, in SDs of the trait (of its log, for `LogNormal` and
+counts), as genetic studies report it. Name several with `betas={("rs1", "IL6"): 0.4}`. The test is
+linear regression on the number of copies. For counts, add `effect_scale="underlying"`;
+their abundances are log-normal here, so that `beta` is a straight slope on the log scale.
+
+With a rare allele, a small study may have no carriers at all. The formula and the simulation both
+count that as a miss.
+
+For a genome-wide study, plan one variant at the genome-wide threshold: `alpha=5e-8`. Variants are
+independent of each other, so list one per block of variants inherited together. People are
+unrelated and of one ancestry.
+
+## Single cells
+
+```python
+blood = op.SingleCell(mean=0.5, dispersion=0.1, cells=100, features=1000)
+study = op.plan_comparison(blood, fold_change=1.5)
+print(study.estimate_power(n=20, simulations=50))
+```
+
+**`n` counts donors, not cells.** The cells of one type are added up per donor, and donors are
+compared. Treating cells as people instead made 14-41% of genes look significant in real blood
+cells where nothing differed. More cells per donor remove noise only up to a point; after that only
+more donors help. Try several `cells` to see where that is.
+
+`mean` is the average count per cell and `cell_dispersion` how much one donor's cells differ. It was
+about 0.5 for the typical gene in blood, which is the default. Extra zeros are not needed: once cells are
+added up, counting noise explains them.
+
+From a pilot, with a table of cells x genes (scipy sparse is fine) for one cell type:
+
+```python
+layer = op.SingleCell.from_pilot(cell_table, donor=donor, cells=200)    # plan 200 cells per donor
+```
+
+If every donor has cells in both of two `groups`, the layer is for `paired=True`. Drop rare genes first.
+
+## What the instrument does
+
+```python
+low = op.Proteomics(cv=0.5, missing=0.3, features=200)       # 30% too low to detect
+gut = op.Microbiome(mean=1000, log_sd=1.5, absent=0.4, features=100)    # 40% don't carry it
+whole = op.Microbiome.from_pilot(taxa_table, compositional=True)        # reads are shares of a total
+```
+
+- **`missing`** is for values missing *because* they are low. The built-in tests fill in half of the lowest
+  value measured, a common choice; your own test sees NaN and can do better. `from_pilot` learns it from
+  NaN. For values missing by chance, use `dropout`. In `plan_correlation`, add
+  `effect_scale="underlying"`: the effect is that before low values go missing, which weakens it.
+- **`absent`** is for microbes some people don't have at all. `mean` and `log_sd` then describe carriers. A pilot
+  already includes this in its `log_sd`.
+- **`compositional`** is for tables with *all* microbes. If one blooms, the others get fewer reads and look
+  reduced. Finding those counts as false, and `fdr` shows how bad it gets: with the most common
+  microbe growing tenfold, over 90% of findings were false. More people make that worse, not better.
+  It works in `plan_comparison`, where you can pass your own `test` to try a remedy.
 
 ## Comparing two groups
 
@@ -248,6 +314,21 @@ study.estimate_power(n=20, simulations=50)
 - **Before and after without a control group cannot show that the treatment caused the change.**
   Time, diet or a second measurement can do the same.
 
+### With a control arm
+
+So measure untreated people twice as well, and compare the changes:
+
+```python
+study = op.plan_comparison(op.Metabolomics(cv=0.6), fold_change=1.5, paired=True, control_arm=True,
+                           within_person=0.5)
+print(study.estimate_sample_size(power=0.8, method="formula"))
+```
+
+`n` is now the treated people; `ratio` or `n_controls` sets the controls. `fold_change` is the change
+beyond that of the controls. Expect about twice as many people in *each* arm as pairs without
+controls. Comparing only the "after" values needs fewer people if `within_person` is below 0.5. Your own
+`test(treated, controls)` gets a table of people x (before, after) for each feature.
+
 ## What to prepare
 
 | You need | Where to get it |
@@ -309,18 +390,23 @@ it never switches for you. It covers:
 
 | Study | Formula for |
 |---|---|
-| Correlation | Continuous layers; with a pilot, not with `cutoffs` |
-| Two groups | Continuous layers and `RNASeq`/`Counts` with nearly equal spreads and no pilot; `Binary` up to 600 per group |
-| Pairs | Continuous layers with nearly equal spreads and no pilot |
+| Correlation | Continuous layers and `Genotype`; with a pilot, not with `cutoffs` |
+| Two groups | Continuous layers and `RNASeq`/`Counts`/`SingleCell` with nearly equal spreads and no pilot; `Binary` up to 600 per group |
+| Pairs, also with a control arm | Continuous layers with nearly equal spreads and no pilot |
+
+There is no formula for layers with `missing` values, and none for `Microbiome`.
 
 ## Limits
 
-- Group comparisons cover two groups, or the same people twice. More groups or visits, before/after
-  with a control arm, and adjusting for age, sex or batch are not covered.
+- Group comparisons cover two groups, or the same people twice. More groups or visits, and adjusting
+  for age, sex, batch or the starting value are not covered.
 - No paired studies of yes/no data.
 - Yes/no features are simulated as independent of each other, even from a pilot.
-- No extra zeros or "everything sums to 100%" effect for
-  microbiome data.
+- Single cells: every donor has the same number of cells, and one cell type is studied at a time. For
+  correlations, `rho` is that of the averages of the cells sampled. A pilot with few cells per donor
+  gives cautious plans.
+- `compositional` covers the shift that real changes cause, not the correlations that shares cause
+  between microbes.
 - Intervals cover simulation error only, not doubt about the numbers you put in. Correlations from a pilot are pulled towards zero because small ones are noisy.
 - Correlations between rare counts come out too weak from a pilot.
 - The built-in test on counts finds too many false differences when counts are very low and one
@@ -328,8 +414,8 @@ it never switches for you. It covers:
   so in a note.
 - For microbes don't use `Counts(mean, dispersion)`: its gamma shape has far more near-zero values than
   real microbes and asks for too many people. Use `Microbiome`.
-- No genotypes (0, 1 or 2 copies), copy number or methylation. `Binary` covers carrying a variant or
-  not, in group comparisons only, without related people or ancestry.
+- No copy number or methylation. Variants don't work in group comparisons, except as `Binary`
+  (carried or not), and relatives and ancestry are not modelled.
 - How common a yes/no feature is gets taken from the pilot at face value.
 - Simulated samples all have the same depth.
 - With `reliability` below 1 and a pilot, neighbours' links come out somewhat too weak, and a pilot's
@@ -420,7 +506,51 @@ person, 5% of the features lowered in one:
 | Metabolites, iHMP | to a quarter | 32-40 | 35-37 | 77-83% |
 | Microbes, iHMP | to a tenth | 9-27 | 14-15 | 49-98% |
 
-Ten pairs are few: single pilots can be well off in either direction.
+Ten pairs are few: single pilots can be well off in either direction. With a control arm, 20 + 20
+people from the same cohort, averages of five pilots: metabolites found 33%, predicted 40%;
+microbes found 58%, predicted 68% (43-82%).
+
+`validation/real_variants.py` uses 360 Europeans with known genotypes and gene expression (1000 Genomes,
+GEUVADIS). With 20 variants x 20 genes and known betas added:
+
+| `beta` | 50 people: found | Predicted | 100: found | Predicted | 200: found | Predicted |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.5 | 5% | 4% | 31% | 29% | 72% | 71% |
+| 0.8 | 42% | 39% | 80% | 79% | 96% | 96% |
+
+Real links, picked in half of the people and looked for in the other half, were found 64% of the time
+with 60 people, where 81% was predicted: again, discovered effects are exaggerated.
+
+`validation/real_cells.py` uses blood cells of 8 lupus patients, 4 against 4, with 5% of the genes halved:
+
+| Cells per donor | Cell type | Found | Predicted, pilot of 100 cells | Pilot of 20 cells |
+|---:|---|---:|---:|---:|
+| 50 | CD4 T | 24% | 13% | 7% |
+| 50 | Monocytes | 10% | 6% | 1% |
+| 50 | B | 14% | 9% | 5% |
+| 100 | CD4 T | 57% | 52% | 36% |
+| 100 | Monocytes | 42% | 35% | 20% |
+| 100 | B | 38% | 39% | 29% |
+
+The pilot is the same 8 donors, so this checks the arithmetic of cells, not how well a pilot speaks for
+other donors.
+
+`validation/real_assays.py` hides the lowest 30% of complete metabolites, and lets common microbes grow
+tenfold at a fixed number of reads. Pilots are 20 other people:
+
+| Metabolites, about 20 per group | Found | Predicted | If `missing` is left out |
+|---|---:|---:|---:|
+| Yachida | 62% | 68% | 82% |
+| Franzosa | 80% | 75% | 90% |
+
+| Microbes that grow | False findings, real | Predicted | Without `compositional` |
+|---|---:|---:|---:|
+| The most common one | 94-98% | 94-98% | 4-6% |
+| The three most common | 98-99% | 98-99% | 5-6% |
+| Numbers 6 to 8, Yachida | 38-55% | 40-50% | 6% |
+| Numbers 6 to 8, Franzosa | 69-90% | 46-56% | 5% |
+
+`absent` was not checked on real data.
 
 ## Development
 
@@ -431,6 +561,9 @@ uv run python validation/real_cohorts.py FOLDER     # see the file for the publi
 uv run python validation/real_groups.py FOLDER
 uv run python validation/real_pilots.py FOLDER KIND
 uv run python validation/real_pairs.py FOLDER KIND
+uv run python validation/real_variants.py FOLDER
+uv run python validation/real_cells.py FOLDER
+uv run python validation/real_assays.py FOLDER
 Rscript reference/spearman_bh.R      # only to regenerate the R references
 Rscript reference/moderated_t.R
 ```

@@ -11,8 +11,9 @@ mets    mtb.tsv (unzipped) and metadata.tsv of the same. Pairs: two visits of a 
 
 Genes: three separate sets of patients. After the 10 pilot pairs, half of the others are the
 discovery set: genes significant there, with their typical change, are what the plan expects. The
-rest are the evaluation set, where small studies look for them again. Visits: 5% of the features are lowered by a known amount
-in one of the two, picked at random.
+rest are the evaluation set, where small studies look for them again. Visits: 5% of the features
+are lowered by a known amount in one of the two, picked at random. Then the same with a control
+arm: other people with two visits and no change, in studies of 20 + 20.
 """
 
 import csv
@@ -23,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 import omnipower as op
-from omnipower.group_tests import paired_t_test
+from omnipower.group_tests import paired_t_test, t_test
 from omnipower.simulation import reject
 
 folder, kind = Path(sys.argv[1]), sys.argv[2]
@@ -95,17 +96,26 @@ def learn(who):
                             person=np.tile(who, 2), **options), np.flatnonzero(ok)
 
 
-def planted(rest, features, n, size, k, seed):
+def planted(rest, features, n, size, k, seed, arm=False):
     out = []
     for s in range(STUDIES):
         r = np.random.default_rng([seed, n, s])
-        who = r.permutation(rest)[:n]
+        order = r.permutation(rest)
+        who = order[:n]
         first, second = a[np.ix_(who, features)], b[np.ix_(who, features)]
         changed = np.zeros(len(features), bool)
         changed[r.choice(len(features), k, replace=False)] = True
         first[:, changed] = (r.binomial(first[:, changed].astype(np.int64), size) if counts
                              else first[:, changed] * size)
-        hit = reject(paired_t_test(logs(first, who, 0), logs(second, who, 1), True), .05, "bh")
+        first, second = logs(first, who, 0), logs(second, who, 1)
+        if arm:
+            others = order[n:2 * n]
+            still = (logs(a[np.ix_(others, features)], others, 0)
+                     - logs(b[np.ix_(others, features)], others, 1))
+            p_values = t_test(first - second, still, True)
+        else:
+            p_values = paired_t_test(first, second, True)
+        hit = reject(p_values, .05, "bh")
         out.append((hit[changed].mean(), (hit & ~changed).sum() / max(hit.sum(), 1)))
     return np.mean(out, 0)
 
@@ -149,3 +159,11 @@ for q in range(PILOTS):
     print(f"{head}: plan says {n} pairs, really needed {hi if reachable else f'more than {hi}'}; "
           f"at {at} pairs found {found:.0%} "
           f"(false {wrong:.1%})", flush=True)
+    each = min(20, len(rest) // 2)
+    if each < 5:
+        continue
+    found, wrong = planted(rest, features, each, size, k, q, arm=True)
+    r = op.plan_comparison(layer, paired=True, control_arm=True, fold_change=size).estimate_power(
+        each, simulations=SIMULATIONS)
+    print(f"{head}: {each} + {each} with a control arm found {found:.0%} (false {wrong:.1%}), "
+          f"predicted {r.power:.0%}", flush=True)

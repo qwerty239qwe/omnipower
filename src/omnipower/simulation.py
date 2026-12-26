@@ -35,25 +35,44 @@ def _unit_ranks(v):
     return r / np.where(size > 0, size, 1)     # a constant feature correlates with nothing
 
 
+def _unit(v):
+    varies = np.ptp(v, axis=0) > 0
+    v = v - v.mean(0)
+    return v / np.where(varies, np.sqrt((v**2).sum(0)), np.inf)
+
+
+def pearson(x, y, tested, cap=1.0):
+    """The same as the test of the slope in a linear regression of y on x."""
+    return _correlation_p(_unit(x), _unit(y), tested, cap)
+
+
 def spearman(x, y, tested, cap=1.0):
     """Two-sided Spearman p-values by the t approximation, as scipy and R's exact=FALSE.
 
     cap: report p-values above this as 1, which saves computing them.
     """
+    # A perfect match gives p = 0; no ordering of n is rarer than 2 / n!.
+    return np.maximum(_correlation_p(_unit_ranks(x), _unit_ranks(y), tested, cap),
+                      np.exp(log(2) - lgamma(len(x) + 1)))
+
+
+def _correlation_p(x, y, tested, cap):
     n = len(x)
-    r = (_unit_ranks(x).T @ _unit_ranks(y))[tested]
+    r = (x.T @ y)[tested]
     p = np.ones(len(r))
     t = stats.t.isf(cap / 2, n - 2)
     keep = np.flatnonzero(np.abs(r) >= t / np.sqrt(n - 2 + t**2) - 1e-9)
     r = np.clip(r[keep], -1 + 1e-15, 1 - 1e-15)
     p[keep] = 2 * stdtr(n - 2, -np.abs(r) * np.sqrt((n - 2) / (1 - r**2)))
-    # A perfect match gives p = 0 there; no ordering of n is rarer than 2 / n!.
-    return np.maximum(p, np.exp(log(2) - lgamma(n + 1)))
+    return p
 
 
 def run_test(design, x, y, cap=1.0):
     """P-values of the design's test, one per tested pair. cap: see spearman."""
     if design.test is None:
+        x, y = *design.x.fill(x), *design.y.fill(y)
+        if design.genetic:
+            return pearson(x, design.y.for_test(y), design.tested, cap)
         return spearman(x, y, design.tested, cap)
     return read_p_values(design.test(dict(zip(design.x_ids, x.T)), dict(zip(design.y_ids, y.T)),
                                      design.tested_ids), design.tested_ids, "pair")

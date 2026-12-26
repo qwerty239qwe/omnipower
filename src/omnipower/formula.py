@@ -1,7 +1,7 @@
 """Power by formula, one test at a time."""
 
 import numpy as np
-from scipy.stats import nbinom, nct, norm, t
+from scipy.stats import binom, nbinom, nct, norm, t
 
 from .comparison import FISHER_LIMIT, ComparisonDesign
 from .group_tests import fisher_power
@@ -51,7 +51,7 @@ def _log_count(mean, dispersion):
     return centre + np.log(scale), weight @ (logs - centre)**2
 
 
-def _group_power(data, i, effect, n, m, alpha, within):
+def _group_power(data, i, effect, n, m, alpha, within, arms):
     """Power for feature i, changed by effect."""
     if isinstance(data, Counts):
         mean, dispersion = data.mean[i], data.dispersion[i]
@@ -60,6 +60,9 @@ def _group_power(data, i, effect, n, m, alpha, within):
         return t_power(a - b, var_a, var_b, n, m, alpha)
     if isinstance(data, LogNormal):
         effect = np.log(effect) / np.sqrt(np.log1p(data.cv[i]**2))
+    if arms:
+        change = 2 * (1 - within[i])
+        return t_power(effect, change, change, n, m, alpha)
     if within is not None:
         return paired_power(effect, np.sqrt(2 * (1 - within[i])), n, alpha)
     return t_power(effect, 1, 1, n, m, alpha)
@@ -99,14 +102,53 @@ def comparison_power(design, n):
             if design.exact:
                 done[key] = float(fisher_power(n, m, data.share(effect)[i], data.p[i], alpha))
             else:
-                done[key] = float(_group_power(data, i, effect, n, m, alpha, known.get("within")))
+                done[key] = float(_group_power(data, i, effect, n, m, alpha, known.get("within"),
+                                               design.control_arm))
         power.append(done[key])
     return np.array(power)
+
+
+def _genotype_spreads(maf, n):
+    """How far the genotypes of n people may lie apart: values of their sum of squares around the
+    mean, as a share of n * 2 * maf * (1 - maf), and the chance of each. Rest: nobody differs."""
+    one, two = 2 * maf * (1 - maf), maf**2
+    if n * one > 50:        # nearly normal, so three points will do
+        sd = np.sqrt((1 / one - 1) / n)
+        return (n - 1) / n + np.sqrt(3) * sd * np.array([-1, 0, 1]), np.array([1, 4, 1]) / 6
+    h = np.arange(binom.isf(1e-12, n, one) + 1)[:, None]    # people with one copy, with two
+    j = np.arange(binom.isf(1e-12, n, two) + 1)
+    chance = binom.pmf(h, n, one) * binom.pmf(j, n - h, two / (1 - one))
+    spread = np.sqrt(np.maximum(0, h + 4 * j - (h + 2 * j)**2 / n) / (n * one))
+    use = (chance > 0) & (spread > 1e-9)
+    chance, spread = chance[use], spread[use]
+    bins = (spread / spread.max() * 200).astype(int)        # as good as thousands of values
+    total = np.bincount(bins, chance)
+    some = total > 0
+    return (np.bincount(bins, chance * spread)[some] / total[some])**2, total[some]
+
+
+def slope_power(r, maf, n, alpha):
+    """Power of the slope test in a linear regression on genotypes, averaged over those that n
+    people may turn out to have: with a rare allele, perhaps none at all."""
+    # ponytail: about 1 ms per variant with its own maf; share maf values if there are 100,000s
+    r = np.minimum(np.abs(r), 1 - 1e-12)
+    unique, back = np.unique(np.c_[maf, r], axis=0, return_inverse=True)
+    critical, power, last = t.isf(alpha / 2, n - 2), [], None
+    for f, own in unique:
+        if f != last:
+            (share, chance), last = _genotype_spreads(f, n), f
+        size = own * np.sqrt(n * share / (1 - own**2))
+        power.append(chance @ (nct.sf(critical, n - 2, size)
+                               + np.nan_to_num(nct.cdf(-critical, n - 2, size))))
+    return np.array(power)[back.ravel()]
 
 
 def formula_power(design, n, cutoffs):
     m = design.family_size
     groups = isinstance(design, ComparisonDesign)
+    require(not any(np.any(getattr(v, "missing", 0)) for v in
+                    ([design.data] if groups else [design.x, design.y])),
+            'no formula for layers with missing values; use method="simulation"')
     if not groups:
         require(not (design.x.counts or design.y.counts),
                 'no formula for counts; use method="simulation"')
@@ -124,13 +166,15 @@ def formula_power(design, n, cutoffs):
     elif design.pairs is None:
         # Any pair may be the linked one, all equally likely.
         i, j = design.tested
-        rho = np.full(m, design.rho)
+        rho = np.full(m, design.rho) if design.beta is None else design.beta * design.x.scale[i]
     else:
         tested = set(zip(*design.tested))
         links = [p for p in design.pairs if p[:2] in tested]
         i, j, rho = (np.array(v) for v in zip(*links)) if links else (np.zeros(0, int),) * 3
     if not groups:
-        power = spearman_power(rank(design.observed_r(i, j, rho)), n, alpha)
+        r = design.observed_r(i, j, rho)
+        power = (slope_power(r, design.x.maf[i], n, alpha) if design.genetic
+                 else spearman_power(rank(r), n, alpha))
 
     by_cutoff = {}
     for cutoff in cutoffs:
