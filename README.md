@@ -189,6 +189,10 @@ compared. Treating cells as people instead made 14-41% of genes look significant
 cells where nothing differed. More cells per donor remove noise only up to a point; after that only
 more donors help. Try several `cells` to see where that is.
 
+If donors will differ in their number of cells, give a list from a similar study, e.g.
+`cells=[30, 85, 140]`. Don't give the average: donors with few cells cost more than donors with many
+bring. For B cells of real donors, the average promised 88% where 69% was found; the list, 75%.
+
 `mean` is the average count per cell and `cell_dispersion` how much one donor's cells differ. It was
 about 0.5 for the typical gene in blood, which is the default. Extra zeros are not needed: once cells are
 added up, counting noise explains them.
@@ -423,9 +427,9 @@ There is no formula for layers with `missing` values, and none for `Microbiome`.
   for age, sex, batch or the starting value are not covered.
 - No paired studies of yes/no data.
 - Yes/no features are simulated as independent of each other, even from a pilot.
-- Single cells: every donor has the same number of cells, and one cell type is studied at a time. For
-  correlations, `rho` is that of the averages of the cells sampled. A pilot with few cells per donor
-  gives cautious plans.
+- Single cells: one cell type is studied at a time, and a list of `cells` is replaced by one typical
+  number. For correlations, `rho` is that of the averages of the cells sampled. A pilot with fewer
+  cells per donor than the study gives cautious plans.
 - `compositional` covers the shift that real changes cause, not the correlations that shares cause
   between microbes.
 - Intervals cover simulation error only, not doubt about the numbers you put in. Correlations from a pilot are pulled towards zero because small ones are noisy.
@@ -563,7 +567,25 @@ with 60 people. 81% was predicted from the betas as they were, and 58% after `sh
 | 100 | B | 38% | 39% | 29% |
 
 The pilot is the same 8 donors, so this checks the arithmetic of cells, not how well a pilot speaks for
-other donors.
+other donors. `validation/real_donors.py` does that, with 980 donors (OneK1K). Pilots are 20 donors, studies
+are 10 + 10 others, and 5% of the genes are halved. Averages of eight pilots:
+
+| Cells per donor in the study | Cell type | Found | Predicted, pilot of 100 cells | Pilot of 20 cells |
+|---:|---|---:|---:|---:|
+| 20 | CD4 T | 36% | 38% | 35% |
+| 20 | NK | 38% | 42% | 39% |
+| 20 | B | 32% | 36% | 33% |
+| 100 | CD4 T | 93% | 93% | 81% |
+| 100 | NK | 93% | 94% | 86% |
+| 100 | B | 91% | 91% | 80% |
+
+Pilots of 10 donors did as well. With every cell there is, donors differ in their number of cells:
+
+| Cell type, cells per donor (middle half) | Found | Predicted from the average number | From the list | From a pilot as uneven |
+|---|---:|---:|---:|---:|
+| CD4 T, 334-580 | 98% | 97% | 97% | 94% |
+| NK, 98-204 | 92% | 96% | 95% | 91% |
+| B, 42-103 | 69% | 88% | 75% | 73% |
 
 `validation/real_assays.py` hides the lowest 30% of complete metabolites, and lets common microbes grow
 tenfold at a fixed number of reads. Pilots are 20 other people, six for the microbes:
@@ -601,6 +623,7 @@ uv run python validation/real_pilots.py FOLDER KIND
 uv run python validation/real_pairs.py FOLDER KIND [PAIRS]
 uv run python validation/real_variants.py FOLDER
 uv run python validation/real_cells.py FOLDER
+uv run --with h5py python validation/real_donors.py FOLDER KIND
 uv run python validation/real_assays.py FOLDER
 Rscript reference/spearman_bh.R      # only to regenerate the R references
 Rscript reference/moderated_t.R

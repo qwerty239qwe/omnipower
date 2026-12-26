@@ -432,14 +432,15 @@ class SingleCell(Counts):
     """Single-cell RNA-seq of one cell type, summed per donor. n counts donors, not cells.
 
     mean: average count per cell. dispersion: how much donors differ, as in Counts.
-    cells: cells of this type per donor; if donors differ a lot, take a low typical number.
+    cells: cells of this type per donor, or a list of numbers that donors had in a similar study.
+    Donors with few cells cost more than those with many bring, so a list counts as its
+    harmonic mean, which is below the average.
     cell_dispersion: how much the cells of a donor differ beyond counting noise. The typical
     gene had about 0.5 in blood cells. Zeros need no extra care: they come from low counts.
     """
 
     def __init__(self, mean, dispersion, cells, cell_dispersion=0.5, features=None):
-        require(np.ndim(cells) == 0 and np.isfinite(cells) and cells >= 1,
-                "cells, per donor, must be one number of at least 1")
+        cells = self._typical(cells)
         _Layer.__init__(self, features, mean=mean, dispersion=dispersion,
                         cell_dispersion=cell_dispersion)
         require((self.dispersion >= 0).all() and (self.cell_dispersion >= 0).all(),
@@ -452,6 +453,13 @@ class SingleCell(Counts):
 
     note = property(lambda self: f"n counts donors, each with {self.cells:.0f} cells of this type")
 
+    @staticmethod
+    def _typical(cells):
+        cells = np.atleast_1d(np.asarray(cells, float))
+        require(cells.ndim == 1 and cells.size and np.isfinite(cells).all() and (cells >= 1).all(),
+                "cells, per donor, must be a number of at least 1, or a list of them")
+        return float(1 / np.mean(1 / cells))
+
     @classmethod
     def from_pilot(cls, table, donor, groups=None, depth=None, control=None, cells=None,
                    features=None):
@@ -460,20 +468,18 @@ class SingleCell(Counts):
         donor: who each cell is from. groups, control: as in Counts, one label per cell. If
         every donor has cells in both of two groups, the layer is for paired=True.
         depth: total reads per cell; needed if the table holds only some of the genes.
-        cells: per donor in the study you plan, if not as in the pilot.
+        cells: per donor in the study you plan, if not as in the pilot; a number or a list.
         features: gene names, for a table without column names.
         """
         from . import pilot
         y, who, visit, person, depth, ids = pilot.read_cells(table, donor, groups, depth, features)
-        sums, total, phi, share, average = pilot.sum_cells(y, who, depth)
+        sums, total, phi, share, uneven, held = pilot.sum_cells(y, who, depth)
         layer = super().from_pilot(pilot.Named(sums, ids), visit, total, control, person)
-        cells = average if cells is None else cells
-        require(np.ndim(cells) == 0 and np.isfinite(cells) and cells >= 1,
-                "cells, per donor, must be one number of at least 1")
-        layer.cells, layer.cell_dispersion = float(cells), phi
-        layer.mean = layer.mean * cells / average
+        cells = cls._typical(held if cells is None else cells)
+        layer.cells, layer.cell_dispersion = cells, phi
+        layer.mean = layer.mean * cells / held.mean()
         layer.noise = layer.noise + phi * share
-        layer.extra = phi * share * average / cells
+        layer.extra = phi * uneven / cells
         variance = layer.pilot[0]
         layer.set_variance(variance) if person is None else layer._set_parts(variance)
         return layer

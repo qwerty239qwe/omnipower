@@ -113,8 +113,8 @@ def read_cells(table, donor, groups, depth, features):
 
 
 def sum_cells(y, sample, depth):
-    """Counts and depth per sample, the cells' dispersion per gene, the average of 1 / cells as
-    far as it matters for noise, and the average number of cells."""
+    """Counts and depth per sample, the cells' dispersion per gene, how much of it is left in a
+    sample, how much uneven depth of its cells adds to that, and each sample's number of cells."""
     k = sample.max() + 1
     n = np.bincount(sample)[:, None]
     s = depth / depth.mean()
@@ -126,7 +126,8 @@ def sum_cells(y, sample, depth):
            + mean**2 * squares[:, None])
     excess = (off * n / (n - 1) - sums).sum(0)
     phi = np.maximum(0, excess / np.maximum((mean**2 * squares[:, None]).sum(0), 1e-300))
-    return sums, add @ depth, phi, (squares / size**2).mean(), len(sample) / k
+    left = squares / size**2
+    return sums, add @ depth, phi, left.mean(), (left * n[:, 0]).mean(), n[:, 0]
 
 
 def fill_low(logs, index, ids):

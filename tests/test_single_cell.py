@@ -99,3 +99,20 @@ def test_within_person_covers_donors_only():
 def test_messages(call, message):
     with pytest.raises(ValueError, match=message):
         call()
+
+
+def test_uneven_numbers_of_cells():
+    """Donors with few cells cost more than those with many bring."""
+    even, uneven = op.SingleCell(1, .1, 40), op.SingleCell(1, .1, [25, 100])
+    np.testing.assert_allclose([uneven.cells, uneven.mean[0]], [even.cells, even.mean[0]])
+    with pytest.raises(ValueError, match="cells"):
+        op.SingleCell(1, .1, [])
+    rng = np.random.default_rng(0)
+    cells = np.tile([25, 100], 20)
+    who = np.repeat(np.arange(40), cells)
+    y = rng.poisson(rng.gamma(2, 1, (len(who), 30)))        # cell_dispersion 0.5, donors alike
+    learned = op.SingleCell.from_pilot(y, donor=who)
+    assert learned.cells == pytest.approx(40)
+    planned = op.SingleCell.from_pilot(y, donor=who, cells=100)
+    assert planned.extra.mean() == pytest.approx(.5 / 100, rel=.2)
+    assert planned.mean.mean() == pytest.approx(200, rel=.05)
