@@ -108,6 +108,8 @@ study.estimate_power(n=100, simulations=50)
 A pilot supplies how much features vary and how they correlate **within** a layer. It never
 supplies `rho` or `partners`: small pilots exaggerate both.
 
+- Plans for groups and pairs also show how far off they could be because the pilot is small: `power_range`, and
+  `n_range` for a sample size.
 - `Counts` needs raw counts. If the table holds only some features, pass `depth=`, the total
   reads per sample. With fewer than 10 features it is required.
 - `groups` and `depth` must list the samples in the same order as the table.
@@ -442,7 +444,8 @@ There is no formula for layers with `missing` values, and none for `Microbiome`.
   cells per donor than the study gives cautious plans.
 - `compositional` covers the shift that real changes cause, not the correlations that shares cause
   between microbes.
-- Intervals cover simulation error only, not doubt about the numbers you put in. Correlations from a pilot are pulled towards zero because small ones are noisy.
+- The 95% intervals cover simulation error only. `power_range` and `n_range` add the doubt from a small pilot, for groups and
+  pairs. Nothing covers doubt about the effect you put in. Correlations from a pilot are pulled towards zero because small ones are noisy.
 - Correlations between rare counts come out too weak from a pilot.
 - The built-in test on counts finds too many false differences when counts are very low and one
   group is tiny: 19% instead of 5% with averages near 0.4 and 50 against 5 people. The result says
@@ -556,6 +559,23 @@ same script and the same changes:
 
 So a pilot of 10 pairs can promise somewhat too much, and one of 30 hardly does.
 
+**The range for a small pilot.** `validation/pilot_range.py` draws 540 pilots of 10, 20 or 40 people from these cohorts and checks
+the ranges they give against the truth in the whole cohort. `power_range` held it 86% of the time (76-92% per data set), and
+93% of the time within 3 points. `n_range` held it 87% of the time. Misses were more often too hopeful than too cautious.
+
+**Other tools.** `validation/other_tools.py` gives ten R packages the same pilots of 20 people and the same true effects. Points
+of power that predictions were off, on average:
+
+| Tool | RNA-seq | Metabolites | Microbes | Metabolites, two visits | Microbes, two visits |
+|---|---:|---:|---:|---:|---:|
+| omnipower | 5.4 | 5.6 | 7.3 | 3.5 | 6.1 |
+| FDRsamplesize2 | 5.2 | 6.3 | 6.8 | 4.2 | 7.5 |
+| ssize.fdr | 5.7 | 6.8 | 7.5 | 3.3 | 8.5 |
+| pwr, pwrFDR | 16 | 10 | 13 | 15 | 13 |
+
+The first three tie. `PROPER` was a little closer for RNA-seq (3.5) if you analyse with edgeR, and `powerEQTL` as good for variants.
+`guide/accuracy.md` has all of them.
+
 `validation/real_variants.py` uses 360 Europeans with known genotypes and gene expression (1000 Genomes,
 GEUVADIS). With 20 variants x 20 genes and known betas added:
 
@@ -638,6 +658,7 @@ uv run python validation/real_cells.py FOLDER
 uv run --with h5py python validation/real_donors.py FOLDER KIND
 uv run python validation/real_assays.py FOLDER
 uv run python validation/other_tools.py FOLDER KIND WORK [R_LIBRARY]   # the same plans by ten R packages
+uv run python validation/pilot_range.py FOLDER KIND PEOPLE             # is the range for a small pilot right?
 uv run python validation/accuracy.py                # sums up validation/results, which those scripts fill
 uv run python validation/shrinkage.py
 uv run python validation/check_package.py

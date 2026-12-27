@@ -13,6 +13,8 @@ from .questions import CorrelationDesign, correlation_design
 from .results import PowerCurve
 from .simulation import simulate
 
+FOR_RANGE = 200     # simulations for each end of a range, which need not be exact
+
 
 def plan_correlation(x, y, **options):
     """Plan a study correlating every feature of x with every feature of y.
@@ -93,7 +95,9 @@ def plan_comparison(data, **options):
     SDs of the change. The built-in test is a t-test on the values, or
     on their logs for LogNormal and Counts. If features clearly differ in spread, as in a
     pilot, it is limma's version, which shares variances between features. Binary uses
-    Fisher's test. With a pilot, power averages over how well it knows each feature's spread.
+    Fisher's test. With a pilot, power averages over how well it knows each feature's spread, and
+    power_range and n_range show how far off the plan could be if its people are all more alike
+    than most, or less.
     """
     return Study(comparison_design(data, **options))
 
@@ -116,7 +120,8 @@ class Study:
         Only for plan_correlation.
         """
         self._need_effect()
-        return self._engine(self._cutoffs(cutoffs), method, simulations, seed)(self.design, n)
+        run = self._engine(self._cutoffs(cutoffs), method, simulations, seed)
+        return self._allow_for_pilot(run(self.design, n))
 
     def estimate_power_curve(self, n, *, cutoffs=None, method="simulation", simulations=1000,
                              seed=0):
@@ -126,7 +131,7 @@ class Study:
         for v in n:
             self._check_n(v)
         run = self._engine(self._cutoffs(cutoffs), method, simulations, seed)
-        return PowerCurve(tuple(run(self.design, v) for v in sorted(set(n))))
+        return PowerCurve(tuple(self._allow_for_pilot(run(self.design, v)) for v in sorted(set(n))))
 
     def estimate_sample_size(self, power=0.8, *, cutoff=None, max_n=10_000, method="simulation",
                              simulations=1000, seed=0):
@@ -147,21 +152,28 @@ class Study:
         run = self._engine(cutoffs, method, simulations, seed)
         if self.design.exact and method == "formula":
             tried, first, notes = self._first_exact(start, max_n, power, run)
-            return replace(first, tried=tuple(tried), crossing=first, notes=first.notes + notes)
-        tried = []
+            return replace(self._allow_for_pilot(first), tried=tuple(tried), crossing=first,
+                           notes=first.notes + notes)
 
-        def reaches(n):
-            tried.append(run(self.design, n, power))
-            return tried[-1].power >= power
+        def search(design, run, lo, hi):
+            """The smallest n above lo that reaches the power, or None, and all that were tried."""
+            tried = []
 
-        lo, hi = start - 1, start
-        while not reaches(hi):
-            require(hi < max_n, f"power is only {tried[-1].power:.0%} at n = {hi}; "
-                                f"{self.design.advice}")
-            lo, hi = hi, min(2 * hi, max_n)
-        while hi - lo > (1 if method == "formula" else max(1, hi // 50)):
-            mid = (lo + hi) // 2
-            lo, hi = (lo, mid) if reaches(mid) else (mid, hi)
+            def reaches(n):
+                tried.append(run(design, n, power))
+                return tried[-1].power >= power
+
+            while not reaches(hi):
+                if hi == max_n:
+                    return None, tried
+                lo, hi = hi, min(2 * hi, max_n)
+            while hi - lo > (1 if method == "formula" else max(1, hi // 50)):
+                mid = (lo + hi) // 2
+                lo, hi = (lo, mid) if reaches(mid) else (mid, hi)
+            return hi, tried
+
+        hi, tried = search(self.design, run, start - 1, start)
+        require(hi, f"power is only {tried[-1].power:.0%} at n = {max_n}; {self.design.advice}")
 
         uneven = ("Fisher's power rises unevenly with n, so this is the smallest n found, not "
                   'surely the smallest there is; method="formula" gives exact power',
@@ -173,8 +185,14 @@ class Study:
         crossing = next(r for r in tried if r.n == hi)
         tried = tuple(sorted(tried, key=lambda r: r.n))
         if method == "formula":
-            return replace(crossing, tried=tried, crossing=crossing, notes=crossing.notes + uneven)
-        result = simulate(self.design, hi, cutoffs, simulations, seed, confirm=True)
+            return replace(self._allow_for_pilot(crossing), tried=tried, crossing=crossing,
+                           notes=crossing.notes + uneven)
+        result = self._allow_for_pilot(simulate(self.design, hi, cutoffs, simulations, seed, confirm=True))
+        if result.power_range:
+            few = self._engine(cutoffs, method, min(simulations, FOR_RANGE), seed)
+            low, _ = search(self.design.at_limit(-1), few, start - 1, hi)
+            high, _ = search(self.design.at_limit(1), few, hi, min(2 * hi, max_n))
+            result = replace(result, n_range=(min(low or hi, hi), high))
         confirmed, notes = result.power >= power, result.notes + uneven
         if not confirmed:
             notes += (f"the search reached {crossing.power:.1%} here but a fresh confirmation run "
@@ -228,7 +246,22 @@ class Study:
             else:
                 lo = mid
         # Only a clear-cut answer had fewer simulations, such as the largest effect possible.
-        return best if best.simulations in (None, simulations) else at(hi, None)
+        return self._allow_for_pilot(best if best.simulations in (None, simulations) else at(hi, None))
+
+    def _allow_for_pilot(self, result):
+        """Add what the power could be if the pilot's people were all more alike than most, or less."""
+        design = result.design
+        groups = isinstance(design, ComparisonDesign)
+        why = None
+        if not groups or design.data.pilot is None:
+            why = "only for groups or pairs planned from a pilot of amounts or counts"
+        elif design.effect_name == "cohens_d" and not design.paired:
+            why = "cohens_d is in SDs, so power does not depend on how large those are"
+        if why:
+            return replace(result, unavailable=result.unavailable | {"power_range": why})
+        ends = [simulate(design.at_limit(sign), result.n, (None,), min(result.simulations, FOR_RANGE),
+                         result.seed).power for sign in (1, -1)]
+        return replace(result, power_range=(min(*ends, result.power), max(*ends, result.power)))
 
     def _first_exact(self, start, max_n, power, run):
         """Fisher's power zigzags with n, so try every n in turn. Returns results, note."""

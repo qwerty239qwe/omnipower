@@ -56,6 +56,8 @@ class Result:
     confirmed: bool | None = None     # did a fresh run reach the target too?
     effect_name: str = "rho"
     n_controls: int | None = None     # None unless comparing groups
+    power_range: tuple | None = None  # what the power could be, given how small the pilot is
+    n_range: tuple | None = None      # the same for a searched n; None at the end: out of reach
     paired: bool = False              # measured twice: n counts pairs, or the treated people
     test: str | None = None           # the test used, when comparing groups
     seed: int | None = None
@@ -98,7 +100,7 @@ class Result:
         out["power"] = [{"cutoff": c, "power": v.power, "power_ci": v.power_ci,
                          "standard_error": score(f"power {c}"), "p_any_target": v.p_any_target,
                          "n_targets": v.n_targets} for c, v in self.by_cutoff.items()]
-        out |= {k: getattr(self, k) for k in ("fdr", "fdr_ci", "fwer", "p_any_rejection")}
+        out |= {k: getattr(self, k) for k in ("power_range", "n_range", "fdr", "fdr_ci", "fwer", "p_any_rejection")}
         out |= {"fdr_standard_error": score("fdp"), "notes": self.notes, "unavailable": self.unavailable,
                 "confirmed": self.confirmed,
                 "search": [{"n": r.n, "simulations": r.simulations,
@@ -132,6 +134,12 @@ class Result:
             ci = f" (95% CI {c.power_ci[0]:.1%} to {c.power_ci[1]:.1%})" if c.power_ci else ""
             lines.append(f"  {label}: {c.power:.1%}{ci}, {c.n_targets} "
                          + ("changed feature(s)" if groups else "link(s)" if cutoff is None else "true association(s)"))
+        if self.power_range:
+            line = "  doubt from the pilot: power could be {:.0%} to {:.0%}".format(*self.power_range)
+            if self.n_range:
+                low, high = self.n_range
+                line += f"; the n needed, {low} " + (f"to {high}" if high else "or more")
+            lines.append(line)
         if self.fdr is not None:
             lines.append(f"  false discovery rate: {self.fdr:.1%}")
         noise = self.test or "assumes no assay noise"
@@ -161,6 +169,8 @@ class PowerCurve:
         return [{"n": r.n, "cutoff": cutoff, "power": c.power,
                  "power_low": c.power_ci and c.power_ci[0],
                  "power_high": c.power_ci and c.power_ci[1],
+                 "pilot_low": r.power_range and r.power_range[0],
+                 "pilot_high": r.power_range and r.power_range[1],
                  "p_any_target": c.p_any_target, "n_targets": c.n_targets,
                  "fdr": r.fdr, "fwer": r.fwer}
                 for r in self.results for cutoff, c in r.by_cutoff.items()]

@@ -8,6 +8,7 @@ omnipower had predicted.
 - **When the true effect is known, predictions are close.** Over 98 comparisons they were off by 3.1 points on average. 80%
   were within 5 points and 97% within 10. The worst was 19 points.
 - **When the effect comes from a study that discovered it, plans can be far too hopeful**, by about 40 points at worst.
+- **One small pilot can be well off.** The range that a plan shows for it held the truth 86% of the time.
 - **The formulas agree with R's `pwr`** wherever the two do the same thing.
 
 Half of the 98 are single-cell studies, and the other half were off by 3.7 points. By type of study:
@@ -38,6 +39,32 @@ amount.
 | Metabolites, Yachida cohort | 29-35 | 29-34 | 77-87% |
 
 The ranges are over five pilots each. They show that plans are right on average, but that one small pilot is a gamble.
+
+## Is the range for a small pilot right?
+
+Plans from a pilot show [what the pilot leaves open](pilots.md#how-sure-is-a-small-pilot). We drew 540 pilots of 10, 20 or 40
+people from real cohorts, and checked how often the truth in the whole cohort was inside.
+
+| Data | Pilots | Power: truth inside | n: truth inside |
+|---|---:|---:|---:|
+| RNA-seq, psoriasis | 60 | 91% | 93% |
+| RNA-seq, childhood Crohn's * | 80 | 83% | 80% |
+| Metabolites, Yachida | 80 | 88% | 99% |
+| Metabolites, Franzosa | 60 | 92% | |
+| Metabolites, two visits (iHMP) * | 60 | 76% | |
+| Microbes, Yachida | 80 | 88% | 85% |
+| Microbes, Franzosa | 60 | 84% | 85% |
+| Microbes, two visits (iHMP) * | 60 | 83% | 78% |
+| **All** | **540** | **86%** | **87%** |
+
+- **When it misses, it misses by little:** by 4 points of power on average. 93% of the truths were inside or within 3 points.
+- **Misses are more often too hopeful** (9%) than too cautious (5%). That happens when a few unusual people matter and the pilot
+  has none of them.
+- **It works about as well with 10 people as with 40.** The range is just wider: 32 points
+  of power on average, against 18 in the same three data sets.
+- **\* These three played no part in choosing the method**, so they are the fairest test, and they did worse than the others.
+- Empty cells: 80% was out of reach there, so nobody knows the n really needed.
+- **Among people who were not in the pilot**, a harder test, the truth was inside 83% of the time for power and 84% for n.
 
 ## Effects from discoveries
 

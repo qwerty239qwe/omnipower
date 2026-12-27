@@ -4,7 +4,7 @@ from copy import copy
 from numbers import Integral
 
 import numpy as np
-from scipy.special import ndtr, ndtri
+from scipy.special import ndtr, ndtri, stdtrit
 from scipy.stats import gamma, poisson
 
 from .group_tests import variance_prior
@@ -34,6 +34,7 @@ class _Layer:
     drives = False      # Genotype: always the cause of its links
     factor = None   # from a pilot: (F, shrink), see pilot.correlation_factor
     pilot = None    # from a pilot: (variances, their df, prior df, typical variance)
+    doubt = 0.0     # from a pilot: see pilot.level_error
     between = within = None     # from a pilot of people measured twice, see learn_pairs
     noise = 0.0     # part of the pilot's variances that sample() adds by itself
     extra = 0.0     # SingleCell pilots: variance from the cells that a new study samples
@@ -83,10 +84,12 @@ class _Layer:
         z += own
         return z
 
-    def learn_variance(self, variance, df):
-        """Remember how well the pilot knows each feature's variance."""
+    def learn_variance(self, variance, df, residuals, index):
+        """Remember how well the pilot knows each feature's variance, and that of all of them."""
+        from . import pilot
         prior = variance_prior(variance, df) if len(variance) > 1 else (0.0, 0.0)
         self.pilot = variance, df, *prior
+        self.doubt = pilot.level_error(residuals, index)
 
     def learn_pairs(self, values, pairs, ids, scale):
         """Learn from people measured twice, on the scale of the test.
@@ -102,7 +105,7 @@ class _Layer:
         visit = change.var(0, ddof=1) / 2
         self.between = np.maximum(0, ((first + second) / 2).var(0, ddof=1) - visit / 2)
         self.factor = pilot.correlation_factor(change)
-        self.learn_variance(visit, len(change) - 1)
+        self.learn_variance(visit, len(change) - 1, change, np.zeros(len(change), int))
         self._set_parts(visit)
 
     def _set_parts(self, visit):
@@ -125,8 +128,20 @@ class _Layer:
         else:
             variance = ((prior * typical + df * variance)
                         / rng.chisquare(prior + df, self.n_features))
+        return self._varying(variance)
+
+    def _varying(self, variance):
         layer = copy(self)
         layer.set_variance(variance) if self.between is None else layer._set_parts(variance)
+        return layer
+
+    def at_limit(self, sign):
+        """This layer if everything varies more (sign = 1) or less (-1) than in the pilot, by as
+        much as the pilot leaves open: its people may all be more alike than most, or less."""
+        variance, df, prior, typical = self.pilot
+        factor = np.exp(sign * stdtrit(df, 0.975) * self.doubt)
+        layer = self._varying(variance * factor)
+        layer.pilot = variance * factor, df, prior, typical * factor
         return layer
 
     def draw_pairs(self, n, rng, count_rng, effect, within, **same_people):
@@ -181,7 +196,7 @@ class Normal(_Layer):
         pilot.check_variation(residuals, np.abs(values).max(0), ids)
         layer = cls(values.mean(0), sd, ids or values.shape[1])
         layer.factor = pilot.correlation_factor(residuals)
-        layer.learn_variance(sd**2, len(values) - index.max() - 1)
+        layer.learn_variance(sd**2, len(values) - index.max() - 1, residuals, index)
         if pairs:
             layer.learn_pairs(values, pairs, ids, np.abs(values).max(0))
         return layer
@@ -242,7 +257,7 @@ class LogNormal(_Layer):
         layer.baseline_known = control is not None or (
             pilot.group_sums(lost, index) / pilot.group_sizes(index) == lost.mean(0)).all()
         layer.factor = pilot.correlation_factor(residuals)
-        layer.learn_variance(sd**2, (len(values) - index.max() - 1) * (1 - lost.mean()))
+        layer.learn_variance(sd**2, (len(values) - index.max() - 1) * (1 - lost.mean()), residuals, index)
         if pairs:
             layer.learn_pairs(logs, pairs, ids, 1)
         return layer
@@ -332,7 +347,7 @@ class Counts(_Layer):
         raw = np.log(y / s + 0.5)
         logs = pilot.remove_groups(raw, index)
         layer.noise = _counting_noise(y).mean(0)
-        layer.learn_variance(pilot.pooled_sd(logs, index)**2, len(y) - index.max() - 1)
+        layer.learn_variance(pilot.pooled_sd(logs, index)**2, len(y) - index.max() - 1, logs, index)
         layer.set_variance(layer.pilot[0])
         if pairs:
             layer.learn_pairs(raw, pairs, ids, 1)

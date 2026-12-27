@@ -5,7 +5,7 @@
 Every file there was written by the real_*.py script it is named after. One comparison is one scenario
 at one study size, averaged over its splits. All known effects count towards the headline; discoveries are
 shown apart, and plans that were misinformed on purpose are in neither. Last come the plans of other
-tools, from other_tools.py.
+tools, from other_tools.py, and the ranges that allow for a small pilot, from pilot_range.py.
 """
 
 from pathlib import Path
@@ -101,3 +101,63 @@ for study, v in [("all but variants", more.drop("variants")), *more.drop("varian
                            for t in v if len(w := v[t].dropna()) > 1), sep=": ")
 print("\nShare of findings that are false in the real studies, by test")
 print(tools[tools.tool == "TRUTH"].groupby(["study", "test"])["false"].mean().unstack().round(2).to_string())
+
+ranges = pd.concat([pd.read_csv(f) for f in sorted((here / "results").glob("pilot_range_*.csv"))], ignore_index=True)
+# Where even the largest real studies found less than 80%, the n really needed is unknown: leave it out.
+ranges = ranges[(ranges.what == "power") | np.isfinite(ranges.whole) & np.isfinite(ranges.others)]
+for truth in ("whole", "others"):
+    ranges[truth + "_in"] = (ranges.low <= ranges[truth]) & (ranges[truth] <= ranges.high)
+ranges["outside"] = np.maximum(ranges.low - ranges.whole, ranges.whole - ranges.high)
+ranges["hopeful"] = np.where(ranges.what == "power", ranges.low > ranges.whole, ranges.high < ranges.whole)
+ranges["low"], ranges["high"] = ranges.low.replace(np.inf, 1000), ranges.high.replace(np.inf, 1000)
+print("\nRanges for small pilots: share that hold the truth in the whole cohort, and among other people")
+
+
+def held(v):
+    return pd.Series({"pilots": v.groupby(["data", "people"]).pilot.nunique().sum(), "whole": v.whole_in.mean(),
+                      "others": v.others_in.mean(), "too hopeful": v.hopeful.mean(),
+                      "off by, if missed": v.outside[~v.whole_in].mean(), "typical truth": v.whole.median(),
+                      "low": v.low.median(), "planned": v.planned.median(), "high": v.high.median()})
+
+
+for what, v in ranges.groupby("what", sort=False):
+    print(f"\n{what}")
+    for by in (["people", "data"], "data", "people"):
+        print(v.groupby(by)[list(v)].apply(held).round(2).to_string())
+    print("all:", held(v).round(3).to_dict())
+    if what == "power":
+        print(f"all, within 3 points of the range: {(v.outside <= .03).mean():.1%}")
+
+
+def range_chart(data="SRP042228_genes", people=20):
+    """One line per pilot: the range of n it leaves open. The cohort where those of 20 people did worst."""
+    v = ranges[(ranges.data == data) & (ranges.people == people) & (ranges.what == "n")].sort_values("planned")
+    left, right, top, step, far = 24, 616, 104, 10, 60
+    bottom, truth = top + step * len(v), v.whole.iloc[0]
+
+    def x(n):
+        return left + min(n, far) / far * (right - left)
+
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="{bottom + 56}" viewBox="0 0 640 {bottom + 56}" '
+           'font-family="system-ui,Segoe UI,sans-serif" font-size="13" fill="#666666">',
+           f'<title>Ranges of {len(v)} pilots</title><rect width="640" height="{bottom + 56}" fill="#ffffff"/>',
+           f'<text x="24" y="28" font-size="17" font-weight="600" fill="#191919">{v.whole_in.sum()} of {len(v)} pilots '
+           'give a range that holds the truth</text>',
+           '<path d="M24 50h22" stroke="#257de0" stroke-width="3"/><text x="54" y="54">Range holds the truth</text>'
+           '<path d="M204 50h22" stroke="#f47230" stroke-width="3"/><text x="234" y="54">Range misses it</text>'
+           '<circle cx="356" cy="50" r="4" fill="#191919"/><text x="368" y="54">Planned n</text>']
+    out += [f'<path d="M{x(n):.0f} {top - 8}V{bottom}" stroke="#e7e7e7"/>'
+            f'<text x="{x(n):.0f}" y="{bottom + 20}" text-anchor="middle">{n}</text>' for n in range(0, far, 10)]
+    out.append(f'<path d="M{x(truth):.1f} {top - 8}V{bottom}" stroke="#191919" stroke-width="1.5"/>'
+               f'<text x="{x(truth):.0f}" y="{top - 14}" text-anchor="middle" fill="#191919">Really needed: {truth:.0f}</text>')
+    for i, r in enumerate(v.itertuples()):
+        y, colour = top + step * i + 5, "#257de0" if r.whole_in else "#f47230"
+        out.append(f'<g><title>Planned {r.planned:.0f}, range {r.low:.0f} to {r.high:.0f}{" or more" * (r.high >= 1000)}</title><path d="M{x(r.low):.1f} {y}H{x(r.high):.1f}" '
+                   f'stroke="{colour}" stroke-width="3" stroke-linecap="round"/><circle cx="{x(r.planned):.1f}" cy="{y}" '
+                   'r="4" fill="#191919" stroke="#ffffff" stroke-width="1.5"/></g>')
+    out.append(f'<text x="{(left + right) / 2}" y="{bottom + 44}" text-anchor="middle">People per group. '
+               'Each line is one pilot of 20 people</text></svg>')
+    CHART.with_name("pilot-range.svg").write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+range_chart()

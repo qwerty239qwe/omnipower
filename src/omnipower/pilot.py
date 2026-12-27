@@ -208,6 +208,18 @@ def pooled_sd(residuals, index):
     return np.sqrt((residuals**2).sum(0) / (len(residuals) - index.max() - 1))
 
 
+def level_error(residuals, index):
+    """Standard error of the typical log variance: how much it moves when each sample is left out.
+
+    One unusual person moves many features at once, so more features do not make this smaller.
+    """
+    m, squares, size = len(residuals), residuals**2, group_sizes(index)
+    total = squares.sum(0)
+    left = np.maximum(total - squares * size / (size - 1), 0.01 * total)    # some have one such person only
+    level = np.log(left).mean(1)
+    return float(np.sqrt((m - 1) / m * ((level - level.mean())**2).sum()))
+
+
 def correlation_factor(residuals):
     """(F, shrink): correlations are (1 - shrink) * F.T @ F off the diagonal.
 

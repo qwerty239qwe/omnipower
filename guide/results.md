@@ -28,12 +28,13 @@ n = 30 cases and 30 controls (recruit 34 cases and 34 controls)
 | **effect** | The effect you planned for |
 | **power** | The share of the real effects that a study finds, on average |
 | **95% CI** | How exact the simulation is. More simulations make it narrower |
+| **doubt from the pilot** | Only with a pilot: what the power, and the n needed, could be [given how small it is](pilots.md#how-sure-is-a-small-pilot) |
 | **false discovery rate** | The share of findings that are false, on average |
 | **note** | Something to think about. Read these |
 
-!!! note "What the interval does not cover"
-    It says nothing about whether *your* numbers are right. If the true effect is smaller than you assumed, the real power
-    is lower, however narrow the interval.
+!!! note "What the intervals do not cover"
+    Neither says whether the *effect* you chose is right. If the true one is smaller, the real power is lower, however narrow
+    the intervals.
 
 ## Use the numbers in code
 
@@ -52,6 +53,7 @@ print(result.power)
 | Field | Meaning |
 |---|---|
 | `power` | As above, from 0 to 1 |
+| `power_range`, `n_range` | With a pilot: the lowest and highest that it leaves open |
 | `fdr` | Share of findings that are false |
 | `fwer` | Chance of any false finding |
 | `at().p_any_target` | Chance of finding at least one real effect |

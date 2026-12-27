@@ -59,6 +59,10 @@ class ComparisonDesign:
             return n
         return self.n_controls or round(self.ratio * n)
 
+    def at_limit(self, sign):
+        """This study if everything varies more (1) or less (-1), see the layer's at_limit."""
+        return replace(self, data=self.data.at_limit(sign))
+
     @property
     def min_n(self):
         return next(n for n in count(2) if self.controls(n) >= 2)

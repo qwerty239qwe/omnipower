@@ -14,7 +14,8 @@ If your analysis will adjust for something, you can't plan that part here. Talk 
 ## Where to be careful
 
 **Small pilots.** Plans are right on average, but a single pilot of 10 to 20 people can be well off. With 10 pairs,
-predictions were up to 8 points too high on average.
+predictions were up to 8 points too high on average. The result shows [how far off it could be](pilots.md#how-sure-is-a-small-pilot),
+but not for links, yes/no data and `cohens_d`.
 
 **The number of links.** Plans for links depend heavily on `partners` and `partner_fraction`, which nobody knows. Try several.
 
@@ -30,7 +31,7 @@ instead of 5%. The result says so in a note.
 
 **A pilot with fewer cells than the study** gives cautious plans.
 
-**Intervals** cover the simulation only, not doubt about the numbers you put in.
+**Intervals** cover the simulation and the size of the pilot, not doubt about the effect you put in.
 
 ## What no sample size fixes
 

@@ -75,6 +75,8 @@ link of at least that strength, for example `[0.3, 0.5]`.
 | `n`, `n_controls`, `n_total` | People with usable data. `n` counts cases, pairs or people with both measurements |
 | `n_recruited` | People to recruit, with dropout |
 | `effect`, `effect_name` | The effect, and what it is |
+| `power_range` | What the power could be, given [how small the pilot is](pilots.md#how-sure-is-a-small-pilot). For groups and pairs planned from a pilot |
+| `n_range` | The same for the n of `estimate_sample_size`. `None` at the end means that no size up to `max_n` is enough |
 | `fdr`, `fdr_ci` | Share of findings that are false, and its 95% interval |
 | `fwer` | Chance of any false finding |
 | `p_any_rejection` | Chance of any finding |

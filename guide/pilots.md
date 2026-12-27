@@ -23,6 +23,7 @@ print(study.estimate_power(n=20, simulations=200))
 n = 20 cases and 20 controls
   effect: fold change = 2
   power: 72.5% (95% CI 69.3% to 75.7%), 5 changed feature(s)
+  doubt from the pilot: power could be 65% to 77%
   false discovery rate: 5.3%
   50 test(s), correction: bh, alpha 0.05; limma's moderated t-test
   method: simulation, 200 simulated studies
@@ -99,8 +100,45 @@ Features of a pilot move together, so a real link brings weaker ones along. If I
 IL6, then TNF goes with it a little too. Finding that is not a false discovery, and missing it does not lower your power.
 Count direct partners only in `partners`.
 
-## How big should a pilot be?
+## How sure is a small pilot?
 
-Bigger than you would like. Plans are right on average, but any single small pilot can be well off. With 20 people from one
-gut cohort, plans came out between 16 and 32 per group where 23 to 29 were needed. omnipower allows for part of this
-doubt, but a few more people than planned is cheap insurance.
+Not very. The 20 people you happened to measure may all be more alike than most people, or less, and then the whole plan is
+off. A plan for groups or pairs shows how far:
+
+```python
+study = op.plan_comparison(metabolites, fold_change=2, changed_fraction=0.1)
+result = study.estimate_sample_size(simulations=200)
+print(result.n, result.n_range)
+print(f"{result.power_range[0]:.0%} to {result.power_range[1]:.0%}")
+```
+
+```text
+26 (21, 28)
+76% to 86%
+```
+
+- `n_range` is the n you would need if people really vary less, or more, than in your pilot.
+- `power_range` is the power at the planned n in those two cases.
+
+Here is why it matters. We drew 40 pilots of 20 people from one real cohort, where 25 per group were really needed. The plans
+went from 15 to 46:
+
+![Ranges of n from 40 pilots of 20 people. 31 hold the 25 that were really needed; the other 9 end just below it.](img/pilot-range.svg)
+
+**What to do with it**
+
+- Recruit towards the upper end if you can.
+- If that is too many, measure more pilot people first. In that cohort the typical range shrank like this:
+
+| People in the pilot | Typical plan | Typical range |
+|---:|---:|---:|
+| 10 | 21 | 12 to 44 |
+| 20 | 22 | 13 to 38 |
+| 40 | 22 | 16 to 31 |
+
+**What it can't do**
+
+- It is not a guarantee: the truth was inside for [about six in seven real pilots](accuracy.md#is-the-range-for-a-small-pilot-right).
+- It says nothing about the effect you chose.
+- There is none for links, whose test only uses ranks, nor for yes/no data. With `cohens_d` for two groups the effect is already
+  in SDs, so it isn't needed. `result.unavailable` gives the reason.
