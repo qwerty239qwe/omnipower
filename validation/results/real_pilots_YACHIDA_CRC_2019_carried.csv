@@ -1,0 +1,6 @@
+script,cohort,study,scenario,kind,split,n,predicted,found,after_shrinking,predicted_false,found_false,studies,simulations
+real_pilots,YACHIDA_CRC_2019,two groups,"carried, odds_ratio 0.05",known,0,65,0.6333,0.7322,,0.0221,0.0242,150,100
+real_pilots,YACHIDA_CRC_2019,two groups,"carried, odds_ratio 0.05",known,1,65,0.6903,0.7088,,0.0203,0.0224,150,100
+real_pilots,YACHIDA_CRC_2019,two groups,"carried, odds_ratio 0.05",known,2,65,0.6661,0.7213,,0.0206,0.0213,150,100
+real_pilots,YACHIDA_CRC_2019,two groups,"carried, odds_ratio 0.05",known,3,65,0.7243,0.7059,,0.0194,0.0251,150,100
+real_pilots,YACHIDA_CRC_2019,two groups,"carried, odds_ratio 0.05",known,4,65,0.6408,0.7262,,0.0204,0.0272,150,100

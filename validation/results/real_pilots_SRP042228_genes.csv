@@ -1,0 +1,16 @@
+script,cohort,study,scenario,kind,split,n,predicted,found,after_shrinking,predicted_false,found_false,studies,simulations
+real_pilots,SRP042228,two groups,"genes, fold_change 0.5",known,0,32,0.8073,0.8614,,0.0609,0.0395,150,100
+real_pilots,SRP042228,two groups,"genes, fold_change 0.5",known,1,16,0.8108,0.6323,,0.0509,0.0241,150,100
+real_pilots,SRP042228,two groups,"genes, fold_change 0.5",known,2,21,0.8019,0.7367,,0.0401,0.0395,150,100
+real_pilots,SRP042228,two groups,"genes, fold_change 0.5",known,3,19,0.8023,0.7158,,0.0409,0.031,150,100
+real_pilots,SRP042228,two groups,"genes, fold_change 0.5",known,4,21,0.8097,0.7316,,0.0349,0.024,150,100
+real_pilots,SRP042228,two groups,"genes, 13% significant",discovered,0,10,0.1451,0.1103,0.0655,,,150,40
+real_pilots,SRP042228,two groups,"genes, 13% significant",discovered,0,16,0.3518,0.2587,0.1659,,,150,40
+real_pilots,SRP042228,two groups,"genes, 12% significant",discovered,1,10,0.1906,0.082,0.0749,,,150,40
+real_pilots,SRP042228,two groups,"genes, 12% significant",discovered,1,16,0.4655,0.2159,0.2312,,,150,40
+real_pilots,SRP042228,two groups,"genes, 7% significant",discovered,2,10,0.2153,0.1145,0.0624,,,150,40
+real_pilots,SRP042228,two groups,"genes, 7% significant",discovered,2,16,0.4856,0.3166,0.188,,,150,40
+real_pilots,SRP042228,two groups,"genes, 30% significant",discovered,3,10,0.2224,0.0303,0.1397,,,150,40
+real_pilots,SRP042228,two groups,"genes, 30% significant",discovered,3,16,0.4428,0.0713,0.2862,,,150,40
+real_pilots,SRP042228,two groups,"genes, 8% significant",discovered,4,10,0.163,0.1025,0.0551,,,150,40
+real_pilots,SRP042228,two groups,"genes, 8% significant",discovered,4,16,0.4311,0.2811,0.1791,,,150,40

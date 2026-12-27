@@ -12,6 +12,12 @@ dev = [
     "pandas>=3.1.2",
     "pytest",
 ]
+docs = [
+    "mkdocs-material>=9.7,<10",
+]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src", "README.md"]     # reviews, plans and design notes stay out
 
 [build-system]
 requires = ["hatchling"]

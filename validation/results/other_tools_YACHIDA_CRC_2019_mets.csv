@@ -1,0 +1,201 @@
+data,tool,test,split,n,power,false
+YACHIDA_CRC_2019_mets,omnipower,t,0,8,0.212,0.0407
+YACHIDA_CRC_2019_mets,TRUTH,t,0,8,0.0893,0.028
+YACHIDA_CRC_2019_mets,omnipower,t,0,12,0.474,0.0676
+YACHIDA_CRC_2019_mets,TRUTH,t,0,12,0.2773,0.0447
+YACHIDA_CRC_2019_mets,omnipower,t,0,16,0.615,0.0543
+YACHIDA_CRC_2019_mets,TRUTH,t,0,16,0.408,0.0505
+YACHIDA_CRC_2019_mets,omnipower,t,0,24,0.766,0.0541
+YACHIDA_CRC_2019_mets,TRUTH,t,0,24,0.68,0.0347
+YACHIDA_CRC_2019_mets,omnipower,t,0,32,0.858,0.0395
+YACHIDA_CRC_2019_mets,TRUTH,t,0,32,0.8253,0.0439
+YACHIDA_CRC_2019_mets,omnipower,t,1,8,0.075,0.0462
+YACHIDA_CRC_2019_mets,TRUTH,t,1,8,0.108,0.0378
+YACHIDA_CRC_2019_mets,omnipower,t,1,12,0.247,0.0524
+YACHIDA_CRC_2019_mets,TRUTH,t,1,12,0.324,0.0499
+YACHIDA_CRC_2019_mets,omnipower,t,1,16,0.381,0.0684
+YACHIDA_CRC_2019_mets,TRUTH,t,1,16,0.4,0.0434
+YACHIDA_CRC_2019_mets,omnipower,t,1,24,0.663,0.0548
+YACHIDA_CRC_2019_mets,TRUTH,t,1,24,0.6813,0.0509
+YACHIDA_CRC_2019_mets,omnipower,t,1,32,0.783,0.0452
+YACHIDA_CRC_2019_mets,TRUTH,t,1,32,0.8027,0.0605
+YACHIDA_CRC_2019_mets,omnipower,t,2,8,0.15,0.0482
+YACHIDA_CRC_2019_mets,TRUTH,t,2,8,0.1107,0.0443
+YACHIDA_CRC_2019_mets,omnipower,t,2,12,0.348,0.0415
+YACHIDA_CRC_2019_mets,TRUTH,t,2,12,0.2667,0.0438
+YACHIDA_CRC_2019_mets,omnipower,t,2,16,0.518,0.0626
+YACHIDA_CRC_2019_mets,TRUTH,t,2,16,0.4813,0.0655
+YACHIDA_CRC_2019_mets,omnipower,t,2,24,0.718,0.0467
+YACHIDA_CRC_2019_mets,TRUTH,t,2,24,0.6707,0.0524
+YACHIDA_CRC_2019_mets,omnipower,t,2,32,0.825,0.049
+YACHIDA_CRC_2019_mets,TRUTH,t,2,32,0.8293,0.0396
+YACHIDA_CRC_2019_mets,omnipower,t,3,8,0.056,0.0534
+YACHIDA_CRC_2019_mets,TRUTH,t,3,8,0.1147,0.0416
+YACHIDA_CRC_2019_mets,omnipower,t,3,12,0.251,0.0407
+YACHIDA_CRC_2019_mets,TRUTH,t,3,12,0.3133,0.0434
+YACHIDA_CRC_2019_mets,omnipower,t,3,16,0.43,0.0299
+YACHIDA_CRC_2019_mets,TRUTH,t,3,16,0.46,0.0305
+YACHIDA_CRC_2019_mets,omnipower,t,3,24,0.673,0.0449
+YACHIDA_CRC_2019_mets,TRUTH,t,3,24,0.708,0.0458
+YACHIDA_CRC_2019_mets,omnipower,t,3,32,0.799,0.0393
+YACHIDA_CRC_2019_mets,TRUTH,t,3,32,0.792,0.0492
+YACHIDA_CRC_2019_mets,omnipower,t,4,8,0.066,0.0399
+YACHIDA_CRC_2019_mets,TRUTH,t,4,8,0.0947,0.0158
+YACHIDA_CRC_2019_mets,omnipower,t,4,12,0.255,0.0507
+YACHIDA_CRC_2019_mets,TRUTH,t,4,12,0.3027,0.0276
+YACHIDA_CRC_2019_mets,omnipower,t,4,16,0.413,0.0317
+YACHIDA_CRC_2019_mets,TRUTH,t,4,16,0.4813,0.0387
+YACHIDA_CRC_2019_mets,omnipower,t,4,24,0.64,0.0499
+YACHIDA_CRC_2019_mets,TRUTH,t,4,24,0.7173,0.0411
+YACHIDA_CRC_2019_mets,omnipower,t,4,32,0.75,0.0532
+YACHIDA_CRC_2019_mets,TRUTH,t,4,32,0.8453,0.0518
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,0,8,0.0885,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,0,12,0.2574,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,0,16,0.466,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,0,24,0.7982,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,0,32,0.9445,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,0,8,0.0208,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,0,12,0.3239,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,0,16,0.6303,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,0,24,0.9136,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,0,32,0.9839,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,0,8,0.2104,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,0,12,0.4332,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,0,16,0.5811,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,0,24,0.7554,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,0,32,0.8453,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,0,8,0.1483,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,0,12,0.4258,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,0,16,0.5984,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,0,24,0.7744,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,0,32,0.856,
+YACHIDA_CRC_2019_mets,pwrFDR,t,0,8,0.0186,
+YACHIDA_CRC_2019_mets,pwrFDR,t,0,12,0.3139,
+YACHIDA_CRC_2019_mets,pwrFDR,t,0,16,0.6216,
+YACHIDA_CRC_2019_mets,pwrFDR,t,0,24,0.9115,
+YACHIDA_CRC_2019_mets,pwrFDR,t,0,32,0.9832,
+YACHIDA_CRC_2019_mets,MultiPower,t,0,8,0.1485,
+YACHIDA_CRC_2019_mets,MultiPower,t,0,12,0.421,
+YACHIDA_CRC_2019_mets,MultiPower,t,0,16,0.5454,
+YACHIDA_CRC_2019_mets,MultiPower,t,0,24,0.6792,
+YACHIDA_CRC_2019_mets,MultiPower,t,0,32,0.8617,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,1,8,0.043,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,1,12,0.1267,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,1,16,0.2496,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,1,24,0.533,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,1,32,0.7606,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,1,8,0.0001,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,1,12,0.0825,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,1,16,0.3016,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,1,24,0.6942,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,1,32,0.885,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,1,8,0.0271,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,1,12,0.227,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,1,16,0.4142,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,1,24,0.6623,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,1,32,0.791,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,1,8,0.0097,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,1,12,0.1739,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,1,16,0.3729,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,1,24,0.6428,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,1,32,0.7848,
+YACHIDA_CRC_2019_mets,pwrFDR,t,1,8,0.0,
+YACHIDA_CRC_2019_mets,pwrFDR,t,1,12,0.0782,
+YACHIDA_CRC_2019_mets,pwrFDR,t,1,16,0.2957,
+YACHIDA_CRC_2019_mets,pwrFDR,t,1,24,0.6881,
+YACHIDA_CRC_2019_mets,pwrFDR,t,1,32,0.8833,
+YACHIDA_CRC_2019_mets,MultiPower,t,1,8,0.017,
+YACHIDA_CRC_2019_mets,MultiPower,t,1,12,0.257,
+YACHIDA_CRC_2019_mets,MultiPower,t,1,16,0.3962,
+YACHIDA_CRC_2019_mets,MultiPower,t,1,24,0.6016,
+YACHIDA_CRC_2019_mets,MultiPower,t,1,32,0.8138,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,2,8,0.0647,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,2,12,0.191,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,2,16,0.3619,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,2,24,0.6892,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,2,32,0.8832,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,2,8,0.004,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,2,12,0.1994,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,2,16,0.4871,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,2,24,0.8377,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,2,32,0.9573,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,2,8,0.0862,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,2,12,0.3411,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,2,16,0.5198,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,2,24,0.7253,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,2,32,0.8281,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,2,8,0.0476,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,2,12,0.2902,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,2,16,0.4928,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,2,24,0.7239,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,2,32,0.8342,
+YACHIDA_CRC_2019_mets,pwrFDR,t,2,8,0.0032,
+YACHIDA_CRC_2019_mets,pwrFDR,t,2,12,0.1915,
+YACHIDA_CRC_2019_mets,pwrFDR,t,2,16,0.4792,
+YACHIDA_CRC_2019_mets,pwrFDR,t,2,24,0.8345,
+YACHIDA_CRC_2019_mets,pwrFDR,t,2,32,0.9562,
+YACHIDA_CRC_2019_mets,MultiPower,t,2,8,0.0348,
+YACHIDA_CRC_2019_mets,MultiPower,t,2,12,0.3032,
+YACHIDA_CRC_2019_mets,MultiPower,t,2,16,0.4611,
+YACHIDA_CRC_2019_mets,MultiPower,t,2,24,0.6508,
+YACHIDA_CRC_2019_mets,MultiPower,t,2,32,0.8471,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,3,8,0.0421,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,3,12,0.1239,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,3,16,0.2444,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,3,24,0.5248,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,3,32,0.7529,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,3,8,0.0001,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,3,12,0.0785,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,3,16,0.2959,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,3,24,0.6816,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,3,32,0.8801,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,3,8,0.0325,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,3,12,0.2218,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,3,16,0.4071,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,3,24,0.6472,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,3,32,0.779,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,3,8,0.0087,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,3,12,0.1693,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,3,16,0.3683,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,3,24,0.6406,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,3,32,0.7843,
+YACHIDA_CRC_2019_mets,pwrFDR,t,3,8,0.0,
+YACHIDA_CRC_2019_mets,pwrFDR,t,3,12,0.0738,
+YACHIDA_CRC_2019_mets,pwrFDR,t,3,16,0.2867,
+YACHIDA_CRC_2019_mets,pwrFDR,t,3,24,0.6791,
+YACHIDA_CRC_2019_mets,pwrFDR,t,3,32,0.878,
+YACHIDA_CRC_2019_mets,MultiPower,t,3,8,0.0262,
+YACHIDA_CRC_2019_mets,MultiPower,t,3,12,0.2296,
+YACHIDA_CRC_2019_mets,MultiPower,t,3,16,0.3542,
+YACHIDA_CRC_2019_mets,MultiPower,t,3,24,0.5727,
+YACHIDA_CRC_2019_mets,MultiPower,t,3,32,0.7734,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,4,8,0.0398,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,4,12,0.1171,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,4,16,0.2319,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,4,24,0.5042,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, Bonferroni",t,4,32,0.7334,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,4,8,0.0,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,4,12,0.0683,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,4,16,0.2724,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,4,24,0.6627,
+YACHIDA_CRC_2019_mets,"pwr, a typical feature, alpha for the FDR",t,4,32,0.8674,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,4,8,0.042,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,4,12,0.21,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,4,16,0.3783,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,4,24,0.6164,
+YACHIDA_CRC_2019_mets,FDRsamplesize2,t,4,32,0.755,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,4,8,0.0086,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,4,12,0.162,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,4,16,0.3519,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,4,24,0.6161,
+YACHIDA_CRC_2019_mets,ssize.fdr,t,4,32,0.7598,
+YACHIDA_CRC_2019_mets,pwrFDR,t,4,8,0.0,
+YACHIDA_CRC_2019_mets,pwrFDR,t,4,12,0.0636,
+YACHIDA_CRC_2019_mets,pwrFDR,t,4,16,0.2645,
+YACHIDA_CRC_2019_mets,pwrFDR,t,4,24,0.6559,
+YACHIDA_CRC_2019_mets,pwrFDR,t,4,32,0.864,
+YACHIDA_CRC_2019_mets,MultiPower,t,4,8,0.0433,
+YACHIDA_CRC_2019_mets,MultiPower,t,4,12,0.1595,
+YACHIDA_CRC_2019_mets,MultiPower,t,4,16,0.33,
+YACHIDA_CRC_2019_mets,MultiPower,t,4,24,0.5284,
+YACHIDA_CRC_2019_mets,MultiPower,t,4,32,0.753,

@@ -1,0 +1,16 @@
+script,cohort,study,scenario,kind,split,n,predicted,found,after_shrinking,predicted_false,found_false,studies,simulations
+real_pairs,TCGA_THCA,pairs,"genes, 55% significant",discovered,0,5,0.1906,0.0739,0.1438,,,150,40
+real_pairs,TCGA_THCA,pairs,"genes, 55% significant",discovered,0,10,0.6039,0.2928,0.4768,,,150,40
+real_pairs,TCGA_THCA,pairs,"genes, 55% significant",discovered,0,20,0.8456,0.6604,0.7085,,,150,40
+real_pairs,TCGA_THCA,pairs,"genes, 44% significant",discovered,1,5,0.1955,0.1513,0.1226,,,150,40
+real_pairs,TCGA_THCA,pairs,"genes, 44% significant",discovered,1,10,0.6213,0.5058,0.4392,,,150,40
+real_pairs,TCGA_THCA,pairs,"genes, 44% significant",discovered,1,20,0.871,0.819,0.6958,,,150,40
+real_pairs,TCGA_THCA,pairs,"genes, 53% significant",discovered,2,5,0.076,0.1444,0.058,,,150,40
+real_pairs,TCGA_THCA,pairs,"genes, 53% significant",discovered,2,10,0.3684,0.4644,0.2804,,,150,40
+real_pairs,TCGA_THCA,pairs,"genes, 53% significant",discovered,2,20,0.6626,0.8138,0.5221,,,150,40
+real_pairs,TCGA_THCA,pairs,"genes, 52% significant",discovered,3,5,0.1023,0.1206,0.0653,,,150,40
+real_pairs,TCGA_THCA,pairs,"genes, 52% significant",discovered,3,10,0.4581,0.4599,0.3265,,,150,40
+real_pairs,TCGA_THCA,pairs,"genes, 52% significant",discovered,3,20,0.7574,0.7593,0.5864,,,150,40
+real_pairs,TCGA_THCA,pairs,"genes, 55% significant",discovered,4,5,0.1808,0.0804,0.1406,,,150,40
+real_pairs,TCGA_THCA,pairs,"genes, 55% significant",discovered,4,10,0.5622,0.3366,0.4413,,,150,40
+real_pairs,TCGA_THCA,pairs,"genes, 55% significant",discovered,4,20,0.8289,0.6803,0.6886,,,150,40

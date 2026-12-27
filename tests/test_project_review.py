@@ -45,8 +45,9 @@ def test_order_of_equal_sized_pilots(layers, pair):
     i, j = pair
     a = op.plan_correlation(x, y, pairs={(f"X{i}", f"Y{j}"): .45}).design.truth(None)
     b = op.plan_correlation(y, x, pairs={(f"X{j}", f"Y{i}"): .45}).design.truth(None)
-    np.testing.assert_allclose(a[1], b[1].T, atol=1e-12)
-    np.testing.assert_array_equal(a[2], b[2].T)
+    shape = x.n_features, y.n_features
+    np.testing.assert_allclose(a[1].reshape(shape), b[1].reshape(shape[::-1]).T, atol=1e-12)
+    np.testing.assert_array_equal(a[2].reshape(shape), b[2].reshape(shape[::-1]).T)
 
 
 def test_fisher_skips_no_n():

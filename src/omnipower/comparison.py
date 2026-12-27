@@ -2,6 +2,7 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from functools import cached_property
 from itertools import count
 from math import ceil, exp, isfinite
 from numbers import Integral, Real
@@ -36,8 +37,7 @@ class ComparisonDesign:
     control_arm: bool                   # paired: compare changes with those of untreated people
     given_within: np.ndarray | None     # paired, and not from a pilot of pairs
 
-    within = property(lambda self: self.data.within if self.given_within is None
-                      else self.given_within)
+    within = property(lambda self: self._within(self.data))
     max_size = property(lambda self: 5.0 if self.effect_name == "cohens_d" else float(np.log(100)))
     effect_name = property(lambda self: self.data.effect_name)
     effect_label = property(lambda self: self.effect_name.replace("_", " "))
@@ -48,6 +48,11 @@ class ComparisonDesign:
     def __str__(self):
         kind = "changes in two arms" if self.control_arm else "pairs" if self.paired else "cases against controls"
         return f"{kind}, {self.family_size} feature(s), {self.n_changed} changed"
+
+    def _within(self, data):
+        """Correlation between a person's two values. Given ones are about people: what the cells
+        sampled at each visit add is new every time."""
+        return data.within if self.given_within is None else self.given_within * data.steady
 
     def controls(self, n):
         if self.paired and not self.control_arm:
@@ -64,7 +69,7 @@ class ComparisonDesign:
         return next((n for n in range(max(self.min_n, least), 10_000)
                      if self.controls(n) >= least), self.min_n)
 
-    @property
+    @cached_property
     def moderate(self):
         """Share variances between features? Flattering if all are said to be nearly equal,
         which real features are not."""
@@ -98,6 +103,13 @@ class ComparisonDesign:
         return ("raise max_n if a larger study is realistic" if self.n_controls is None else
                 f"the {self.n_controls} controls are fixed, so more controls may help more "
                 "than more cases")
+
+    def describe(self):
+        """The study as planned, for a record of it."""
+        return dict(question="comparison", data=self.data.describe(), effect=self.effect,
+                    effects=None if self.named is None else {self.ids[i]: v for i, v in self.named.items()},
+                    changed_features=self.n_changed, ratio=self.ratio, n_controls=self.n_controls,
+                    dropout=self.dropout, control_arm=self.control_arm, within_person=self.given_within)
 
     def n_targets(self, cutoff=None):
         return self.n_changed
@@ -139,7 +151,7 @@ class ComparisonDesign:
         changed = effect != self.data.no_effect
         data = self.data.redrawn(effect_rng)
         if self.paired:
-            within = data.within if self.given_within is None else self.given_within
+            within = self._within(data)
             after, before = data.draw_pairs(n, data_rng, count_rng, effect, within)
             if self.control_arm:
                 later, sooner = data.draw_pairs(self.controls(n), data_rng, count_rng,
@@ -191,7 +203,7 @@ def comparison_design(data, *, cohens_d=None, cohens_ds=None, fold_change=None,
     for name in given:
         require(name in (one, several),
                 f"{type(data).__name__} data needs {one} or {several}, not {name}")
-    require(data.baseline_known, "the pilot has several groups, so say which one is the controls: "
+    require(data.baseline_known, "the pilot has several groups that start at different levels, so say which one is the controls: "
                                  'from_pilot(..., control="healthy")')
 
     ids = data.ids or tuple(f"F{i + 1}" for i in range(data.n_features))
@@ -237,7 +249,6 @@ def comparison_design(data, *, cohens_d=None, cohens_ds=None, fold_change=None,
                 raise ValueError("within_person must be one number, or one per feature") from None
             require(((within_person >= 0) & (within_person < 1)).all(),
                     "within_person must be at least 0 and below 1")
-            within_person = within_person * data.steady
     require(ratio is None or n_controls is None, "give ratio or n_controls, not both")
     require(n_controls is None or (isinstance(n_controls, Integral) and n_controls >= 2),
             "n_controls must be a whole number of at least 2")

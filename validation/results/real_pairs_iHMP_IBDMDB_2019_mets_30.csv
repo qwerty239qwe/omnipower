@@ -1,0 +1,49 @@
+script,cohort,study,scenario,kind,split,n,predicted,found,after_shrinking,predicted_false,found_false,studies,simulations
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,0,15,0.4892,0.481,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,1,15,0.4433,0.471,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,2,15,0.4508,0.456,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,3,15,0.4542,0.4703,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,4,15,0.4875,0.4387,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,5,15,0.4492,0.4603,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,6,15,0.4425,0.5003,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,7,15,0.4517,0.4757,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,8,15,0.43,0.4803,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,9,15,0.4308,0.5137,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,10,15,0.4533,0.4767,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,11,15,0.3742,0.5177,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,12,15,0.4492,0.4607,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,13,15,0.4492,0.468,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,14,15,0.4617,0.467,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,15,15,0.5183,0.459,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,16,15,0.4992,0.4597,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,17,15,0.44,0.4877,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,18,15,0.3908,0.4893,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,19,15,0.5017,0.436,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,20,15,0.3875,0.4827,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,21,15,0.48,0.4543,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,22,15,0.4883,0.468,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 15 pairs",known,23,15,0.4092,0.489,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,0,20,0.3892,0.3577,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,1,20,0.3842,0.3533,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,2,20,0.3917,0.349,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,3,20,0.3875,0.363,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,4,20,0.3958,0.3353,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,5,20,0.385,0.3487,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,6,20,0.3483,0.3653,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,7,20,0.3717,0.3693,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,8,20,0.3417,0.3733,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,9,20,0.3425,0.3693,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,10,20,0.375,0.3407,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,11,20,0.2917,0.3663,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,12,20,0.3783,0.3363,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,13,20,0.3867,0.3427,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,14,20,0.4008,0.352,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,15,20,0.4283,0.328,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,16,20,0.4317,0.3347,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,17,20,0.38,0.3433,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,18,20,0.3217,0.383,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,19,20,0.4225,0.3233,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,20,20,0.3433,0.376,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,21,20,0.4008,0.3397,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,22,20,0.405,0.3207,,,,150,60
+real_pairs,iHMP_IBDMDB_2019,pairs,"mets, pilot of 30 pairs, 20 + 20 with a control arm",known,23,20,0.3308,0.3507,,,,150,60

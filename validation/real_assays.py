@@ -20,9 +20,10 @@ import pandas as pd
 import omnipower as op
 from omnipower.group_tests import t_test
 from omnipower.simulation import reject
+from record import recorder
 
 folder = Path(sys.argv[1])
-rng = np.random.default_rng(0)
+rng, record = np.random.default_rng(0), recorder("real_assays", folder.name)
 info = pd.read_csv(folder / "metadata.tsv", sep="\t", index_col=0).set_index("Sample")
 control = info.index[info["Study.Group"].isin(["Control", "Healthy"])]
 assert len(control) > 40, info["Study.Group"].value_counts()
@@ -60,6 +61,11 @@ for q in range(3):
     want = op.plan_comparison(layer, fold_change=.25).estimate_power(n, simulations=200)
     layer.missing = 0 * layer.missing
     naive = op.plan_comparison(layer, fold_change=.25).estimate_power(n, simulations=200)
+    real, wrong = np.mean(found, 0)
+    for r, kind, told in ((want, "known", ""), (naive, "misinformed", ", not told")):
+        record(study="assay effects", scenario="metabolites, 30% too low to detect" + told, kind=kind,
+               split=q, n=n, predicted=r.power, found=real, predicted_false=r.fdr, found_false=wrong,
+               studies=200, simulations=200)
     print(f"  pilot {q + 1}, n = {n}: found {np.mean(found, 0)[0]:.0%}, predicted {want.power:.0%}, "
           f"{naive.power:.0%} if missing values are ignored", flush=True)
 
@@ -85,9 +91,15 @@ for size in (.1, .01):
         v[:n, changed] = rng.binomial(v[:n, changed].astype(np.int64), size)
         v = np.log(v + .5)
         found.append(score(reject(t_test(v[:n], v[n:], True), .05, "bh"), changed))
-    text = [op.plan_comparison(layer, fold_change=size, changed_fraction=k / p).estimate_power(
-        n, simulations=300).power for layer in (op.Microbiome(mean, log_sd, absent=absent),
+    guesses = [op.plan_comparison(layer, fold_change=size, changed_fraction=k / p).estimate_power(
+        n, simulations=300) for layer in (op.Microbiome(mean, log_sd, absent=absent),
                                                 op.Microbiome(mean, log_sd))]
+    real, wrong = np.mean(found, 0)
+    for r, kind, told in zip(guesses, ("known", "misinformed"), ("", ", not told")):
+        record(study="assay effects", scenario=f"microbes absent in many, to {size}" + told, kind=kind,
+               split=0, n=n, predicted=r.power, found=real, predicted_false=r.fdr, found_false=wrong,
+               studies=300, simulations=300)
+    text = [r.power for r in guesses]
     print(f"  lowered to {size:.0%}, n = {n}: found {np.mean(found, 0)[0]:.0%} (false "
           f"{np.mean(found, 0)[1]:.0%}), predicted {text[0]:.0%}, {text[1]:.0%} without absent", flush=True)
 
@@ -113,14 +125,18 @@ for grown in (common[:1], common[:3], common[5:8]):
             v = np.array([rng.multinomial(1_000_000, row / row.sum()) for row in v])
             v = np.log(v + .5)
             found.append(score(reject(t_test(v[:n], v[n:], True), .05, "bh"), changed[ok]))
-        text = []
+        text, (real, wrong) = [], np.mean(found, 0)
+        ranks = [int(np.flatnonzero(common == v)[0]) + 1 for v in grown]
         for shares in (True, False):
             layer = op.Microbiome.from_pilot(pilot[:, ok], compositional=shares)
             names = np.flatnonzero(changed[ok])
             r = op.plan_comparison(layer, fold_changes={f"F{k + 1}": 10 for k in names}).estimate_power(
                 n, simulations=200)
+            record(study="assay effects", kind="known" if shares else "misinformed", split=q, n=n,
+                   scenario=f"microbes ranked {ranks[0]} to {ranks[-1]} grow tenfold" + ("" if shares else ", not told"),
+                   predicted=r.power, found=real, predicted_false=r.fdr, found_false=wrong, studies=100,
+                   simulations=200)
             text.append(f"{r.power:.0%} (false {r.fdr:.0%})")
-        real, wrong = np.mean(found, 0)
-        print(f"  microbes ranked {[int(np.flatnonzero(common == v)[0]) + 1 for v in grown]}, pilot "
+        print(f"  microbes ranked {ranks}, pilot "
               f"{q + 1}, n = {n}: found {real:.0%} (false {wrong:.0%}), predicted {text[0]}, "
               f"without shares {text[1]}", flush=True)

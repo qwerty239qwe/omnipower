@@ -1,0 +1,376 @@
+data,tool,test,split,n,power,false
+FRANZOSA_IBD_2019_taxa,omnipower,t,0,8,0.2029,0.0358
+FRANZOSA_IBD_2019_taxa,TRUTH,t,0,8,0.1457,0.0359
+FRANZOSA_IBD_2019_taxa,omnipower,t,0,12,0.4357,0.0602
+FRANZOSA_IBD_2019_taxa,TRUTH,t,0,12,0.3571,0.0434
+FRANZOSA_IBD_2019_taxa,omnipower,t,0,16,0.6286,0.0598
+FRANZOSA_IBD_2019_taxa,TRUTH,t,0,16,0.5048,0.0522
+FRANZOSA_IBD_2019_taxa,omnipower,t,0,24,0.78,0.0487
+FRANZOSA_IBD_2019_taxa,TRUTH,t,0,24,0.7486,0.0441
+FRANZOSA_IBD_2019_taxa,omnipower,t,0,32,0.895,0.046
+FRANZOSA_IBD_2019_taxa,TRUTH,t,0,32,0.9181,0.0513
+FRANZOSA_IBD_2019_taxa,omnipower,t,1,8,0.1357,0.0483
+FRANZOSA_IBD_2019_taxa,TRUTH,t,1,8,0.1429,0.056
+FRANZOSA_IBD_2019_taxa,omnipower,t,1,12,0.3707,0.034
+FRANZOSA_IBD_2019_taxa,TRUTH,t,1,12,0.3781,0.0392
+FRANZOSA_IBD_2019_taxa,omnipower,t,1,16,0.5493,0.0471
+FRANZOSA_IBD_2019_taxa,TRUTH,t,1,16,0.5562,0.0446
+FRANZOSA_IBD_2019_taxa,omnipower,t,1,24,0.8021,0.0377
+FRANZOSA_IBD_2019_taxa,TRUTH,t,1,24,0.7838,0.0361
+FRANZOSA_IBD_2019_taxa,omnipower,t,1,32,0.895,0.043
+FRANZOSA_IBD_2019_taxa,TRUTH,t,1,32,0.8752,0.0438
+FRANZOSA_IBD_2019_taxa,omnipower,t,2,8,0.0764,0.0551
+FRANZOSA_IBD_2019_taxa,TRUTH,t,2,8,0.2257,0.0515
+FRANZOSA_IBD_2019_taxa,omnipower,t,2,12,0.1657,0.0315
+FRANZOSA_IBD_2019_taxa,TRUTH,t,2,12,0.4448,0.0558
+FRANZOSA_IBD_2019_taxa,omnipower,t,2,16,0.3071,0.0429
+FRANZOSA_IBD_2019_taxa,TRUTH,t,2,16,0.6657,0.0399
+FRANZOSA_IBD_2019_taxa,omnipower,t,2,24,0.6286,0.0443
+FRANZOSA_IBD_2019_taxa,TRUTH,t,2,24,0.819,0.0381
+FRANZOSA_IBD_2019_taxa,omnipower,t,2,32,0.8186,0.0415
+FRANZOSA_IBD_2019_taxa,TRUTH,t,2,32,0.9305,0.029
+FRANZOSA_IBD_2019_taxa,omnipower,t,3,8,0.1229,0.027
+FRANZOSA_IBD_2019_taxa,TRUTH,t,3,8,0.1686,0.0518
+FRANZOSA_IBD_2019_taxa,omnipower,t,3,12,0.3386,0.0395
+FRANZOSA_IBD_2019_taxa,TRUTH,t,3,12,0.3429,0.041
+FRANZOSA_IBD_2019_taxa,omnipower,t,3,16,0.5464,0.0438
+FRANZOSA_IBD_2019_taxa,TRUTH,t,3,16,0.58,0.0303
+FRANZOSA_IBD_2019_taxa,omnipower,t,3,24,0.7971,0.038
+FRANZOSA_IBD_2019_taxa,TRUTH,t,3,24,0.8029,0.0351
+FRANZOSA_IBD_2019_taxa,omnipower,t,3,32,0.9157,0.0398
+FRANZOSA_IBD_2019_taxa,TRUTH,t,3,32,0.9076,0.0365
+FRANZOSA_IBD_2019_taxa,omnipower,t,4,8,0.4379,0.0346
+FRANZOSA_IBD_2019_taxa,TRUTH,t,4,8,0.1238,0.0747
+FRANZOSA_IBD_2019_taxa,omnipower,t,4,12,0.66,0.0459
+FRANZOSA_IBD_2019_taxa,TRUTH,t,4,12,0.3352,0.0471
+FRANZOSA_IBD_2019_taxa,omnipower,t,4,16,0.8029,0.0476
+FRANZOSA_IBD_2019_taxa,TRUTH,t,4,16,0.4848,0.0114
+FRANZOSA_IBD_2019_taxa,omnipower,t,4,24,0.8993,0.049
+FRANZOSA_IBD_2019_taxa,TRUTH,t,4,24,0.7543,0.0279
+FRANZOSA_IBD_2019_taxa,omnipower,t,4,32,0.9486,0.0386
+FRANZOSA_IBD_2019_taxa,TRUTH,t,4,32,0.8724,0.0609
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,0,8,0.0583,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,0,12,0.1818,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,0,16,0.3546,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,0,24,0.6905,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,0,32,0.8876,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,0,8,0.0078,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,0,12,0.2396,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,0,16,0.536,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,0,24,0.8674,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,0,32,0.9679,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,0,8,0.2012,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,0,12,0.4314,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,0,16,0.5837,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,0,24,0.7704,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,0,32,0.8717,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,0,8,0.1335,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,0,12,0.4259,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,0,16,0.6118,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,0,24,0.7974,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,0,32,0.8792,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,0,8,0.0066,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,0,12,0.2303,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,0,16,0.5276,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,0,24,0.863,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,0,32,0.967,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,0,8,0.7399,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,0,12,0.8138,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,0,16,0.8858,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,0,24,0.9322,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,0,32,0.9743,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,8,0.596,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,12,0.8695,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,16,0.9636,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,24,0.998,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,32,0.9999,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,0,8,0.078,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,0,12,0.3365,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,0,16,0.5301,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,0,24,0.7438,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,0,32,0.8451,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,0,8,0.3561,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,0,12,0.7051,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,0,16,0.8361,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,0,24,0.8997,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,0,32,0.9901,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,0,8,0.0643,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,0,12,0.3,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,0,16,0.5214,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,0,24,0.7143,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,0,32,0.8357,
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,0,8,0.6729,0.7012
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,0,8,0.4043,0.0726
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,0,8,0.1457,0.0612
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,0,12,0.7814,0.7617
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,0,12,0.61,0.0527
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,0,12,0.2886,0.0374
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,0,16,0.86,0.7684
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,0,16,0.77,0.0654
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,0,16,0.58,0.0521
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,0,24,0.9086,0.8082
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,0,24,0.9143,0.0741
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,0,24,0.8057,0.0551
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,0,32,0.9371,0.8169
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,0,32,0.9514,0.0698
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,0,32,0.9,0.0496
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,1,8,0.0493,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,1,12,0.1541,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,1,16,0.3063,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,1,24,0.6282,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,1,32,0.8446,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,1,8,0.0028,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,1,12,0.1785,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,1,16,0.4577,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,1,24,0.8185,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,1,32,0.9502,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,1,8,0.0837,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,1,12,0.3192,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,1,16,0.519,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,1,24,0.7677,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,1,32,0.8863,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,1,8,0.0282,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,1,12,0.2769,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,1,16,0.514,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,1,24,0.78,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,1,32,0.8927,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,1,8,0.0023,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,1,12,0.173,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,1,16,0.4527,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,1,24,0.8162,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,1,32,0.9483,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,1,8,0.7427,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,1,12,0.8497,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,1,16,0.932,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,1,24,0.9623,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,1,32,0.9869,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,8,0.6458,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,12,0.8949,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,16,0.974,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,24,0.9989,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,32,1.0,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,1,8,0.0233,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,1,12,0.2276,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,1,16,0.4317,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,1,24,0.6852,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,1,32,0.812,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,1,8,0.6504,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,1,12,0.7308,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,1,16,0.8783,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,1,24,0.9798,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,1,32,0.9978,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,1,8,0.1429,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,1,12,0.45,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,1,16,0.6643,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,1,24,0.8357,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,1,32,0.9071,
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,1,8,0.6543,0.7121
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,1,8,0.3686,0.0357
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,1,8,0.2014,0.0464
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,1,12,0.79,0.7444
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,1,12,0.6143,0.0432
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,1,12,0.3286,0.0357
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,1,16,0.8429,0.7747
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,1,16,0.7614,0.0472
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,1,16,0.61,0.0383
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,1,24,0.8957,0.8085
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,1,24,0.8857,0.0568
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,1,24,0.7971,0.0205
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,1,32,0.9329,0.8295
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,1,32,0.9471,0.0578
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,1,32,0.8943,0.0336
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,2,8,0.0247,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,2,12,0.075,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,2,16,0.1555,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,2,24,0.3747,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,2,32,0.5995,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,2,8,0.0,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,2,12,0.0314,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,2,16,0.1789,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,2,24,0.5473,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,2,32,0.788,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,2,8,0.024,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,2,12,0.1566,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,2,16,0.3181,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,2,24,0.5927,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,2,32,0.7677,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,2,8,0.0007,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,2,12,0.0967,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,2,16,0.2856,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,2,24,0.5993,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,2,32,0.7763,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,2,8,0.0,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,2,12,0.0293,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,2,16,0.1741,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,2,24,0.543,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,2,32,0.7862,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,2,8,0.754,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,2,12,0.8421,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,2,16,0.9282,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,2,24,0.9445,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,2,32,0.9875,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,8,0.6979,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,12,0.9209,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,16,0.9826,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,24,0.9995,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,32,1.0,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,2,8,0.0774,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,2,12,0.3253,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,2,16,0.5117,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,2,24,0.7218,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,2,32,0.8247,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,2,8,0.5074,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,2,12,0.7396,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,2,16,0.8143,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,2,24,0.9787,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,2,32,0.9931,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,2,8,0.0857,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,2,12,0.4286,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,2,16,0.65,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,2,24,0.7857,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,2,32,0.8857,
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,2,8,0.6586,0.7084
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,2,8,0.3771,0.041
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,2,8,0.2,0.0599
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,2,12,0.7686,0.763
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,2,12,0.58,0.059
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,2,12,0.4543,0.0352
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,2,16,0.8414,0.7874
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,2,16,0.7471,0.0673
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,2,16,0.6043,0.0359
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,2,24,0.8971,0.8141
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,2,24,0.8871,0.0765
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,2,24,0.8514,0.0394
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,2,32,0.9243,0.8273
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,2,32,0.9457,0.0457
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,2,32,0.9343,0.0319
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,3,8,0.047,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,3,12,0.1467,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,3,16,0.293,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,3,24,0.6096,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,3,32,0.8305,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,3,8,0.002,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,3,12,0.1632,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,3,16,0.4364,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,3,24,0.8051,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,3,32,0.9422,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,3,8,0.0962,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,3,12,0.3206,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,3,16,0.5158,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,3,24,0.7593,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,3,32,0.8789,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,3,8,0.0356,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,3,12,0.2899,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,3,16,0.5187,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,3,24,0.7731,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,3,32,0.8832,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,3,8,0.0016,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,3,12,0.1577,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,3,16,0.4308,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,3,24,0.8009,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,3,32,0.9415,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,3,8,0.7927,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,3,12,0.8566,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,3,16,0.9265,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,3,24,0.9485,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,3,32,0.9769,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,8,0.6099,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,12,0.8754,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,16,0.9661,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,24,0.9983,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,32,0.9999,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,3,8,0.0971,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,3,12,0.3383,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,3,16,0.5117,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,3,24,0.7086,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,3,32,0.8084,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,3,8,0.5165,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,3,12,0.8005,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,3,16,0.8811,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,3,24,0.9765,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,3,32,0.9924,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,3,8,0.1214,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,3,12,0.4286,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,3,16,0.6643,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,3,24,0.8357,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,3,32,0.9143,
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,3,8,0.6557,0.6778
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,3,8,0.37,0.0648
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,3,8,0.1586,0.0404
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,3,12,0.7971,0.7632
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,3,12,0.5914,0.0605
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,3,12,0.3286,0.0464
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,3,16,0.8543,0.7828
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,3,16,0.7714,0.0568
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,3,16,0.5171,0.053
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,3,24,0.9143,0.8126
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,3,24,0.9071,0.0598
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,3,24,0.8086,0.0256
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,3,32,0.9429,0.8249
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,3,32,0.9629,0.0339
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,3,32,0.8914,0.0251
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,4,8,0.1783,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,4,12,0.4857,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,4,16,0.752,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,4,24,0.9674,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, Bonferroni",t,4,32,0.9975,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,4,8,0.2416,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,4,12,0.7146,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,4,16,0.9141,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,4,24,0.9944,
+FRANZOSA_IBD_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,4,32,0.9997,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,4,8,0.3899,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,4,12,0.6308,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,4,16,0.7645,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,4,24,0.8884,
+FRANZOSA_IBD_2019_taxa,FDRsamplesize2,t,4,32,0.9429,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,4,8,0.3701,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,4,12,0.6532,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,4,16,0.7851,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,4,24,0.8963,
+FRANZOSA_IBD_2019_taxa,ssize.fdr,t,4,32,0.94,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,4,8,0.2324,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,4,12,0.7106,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,4,16,0.9113,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,4,24,0.9941,
+FRANZOSA_IBD_2019_taxa,pwrFDR,t,4,32,0.9997,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,4,8,0.7616,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,4,12,0.872,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,4,16,0.9325,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,4,24,0.9643,
+FRANZOSA_IBD_2019_taxa,MultiPower,edgeR,4,32,0.9805,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,8,0.6638,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,12,0.9026,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,16,0.9769,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,24,0.9991,
+FRANZOSA_IBD_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,32,1.0,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,4,8,0.1397,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,4,12,0.4105,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,4,16,0.5869,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,4,24,0.7725,
+FRANZOSA_IBD_2019_taxa,ssizeRNA,voom,4,32,0.8596,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,4,8,0.5973,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,4,12,0.8349,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,4,16,0.8689,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,4,24,0.9804,
+FRANZOSA_IBD_2019_taxa,RnaSeqSampleSize,edgeR,4,32,1.0,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,4,8,0.1857,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,4,12,0.5071,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,4,16,0.6714,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,4,24,0.8143,
+FRANZOSA_IBD_2019_taxa,PROPER,edgeR,4,32,0.8929,
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,4,8,0.6286,0.7129
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,4,8,0.3457,0.0567
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,4,8,0.13,0.0282
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,4,12,0.8029,0.7383
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,4,12,0.6114,0.0518
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,4,12,0.3786,0.0727
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,4,16,0.83,0.7808
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,4,16,0.72,0.0535
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,4,16,0.4471,0.0487
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,4,24,0.9157,0.8019
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,4,24,0.8814,0.0639
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,4,24,0.7457,0.0521
+FRANZOSA_IBD_2019_taxa,TRUTH,edgeR,4,32,0.9229,0.8174
+FRANZOSA_IBD_2019_taxa,TRUTH,voom,4,32,0.94,0.0487
+FRANZOSA_IBD_2019_taxa,TRUTH in R,t,4,32,0.8757,0.0226

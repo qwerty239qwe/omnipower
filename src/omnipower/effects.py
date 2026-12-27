@@ -33,9 +33,10 @@ def shrink_effects(*, p_values, cutoff, **effect):
         betas = shrink_effects(betas={("rs1", "IL6"): 0.5}, p_values={("rs1", "IL6"): 1e-9},
                                cutoff=5e-8)
 
-    Right when few of the things tested were significant, as with variants or a weak disease signal.
-    If a third or more were, most effects are real and hardly exaggerated: use them as they are, as
-    this would shrink them too much.
+    Take it as a second opinion, and plan with both the effects as reported and these: it tends to
+    help when the study had little power for the effects it found, and to shrink too much when it had
+    plenty. How many things were significant hints at that but cannot settle it. It corrects for the
+    cutoff only, not for picking the best of several variants, models or time points as well.
 
     p_values: from the study that the effects are from, not adjusted for multiple testing.
     cutoff: the largest such p-value it would have reported: 0.05 / tests for Bonferroni; for a

@@ -1,0 +1,16 @@
+script,cohort,study,scenario,kind,split,n,predicted,found,after_shrinking,predicted_false,found_false,studies,simulations
+real_pairs,TCGA_KIRC,pairs,"genes, 64% significant",discovered,0,5,0.3069,0.1715,0.281,,,150,40
+real_pairs,TCGA_KIRC,pairs,"genes, 64% significant",discovered,0,10,0.6188,0.4195,0.548,,,150,40
+real_pairs,TCGA_KIRC,pairs,"genes, 64% significant",discovered,0,20,0.8258,0.7241,0.7332,,,150,40
+real_pairs,TCGA_KIRC,pairs,"genes, 68% significant",discovered,1,5,0.2229,0.1857,0.2089,,,150,40
+real_pairs,TCGA_KIRC,pairs,"genes, 68% significant",discovered,1,10,0.4985,0.4581,0.4513,,,150,40
+real_pairs,TCGA_KIRC,pairs,"genes, 68% significant",discovered,1,20,0.7175,0.7742,0.6431,,,150,40
+real_pairs,TCGA_KIRC,pairs,"genes, 69% significant",discovered,2,5,0.2535,0.1606,0.2357,,,150,40
+real_pairs,TCGA_KIRC,pairs,"genes, 69% significant",discovered,2,10,0.5627,0.3906,0.5148,,,150,40
+real_pairs,TCGA_KIRC,pairs,"genes, 69% significant",discovered,2,20,0.7954,0.6578,0.719,,,150,40
+real_pairs,TCGA_KIRC,pairs,"genes, 63% significant",discovered,3,5,0.2577,0.1872,0.2382,,,150,40
+real_pairs,TCGA_KIRC,pairs,"genes, 63% significant",discovered,3,10,0.5627,0.4629,0.502,,,150,40
+real_pairs,TCGA_KIRC,pairs,"genes, 63% significant",discovered,3,20,0.7985,0.7628,0.7075,,,150,40
+real_pairs,TCGA_KIRC,pairs,"genes, 59% significant",discovered,4,5,0.255,0.2764,0.2275,,,150,40
+real_pairs,TCGA_KIRC,pairs,"genes, 59% significant",discovered,4,10,0.5801,0.6259,0.5011,,,150,40
+real_pairs,TCGA_KIRC,pairs,"genes, 59% significant",discovered,4,20,0.8103,0.8654,0.7068,,,150,40

@@ -40,6 +40,7 @@ class _Layer:
     steady = 1.0    # share of the variation that belongs to the person, not to the sample taken
     note = None     # for every result
     compositional = False
+    learned = False         # Binary and Genotype: from a pilot
     baseline_known = True   # False: a pilot mixing cases and controls, unlabelled
     effect_name, no_effect = "fold_change", 1.0     # what a group difference is called
 
@@ -63,13 +64,24 @@ class _Layer:
                     f"{name} has {v.size} values for {self.n_features} features")
             setattr(self, name, np.broadcast_to(v, (self.n_features,)))
 
+    def describe(self):
+        """The numbers behind this layer, for a record of a plan. No person's values."""
+        names = ("mean", "sd", "cv", "missing", "dispersion", "log_sd", "log_var", "absent", "p", "maf",
+                 "cells", "cell_dispersion", "compositional", "between", "within")
+        return {"layer": type(self).__name__, "features": self.n_features, "ids": self.ids,
+                "from_pilot": self.pilot is not None or self.learned} | {k: getattr(self, k) for k in names if getattr(self, k, None) is not None}
+
     def normals(self, n, rng):
         """Standard normals (samples x features), correlated as in the pilot."""
         if self.factor is None:
             return rng.standard_normal((n, self.n_features))
         f, shrink = self.factor
-        shared = rng.standard_normal((n, len(f))) @ f
-        return np.sqrt(1 - shrink) * shared + np.sqrt(shrink) * rng.standard_normal(shared.shape)
+        # In place, here and below: on large panels new tables take longer than the sums.
+        z, own = rng.standard_normal((n, len(f))) @ f, rng.standard_normal((n, self.n_features))
+        z *= np.sqrt(1 - shrink)
+        own *= np.sqrt(shrink)
+        z += own
+        return z
 
     def learn_variance(self, variance, df):
         """Remember how well the pilot knows each feature's variance."""
@@ -134,14 +146,14 @@ class _Layer:
         """People (samples x features) whose features are changed by effect."""
         return self.sample(self.normals(n, rng), count_rng, effect)
 
-    def correlation(self, i):
-        """Correlation of every feature with features i."""
-        own = np.zeros((self.n_features, len(i)))
-        if self.factor is not None:
-            f, shrink = self.factor
-            own = (1 - shrink) * (f.T @ f[:, i])
-        own[i, np.arange(len(i))] = 1
-        return own
+    def correlation(self, i, of=None):
+        """Correlation of features `of` (default: every feature) with features i."""
+        of = np.arange(self.n_features) if of is None else of
+        same = of[:, None] == i
+        if self.factor is None:
+            return same.astype(float)
+        f, shrink = self.factor
+        return np.where(same, 1, (1 - shrink) * (f[:, of].T @ f[:, i]))
 
 
 class Normal(_Layer):
@@ -203,16 +215,18 @@ class LogNormal(_Layer):
                 "missing must be between 0 and 0.9, e.g. 0.2 for 20%")
 
     @classmethod
-    def from_pilot(cls, table, groups=None, person=None):
+    def from_pilot(cls, table, groups=None, person=None, control=None):
         """Learn cv and correlations from a table of samples x features, all above zero.
 
         Leave values too low to detect as NaN. How many are missing is learned too.
         groups: one label per sample; differences between groups are removed first.
+        control: the group whose share of missing values is the starting level in plan_comparison.
         person: who each sample is from, if everyone was measured twice, once in each group.
         """
         from . import pilot
         values, ids, index = pilot.read_table(table, groups, missing=True)
         pairs = pilot.pair_rows(table, groups, person)
+        base = pilot.control_rows(groups, control, len(values))
         pilot.check_columns((values <= 0).any(0), ids,
                             f"{cls.__name__} needs values above zero; if zeros mean too low to detect, make them NaN")
         logs, lost = np.log(values), np.isnan(values)
@@ -224,7 +238,9 @@ class LogNormal(_Layer):
         if not lost.any():
             sd = pilot.pooled_sd(residuals, index)
         pilot.check_variation(residuals, np.maximum(1, np.abs(logs).max(0)), ids)
-        layer = cls(np.sqrt(np.expm1(sd**2)), ids or values.shape[1], lost.mean(0))
+        layer = cls(np.sqrt(np.expm1(sd**2)), ids or values.shape[1], lost[base].mean(0))
+        layer.baseline_known = control is not None or (
+            pilot.group_sums(lost, index) / pilot.group_sizes(index) == lost.mean(0)).all()
         layer.factor = pilot.correlation_factor(residuals)
         layer.learn_variance(sd**2, (len(values) - index.max() - 1) * (1 - lost.mean()))
         if pairs:
@@ -237,7 +253,9 @@ class LogNormal(_Layer):
     def sample(self, z, rng=None, effect=1.0):
         """Turn standard normals (samples x features) into measurements."""
         sd = np.sqrt(np.log1p(self.cv**2))
-        values = np.exp(sd * z) * effect
+        values = sd * z
+        np.exp(values, out=values)
+        values *= effect
         if self.missing.any():
             values[values < np.exp(sd * ndtri(self.missing))] = np.nan
         return values
@@ -331,7 +349,11 @@ class Counts(_Layer):
         if self.log_var is None:
             return gamma.ppf(ndtr(z), 1 / self.dispersion, scale=self.mean * self.dispersion)
         # The limit is absurd, but a very rare variant can push someone there, and beyond the sampler.
-        return np.minimum(1e15, self.mean * np.exp(np.sqrt(self.log_var) * z - self.log_var / 2))
+        a = np.sqrt(self.log_var) * z
+        a -= self.log_var / 2
+        np.exp(a, out=a)
+        a *= self.mean
+        return np.minimum(1e15, a, out=a)
 
     def sample(self, z, rng, effect=1.0):
         """Turn standard normals (samples x features) into counts."""
@@ -346,7 +368,8 @@ class Counts(_Layer):
         return count_rng.poisson(abundance * effect).astype(float)
 
     def for_test(self, values):
-        return np.log(values + 0.5)
+        logs = values + 0.5
+        return np.log(logs, out=logs)
 
 
 class RNASeq(Counts):
@@ -449,7 +472,12 @@ class SingleCell(Counts):
         # The average of many cells: their differences shrink, those between donors do not.
         super().__init__(self.mean * cells, of_donors + self.cell_dispersion / cells,
                          self.ids or self.n_features)
-        self.steady = of_donors / self.dispersion
+        self._of_donors = of_donors / self.dispersion
+
+    @property
+    def steady(self):
+        """From a pilot, whose variance is redrawn for every study, so work it out each time."""
+        return self._of_donors if self.log_var is None else 1 - self.extra / self.log_var
 
     note = property(lambda self: f"n counts donors, each with {self.cells:.0f} cells of this type")
 
@@ -528,7 +556,7 @@ class Binary(_Layer):
                             "everyone (among the controls, if given) has the same answer, which "
                             "says too little about p; drop the features or give p yourself")
         layer = cls(p, ids or y.shape[1])
-        layer.baseline_known = control is not None or index.max() == 0
+        layer.baseline_known, layer.learned = control is not None or index.max() == 0, True
         return layer
 
     def share(self, effect):
@@ -562,7 +590,9 @@ class Genotype(_Layer):
         pilot.check_columns(np.ptp(y, axis=0) == 0, ids,
                             "everyone has the same genotype; drop the variants")
         share = y.mean(0) / 2
-        return cls(np.minimum(share, 1 - share), ids or y.shape[1])
+        layer = cls(np.minimum(share, 1 - share), ids or y.shape[1])
+        layer.learned = True
+        return layer
 
     def normals(self, n, rng):
         """Not normal, but with mean 0 and SD 1, which is all that linear links need."""

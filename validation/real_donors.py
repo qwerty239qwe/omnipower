@@ -18,6 +18,7 @@ from scipy import sparse
 import omnipower as op
 from omnipower.group_tests import t_test
 from omnipower.simulation import reject
+from record import recorder
 
 folder, kind = Path(sys.argv[1]), sys.argv[2]
 PILOTS, STUDIES, SIMULATIONS, MOST = 8, 100, 60, 100
@@ -66,12 +67,14 @@ y = sparse.csr_array((z["data"], z["indices"], z["indptr"]), shape=tuple(z["shap
 who, total, cells = z["who"], z["total"], z["cells"]
 genes = np.sort(np.random.default_rng(1).permutation(y.shape[1])[:1000])
 y, sums = y[:, genes], z["sums"][:, genes]
-rows = {d: np.flatnonzero(who == d) for d in np.unique(who)}
+# Shuffled once per donor: the extract keeps cells in the order of the file.
+shuffle = np.random.default_rng(4)
+rows = {d: shuffle.permutation(np.flatnonzero(who == d)) for d in np.unique(who)}
 full = np.array([d for d in rows if cells[d] >= MOST])
 print(f"{kind}: {len(rows)} donors with {np.median(cells[cells > 0]):.0f} cells (quarter to three quarters: "
       f"{np.quantile(cells[cells > 0], .25):.0f}-{np.quantile(cells[cells > 0], .75):.0f}), {len(full)} with "
       f"{MOST} or more, {len(genes)} genes", flush=True)
-# The first k cells of a donor are random ones, so summing them once is enough.
+record = recorder("real_donors", "OneK1K", kind)
 at = {}
 for k in (20, 100):
     some = np.concatenate([rows[d][:k] for d in full])
@@ -81,6 +84,7 @@ for k in (20, 100):
 
 def studies(sums, depth, donors, ok, n, seed):
     """Share of the halved genes found, and share of findings that are false."""
+    assert len(donors) >= 2 * n, "too few donors left"
     out, k = [], round(.05 * len(ok))
     for s in range(STUDIES):
         r = np.random.default_rng([seed, n, s])
@@ -94,15 +98,22 @@ def studies(sums, depth, donors, ok, n, seed):
     return np.mean(out, 0)
 
 
-def learn(donors, k, planned):
-    some = np.concatenate([rows[d][:k] for d in donors])
-    v = y[some]
-    ok = np.flatnonzero(np.asarray(v.sum(0)) > 0)
-    return op.SingleCell.from_pilot(v[:, ok], donor=who[some], depth=total[some], cells=planned), ok
+def pilot_cells(donors, k):
+    return np.concatenate([rows[d][:k] for d in donors])
+
+
+def seen_in(*pilots):
+    """Genes with a count in every one of these pilots."""
+    return np.flatnonzero(np.all([np.asarray(y[some].sum(0)) > 0 for some in pilots], 0))
+
+
+def learn(some, ok, planned):
+    return op.SingleCell.from_pilot(y[some][:, ok], donor=who[some], depth=total[some], cells=planned)
 
 
 def power(layer, n):
-    return op.plan_comparison(layer, fold_change=.5).estimate_power(n, simulations=SIMULATIONS).power
+    r = op.plan_comparison(layer, fold_change=.5).estimate_power(n, simulations=SIMULATIONS)
+    return r.power, r.fdr
 
 
 def report(text, v):
@@ -117,8 +128,14 @@ for donors, k in ((10, 100), (20, 100), (20, 20)):
             out = []
             for q in range(PILOTS):
                 order = np.random.default_rng([2, q]).permutation(full)
-                layer, ok = learn(order[:donors], k, planned)
-                out.append((*studies(*at[planned], order[donors:], ok, n, q), power(layer, n)))
+                some = pilot_cells(order[:donors], k)
+                ok = seen_in(some)
+                found, wrong = studies(*at[planned], order[donors:], ok, n, q)
+                guess, fdr = power(learn(some, ok, planned), n)
+                record(study="single cells", kind="known", split=q, n=n, predicted=guess, found=found,
+                       scenario=f"{kind}, pilot {donors} donors x {k} cells, study x {planned} cells",
+                       predicted_false=fdr, found_false=wrong, studies=STUDIES, simulations=SIMULATIONS)
+                out.append((found, wrong, guess))
             report(f"pilot {donors} donors x {k} cells, study {n} + {n} donors x {planned} cells", out)
 
 usual = np.array([d for d in rows if cells[d] >= 10])       # as many analysts do
@@ -130,7 +147,16 @@ for n in (10, 20):
     for q in range(PILOTS):
         order = np.random.default_rng([2, q]).permutation(full)
         uneven = np.random.default_rng([3, q]).permutation(usual)[:20]      # at most MOST cells were kept
-        guesses = [learn(order[:20], 100, v) for v in (c.mean(), c)] + [learn(uneven, MOST, None)]
-        ok, rest = guesses[0][1], np.setdiff1d(usual, order[:20])
-        out.append((*studies(sums, z["depth"], rest, ok, n, q), *(power(g, n) for g, _ in guesses)))
+        rest = np.setdiff1d(usual, np.r_[order[:20], uneven])       # no donor of either pilot
+        even, mixed = pilot_cells(order[:20], 100), pilot_cells(uneven, MOST)
+        ok = seen_in(even, mixed)       # the same genes for every prediction and the studies
+        found, wrong = studies(sums, z["depth"], rest, ok, n, q)
+        guesses = [power(learn(some, ok, v), n) for some, v in ((even, c.mean()), (even, c), (mixed, None))]
+        for (guess, fdr), told, sort in zip(guesses, ("their average number", "a list of numbers",
+                                                      "a pilot as uneven"),
+                                            ("misinformed", "known", "known")):
+            record(study="single cells", scenario=f"{kind}, all cells, from {told}", kind=sort, split=q, n=n,
+                   predicted=guess, found=found, predicted_false=fdr, found_false=wrong,
+                   studies=STUDIES, simulations=SIMULATIONS)
+        out.append((found, wrong, *(g for g, _ in guesses)))
     report(f"pilot 20 donors x 100 cells, study {n} + {n} donors", out)

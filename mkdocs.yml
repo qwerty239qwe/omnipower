@@ -1,0 +1,57 @@
+site_name: omnipower
+site_description: Plan how many people an omics study needs
+site_url: !ENV [READTHEDOCS_CANONICAL_URL, "http://127.0.0.1:8000/"]
+docs_dir: guide          # docs/ holds internal notes, which must not be published
+strict: true
+
+theme:
+  name: material
+  features: [navigation.sections, navigation.top, navigation.footer, content.code.copy, search.highlight]
+  icon:
+    logo: material/chart-bell-curve
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle: {icon: material/weather-sunny, name: Light mode}
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - toc: {permalink: true}
+
+validation:
+  links: {anchors: warn}
+
+nav:
+  - Home: index.md
+  - Start here:
+      - Your first plan: first-plan.md
+      - Describe your data: data.md
+      - Choose an effect: effects.md
+      - Read the result: results.md
+  - Study types:
+      - Two groups: groups.md
+      - Before and after: before-after.md
+      - Links between omics: links.md
+      - Genetic variants: variants.md
+      - Single cells: single-cells.md
+  - Go further:
+      - Use a pilot: pilots.md
+      - Missing values and microbes: assays.md
+      - Tests and corrections: tests.md
+      - Simulation or formula: methods.md
+  - Can I trust it?:
+      - Accuracy: accuracy.md
+      - Limits: limits.md
+  - Reference: reference.md

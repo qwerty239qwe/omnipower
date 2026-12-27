@@ -191,7 +191,7 @@ more donors help. Try several `cells` to see where that is.
 
 If donors will differ in their number of cells, give a list from a similar study, e.g.
 `cells=[30, 85, 140]`. Don't give the average: donors with few cells cost more than donors with many
-bring. For B cells of real donors, the average promised 88% where 69% was found; the list, 75%.
+bring. For B cells of real donors, the average promised 88% where 70% was found; the list, 75%.
 
 `mean` is the average count per cell and `cell_dispersion` how much one donor's cells differ. It was
 about 0.5 for the typical gene in blood, which is the default. Extra zeros are not needed: once cells are
@@ -262,8 +262,9 @@ study.estimate_power(n=20, simulations=50)
   because a few people had very high values. Using the average gave far too low a power. For counts
   it is the change in true abundance: at very low counts a doubling looks smaller, about 1.4-fold at
   0.5 reads.
-- **The pilot never supplies the effect**, only the variation. For counts and yes/no data, say
-  which group is the `control`: its average is the starting level.
+- **The pilot never supplies the effect**, only the variation. For counts, yes/no data and tables with
+  values too low to detect, say which group is the `control`: its average, or its share of missing
+  values, is the starting level.
 - **If features clearly differ in spread**, as in any pilot, the t-test is limma's, which shares
   variances between features. If you give one `cv` or `dispersion` for all, or nearly equal ones,
   it is an ordinary t-test, because sharing would look better than it does on real data.
@@ -364,8 +365,11 @@ It takes any effect under the name that the plan uses (`fold_changes`, `rho`, ..
 those of the original study, unadjusted, and `cutoff` is the largest one it would have reported:
 0.05 / tests for Bonferroni, or about the largest p-value among the findings for an FDR.
 
-**Use it when few of the things tested were significant.** If a third or more were, most effects are
-real and hardly exaggerated, and this would shrink them too much; see [Checked on real data](#checked-on-real-data).
+**Plan with both, the reported and the corrected effects.** The correction helps when the original study had
+little power for what it found, and shrinks too much when it had plenty. The share of features that were
+significant hints at that but cannot settle it. In ten real comparisons it was the better guess where few were, and mostly the
+worse one where a third or more were; `validation/shrinkage.py` shows a grid of simulated ones. It corrects for the
+cutoff only, not for picking the best of several variants or models.
 
 ## Is 0.4 the real correlation, or the measured one?
 
@@ -383,6 +387,12 @@ people("observed")     # 0.4 is what gets measured, noise included: about 50
 ```
 
 A correlation from a comparable published study is usually `"observed"`.
+
+## Keep a record
+
+`result.to_dict()` holds the design, seed, package version, sizes, error rates, standard errors and notes, ready for
+`json.dump`. Add `replicates=True` for the scores of every simulated study. Of a pilot it keeps averages and spreads
+per feature, and no person's values.
 
 ## Multiple testing
 
@@ -452,8 +462,10 @@ There is no formula for layers with `missing` values, and none for `Microbiome`.
   Reaching your target power does not fix that.
 - The formula is up to 10 points too optimistic when n is below about 20, the correlation is
   0.8 or more, and the correction is strict. Use simulation there.
-- Large panels take a while to simulate: a sample size search over 268 x 266 features takes
-  about a minute on a machine with 16 logical cores, and longer with your own `test` or correction function.
+- Large panels take a while to simulate: on a machine with 16 logical cores a sample size search took about
+  20 seconds for 268 x 266 features, and minutes for 5,000 genes from a pilot. Your own `test` or correction
+  function takes longer. A search gives sizes whose power is clearly too low or too high fewer simulations, but
+  at least 100. The size it settles on is always confirmed with all of them.
 - Batch, diet, age or cell mix can link two layers without a direct connection. More people
   won't fix that.
 
@@ -553,7 +565,7 @@ GEUVADIS). With 20 variants x 20 genes and known betas added:
 | 0.8 | 42% | 39% | 80% | 79% | 96% | 96% |
 
 Real links, picked in half of the people and looked for in the other half, were found 64% of the time
-with 60 people. 81% was predicted from the betas as they were, and 58% after `shrink_effects`.
+with 60 people. 81% was predicted from the betas as they were, and 59% after `shrink_effects`.
 
 `validation/real_cells.py` uses blood cells of 8 lupus patients, 4 against 4, with 5% of the genes halved:
 
@@ -572,12 +584,12 @@ are 10 + 10 others, and 5% of the genes are halved. Averages of eight pilots:
 
 | Cells per donor in the study | Cell type | Found | Predicted, pilot of 100 cells | Pilot of 20 cells |
 |---:|---|---:|---:|---:|
-| 20 | CD4 T | 36% | 38% | 35% |
+| 20 | CD4 T | 37% | 38% | 36% |
 | 20 | NK | 38% | 42% | 39% |
-| 20 | B | 32% | 36% | 33% |
-| 100 | CD4 T | 93% | 93% | 81% |
+| 20 | B | 33% | 36% | 34% |
+| 100 | CD4 T | 93% | 93% | 82% |
 | 100 | NK | 93% | 94% | 86% |
-| 100 | B | 91% | 91% | 80% |
+| 100 | B | 91% | 91% | 81% |
 
 Pilots of 10 donors did as well. With every cell there is, donors differ in their number of cells:
 
@@ -585,7 +597,7 @@ Pilots of 10 donors did as well. With every cell there is, donors differ in thei
 |---|---:|---:|---:|---:|
 | CD4 T, 334-580 | 98% | 97% | 97% | 94% |
 | NK, 98-204 | 92% | 96% | 95% | 91% |
-| B, 42-103 | 69% | 88% | 75% | 73% |
+| B, 42-103 | 70% | 88% | 75% | 73% |
 
 `validation/real_assays.py` hides the lowest 30% of complete metabolites, and lets common microbes grow
 tenfold at a fixed number of reads. Pilots are 20 other people, six for the microbes:
@@ -625,6 +637,10 @@ uv run python validation/real_variants.py FOLDER
 uv run python validation/real_cells.py FOLDER
 uv run --with h5py python validation/real_donors.py FOLDER KIND
 uv run python validation/real_assays.py FOLDER
+uv run python validation/other_tools.py FOLDER KIND WORK [R_LIBRARY]   # the same plans by ten R packages
+uv run python validation/accuracy.py                # sums up validation/results, which those scripts fill
+uv run python validation/shrinkage.py
+uv run python validation/check_package.py
 Rscript reference/spearman_bh.R      # only to regenerate the R references
 Rscript reference/moderated_t.R
 ```

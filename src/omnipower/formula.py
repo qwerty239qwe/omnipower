@@ -143,6 +143,15 @@ def slope_power(r, maf, n, alpha):
     return np.array(power)[back.ravel()]
 
 
+def _any_finding(design, n, alpha):
+    """Chance that the only test is significant, when it is not one of the links asked for."""
+    i, j = design.tested
+    r = design._fixed_truth[0].correlation(i, j)        # above 0 for a neighbour of a link
+    if design.genetic:      # below alpha: with a rare allele there may be nothing to test
+        return float(slope_power(r, design.x.maf[i], n, alpha)[0])
+    return float(spearman_power(rank(r), n, alpha)[0]) if r.any() else alpha
+
+
 def formula_power(design, n, cutoffs):
     m = design.family_size
     groups = isinstance(design, ComparisonDesign)
@@ -188,8 +197,8 @@ def formula_power(design, n, cutoffs):
         unavailable["p_any_target"] = "the formula gives it only for a single target"
     p_any = None
     if m == 1:
-        p_any = float(power[0]) if len(power) else design.alpha
+        p_any = float(power[0]) if len(power) else _any_finding(design, n, alpha)
     else:
         unavailable["p_any_rejection"] = "the formula gives it only for a single test"
-    return Result(**design.summary(n), method="formula", simulations=None, fdr=None, fdr_ci=None,
+    return Result(**design.summary(n), design=design, method="formula", simulations=None, fdr=None, fdr_ci=None,
                   fwer=None, p_any_rejection=p_any, by_cutoff=by_cutoff, unavailable=unavailable, notes=design.notes)

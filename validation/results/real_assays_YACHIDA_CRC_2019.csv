@@ -1,0 +1,47 @@
+script,cohort,study,scenario,kind,split,n,predicted,found,after_shrinking,predicted_false,found_false,studies,simulations
+real_assays,YACHIDA_CRC_2019,assay effects,"metabolites, 30% too low to detect",known,0,20,0.7925,0.56,,0.0673,0.0658,200,200
+real_assays,YACHIDA_CRC_2019,assay effects,"metabolites, 30% too low to detect, not told",misinformed,0,20,0.85,0.56,,0.0785,0.0658,200,200
+real_assays,YACHIDA_CRC_2019,assay effects,"metabolites, 30% too low to detect",known,1,20,0.615,0.6675,,0.0554,0.0479,200,200
+real_assays,YACHIDA_CRC_2019,assay effects,"metabolites, 30% too low to detect, not told",misinformed,1,20,0.7875,0.6675,,0.0402,0.0479,200,200
+real_assays,YACHIDA_CRC_2019,assay effects,"metabolites, 30% too low to detect",known,2,20,0.6425,0.6175,,0.0602,0.0597,200,200
+real_assays,YACHIDA_CRC_2019,assay effects,"metabolites, 30% too low to detect, not told",misinformed,2,20,0.82,0.6175,,0.0562,0.0597,200,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes absent in many, to 0.1",known,0,63,0.375,0.4183,,0.0461,0.0194,300,300
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes absent in many, to 0.1, not told",misinformed,0,63,0.9817,0.4183,,0.0464,0.0194,300,300
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes absent in many, to 0.01",known,0,63,0.7883,0.71,,0.0383,0.024,300,300
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes absent in many, to 0.01, not told",misinformed,0,63,1.0,0.71,,0.0514,0.024,300,300
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 1 to 1 grow tenfold,known,0,20,0.925,0.77,,0.9531,0.949,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 1 to 1 grow tenfold, not told",misinformed,0,20,0.96,0.77,,0.0575,0.949,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 1 to 1 grow tenfold,known,1,20,0.85,0.76,,0.9849,0.9152,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 1 to 1 grow tenfold, not told",misinformed,1,20,0.885,0.76,,0.0492,0.9152,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 1 to 1 grow tenfold,known,2,20,0.365,0.95,,0.7061,0.9683,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 1 to 1 grow tenfold, not told",misinformed,2,20,0.515,0.95,,0.0727,0.9683,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 1 to 1 grow tenfold,known,3,20,0.845,0.76,,0.9582,0.9425,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 1 to 1 grow tenfold, not told",misinformed,3,20,0.93,0.76,,0.0433,0.9425,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 1 to 1 grow tenfold,known,4,20,0.885,0.79,,0.9779,0.9141,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 1 to 1 grow tenfold, not told",misinformed,4,20,0.955,0.79,,0.0521,0.9141,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 1 to 1 grow tenfold,known,5,20,0.52,0.83,,0.9017,0.9228,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 1 to 1 grow tenfold, not told",misinformed,5,20,0.59,0.83,,0.045,0.9228,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 1 to 3 grow tenfold,known,0,20,0.36,0.2667,,0.9899,0.9924,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 1 to 3 grow tenfold, not told",misinformed,0,20,0.83,0.2667,,0.0594,0.9924,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 1 to 3 grow tenfold,known,1,20,0.2617,0.3533,,0.9931,0.9895,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 1 to 3 grow tenfold, not told",misinformed,1,20,0.8083,0.3533,,0.0582,0.9895,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 1 to 3 grow tenfold,known,2,20,0.2517,0.3133,,0.9911,0.9912,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 1 to 3 grow tenfold, not told",misinformed,2,20,0.6533,0.3133,,0.0675,0.9912,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 1 to 3 grow tenfold,known,3,20,0.3583,0.3533,,0.9902,0.9898,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 1 to 3 grow tenfold, not told",misinformed,3,20,0.8017,0.3533,,0.0552,0.9898,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 1 to 3 grow tenfold,known,4,20,0.4217,0.31,,0.988,0.991,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 1 to 3 grow tenfold, not told",misinformed,4,20,0.86,0.31,,0.045,0.991,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 1 to 3 grow tenfold,known,5,20,0.2833,0.33,,0.9897,0.9905,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 1 to 3 grow tenfold, not told",misinformed,5,20,0.6833,0.33,,0.0504,0.9905,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 6 to 8 grow tenfold,known,0,20,0.6617,0.5867,,0.3423,0.4612,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 6 to 8 grow tenfold, not told",misinformed,0,20,0.77,0.5867,,0.0622,0.4612,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 6 to 8 grow tenfold,known,1,20,0.83,0.5733,,0.4916,0.4193,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 6 to 8 grow tenfold, not told",misinformed,1,20,0.9067,0.5733,,0.0625,0.4193,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 6 to 8 grow tenfold,known,2,20,0.4983,0.64,,0.281,0.4766,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 6 to 8 grow tenfold, not told",misinformed,2,20,0.6633,0.64,,0.0639,0.4766,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 6 to 8 grow tenfold,known,3,20,0.795,0.5933,,0.5443,0.4244,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 6 to 8 grow tenfold, not told",misinformed,3,20,0.8967,0.5933,,0.0497,0.4244,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 6 to 8 grow tenfold,known,4,20,0.6967,0.58,,0.6139,0.4441,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 6 to 8 grow tenfold, not told",misinformed,4,20,0.7833,0.58,,0.0442,0.4441,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,microbes ranked 6 to 8 grow tenfold,known,5,20,0.4817,0.6,,0.4533,0.4836,100,200
+real_assays,YACHIDA_CRC_2019,assay effects,"microbes ranked 6 to 8 grow tenfold, not told",misinformed,5,20,0.635,0.6,,0.0547,0.4836,100,200

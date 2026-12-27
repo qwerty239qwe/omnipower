@@ -1,0 +1,15 @@
+script,cohort,study,scenario,kind,split,n,predicted,found,after_shrinking,predicted_false,found_false,studies,simulations
+real_pilots,YACHIDA_CRC_2019,two groups,"mets, fold_change 0.25",known,0,29,0.852,0.768,,0.0427,0.0608,150,100
+real_pilots,YACHIDA_CRC_2019,two groups,"mets, fold_change 0.25",known,1,33,0.832,0.8667,,0.0566,0.0444,150,100
+real_pilots,YACHIDA_CRC_2019,two groups,"mets, fold_change 0.25",known,2,30,0.844,0.7747,,0.04,0.0294,150,100
+real_pilots,YACHIDA_CRC_2019,two groups,"mets, fold_change 0.25",known,3,32,0.814,0.792,,0.0435,0.0492,150,100
+real_pilots,YACHIDA_CRC_2019,two groups,"mets, fold_change 0.25",known,4,35,0.818,0.8733,,0.031,0.0521,150,100
+real_pilots,YACHIDA_CRC_2019,two groups,"mets, 3% significant",discovered,0,10,0.0,0.0,0.0,,,150,40
+real_pilots,YACHIDA_CRC_2019,two groups,"mets, 3% significant",discovered,0,20,0.075,0.0067,0.0,,,150,40
+real_pilots,YACHIDA_CRC_2019,two groups,"mets, 3% significant",discovered,0,40,0.2,0.0067,0.025,,,150,40
+real_pilots,YACHIDA_CRC_2019,two groups,"mets, 6% significant",discovered,2,10,0.0083,0.0078,0.0,,,150,40
+real_pilots,YACHIDA_CRC_2019,two groups,"mets, 6% significant",discovered,2,20,0.0417,0.0156,0.0,,,150,40
+real_pilots,YACHIDA_CRC_2019,two groups,"mets, 6% significant",discovered,2,40,0.2333,0.03,0.0083,,,150,40
+real_pilots,YACHIDA_CRC_2019,two groups,"mets, 6% significant",discovered,4,10,0.0083,0.0078,0.0083,,,150,40
+real_pilots,YACHIDA_CRC_2019,two groups,"mets, 6% significant",discovered,4,20,0.1833,0.0011,0.0292,,,150,40
+real_pilots,YACHIDA_CRC_2019,two groups,"mets, 6% significant",discovered,4,40,0.4875,0.0022,0.125,,,150,40

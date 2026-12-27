@@ -1,9 +1,27 @@
 """What an estimate returns."""
 
-from dataclasses import dataclass
-from math import isnan
+from dataclasses import dataclass, field
+from importlib.metadata import PackageNotFoundError, version
+from math import isnan, sqrt
+
+import numpy as np
 
 from .layers import require
+
+
+def _plain(value):
+    """As JSON can hold it: no arrays, no nan, tuples as lists, dicts keyed by pair as lists."""
+    if isinstance(value, dict):
+        if any(isinstance(k, tuple) for k in value):
+            return [[*map(_plain, k), _plain(v)] for k, v in value.items()]
+        return {str(k): _plain(v) for k, v in value.items()}
+    if isinstance(value, np.ndarray):
+        return _plain(value.flat[0]) if value.size and (value == value.flat[0]).all() else _plain(value.tolist())
+    if isinstance(value, (list, tuple)):
+        return [_plain(v) for v in value]
+    if isinstance(value, np.generic):
+        value = value.item()
+    return None if isinstance(value, float) and isnan(value) else value
 
 
 @dataclass(frozen=True)
@@ -33,13 +51,17 @@ class Result:
     by_cutoff: dict             # cutoff -> CutoffResult; None = the links you specified
     unavailable: dict           # field -> why it is None
     notes: tuple = ()
-    tried: tuple = ()           # every n searched
+    tried: tuple = ()           # every n searched; those far off had fewer simulations
     crossing: "Result | None" = None  # the search result that chose this n
     confirmed: bool | None = None     # did a fresh run reach the target too?
     effect_name: str = "rho"
     n_controls: int | None = None     # None unless comparing groups
     paired: bool = False              # measured twice: n counts pairs, or the treated people
     test: str | None = None           # the test used, when comparing groups
+    seed: int | None = None
+    confirming: bool = False          # used the separate random numbers of a confirmation run
+    replicates: dict | None = field(default=None, compare=False)    # score -> one value per simulated study
+    design: object = field(default=None, compare=False)
 
     def at(self, cutoff=None):
         """Results for one cutoff; the only one if there is just one."""
@@ -52,6 +74,38 @@ class Result:
     @property
     def power(self):
         return self.at().power
+
+    def to_dict(self, replicates=False):
+        """Everything needed to report this plan or check it later, for json.dump.
+
+        Of a pilot it holds only the averages and spreads per feature, no person's values.
+        replicates: also the scores of every simulated study.
+        """
+        try:
+            package = version("omnipower")
+        except PackageNotFoundError:
+            package = None
+
+        def score(key):
+            values = np.array((self.replicates or {}).get(key, ()), float)
+            values = values[~np.isnan(values)]
+            return float(values.std(ddof=1) / sqrt(len(values))) if len(values) > 1 else None
+
+        out = {"omnipower": package, "numpy": np.__version__, "design": self.design.describe()}
+        out |= {k: getattr(self, k) for k in (
+            "method", "simulations", "seed", "confirming", "n", "n_controls", "n_total", "n_recruited",
+            "paired", "effect_name", "effect", "effect_scale", "family_size", "correction", "alpha", "test")}
+        out["power"] = [{"cutoff": c, "power": v.power, "power_ci": v.power_ci,
+                         "standard_error": score(f"power {c}"), "p_any_target": v.p_any_target,
+                         "n_targets": v.n_targets} for c, v in self.by_cutoff.items()]
+        out |= {k: getattr(self, k) for k in ("fdr", "fdr_ci", "fwer", "p_any_rejection")}
+        out |= {"fdr_standard_error": score("fdp"), "notes": self.notes, "unavailable": self.unavailable,
+                "confirmed": self.confirmed,
+                "search": [{"n": r.n, "simulations": r.simulations,
+                            "power": [v.power for v in r.by_cutoff.values()]} for r in self.tried]}
+        if replicates:
+            out["replicates"] = self.replicates
+        return _plain(out)
 
     def __str__(self):
         groups = self.paired or self.n_controls is not None

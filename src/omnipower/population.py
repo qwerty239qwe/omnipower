@@ -9,8 +9,23 @@ from scipy.sparse.csgraph import connected_components
 from .layers import require
 
 
+def products(a, b, i, j):
+    """(a.T @ b)[i, j], without the whole product if it is large and few pairs are wanted."""
+    if a.shape[1] * b.shape[1] <= max(1e6, 20 * len(i)):
+        return (a.T @ b)[i, j]
+    out, step = np.empty(len(i)), max(1, 4_000_000 // len(a))
+    for s in range(0, len(i), step):
+        some = slice(s, s + step)
+        out[some] = np.einsum("kp,kp->p", a[:, i[some]], b[:, j[some]])
+    return out
+
+
 class Impossible(ValueError):
     """These links cannot all exist together."""
+
+
+TOO_MUCH = ("these links cannot all exist together: some feature would be more than fully explained "
+            "by its partners; use a weaker rho or fewer shared partners")
 
 
 def _weights(among, wanted):
@@ -27,11 +42,14 @@ def _drive(layer, drivers, targets, r, rel_drivers, rel_targets):
 
     Returns those parts, and which targets are impossible.
     """
+    if not len(r):
+        none = np.zeros(0, int)
+        return (none, none, np.zeros((0, 0)), np.zeros(0)), np.zeros(len(rel_targets), bool)
     drivers, d = np.unique(drivers, return_inverse=True)
     targets, t = np.unique(targets, return_inverse=True)
     wanted = np.zeros((len(drivers), len(targets)))
     wanted[d, t] = r
-    among = layer.correlation(drivers)[drivers]
+    among = layer.correlation(drivers, drivers)
     weights, explained = _weights(among, wanted)
     # The links must also be possible before assay noise weakened everything.
     size = np.sqrt(rel_drivers[drivers])
@@ -60,6 +78,22 @@ class Population:
         the pilot, then the smaller layer, then the one with the closest neighbours.
         """
         p, q = x.n_features, y.n_features
+
+        def connect(x_drives):
+            by_x = x_drives[group[i]]
+            down, bad_y = _drive(x, i[by_x], j[by_x], r[by_x], rel_x, rel_y)
+            up, bad_x = _drive(y, j[~by_x], i[~by_x], r[~by_x], rel_y, rel_x)
+            return cls(x, y, down, up), np.concatenate([group[:p][bad_x], group[p:][bad_y]])
+
+        if (x.factor is None and y.factor is None
+                and len(set(i.tolist())) == len(set(j.tolist())) == len(i)):
+            # Separate pairs without neighbours: either side may drive, and no other choice helps.
+            group = np.zeros(p + q, int)
+            population, bad = connect(np.array([True]))
+            if len(bad):
+                raise Impossible(TOO_MUCH)
+            return population
+
         graph = coo_array((np.ones(len(i)), (i, p + j)), shape=(p + q, p + q))
         group = connected_components(graph, directed=False)[1]
         load = np.zeros((2, p + q))
@@ -80,20 +114,12 @@ class Population:
         if x.drives:
             x_drives[:] = True
 
-        def connect(x_drives):
-            by_x = x_drives[group[i]]
-            down, bad_y = _drive(x, i[by_x], j[by_x], r[by_x], rel_x, rel_y)
-            up, bad_x = _drive(y, j[~by_x], i[~by_x], r[~by_x], rel_y, rel_x)
-            return cls(x, y, down, up), np.concatenate([group[:p][bad_x], group[p:][bad_y]])
-
         population, bad = connect(x_drives)
         if len(bad) and not x.drives:       # the other side may still be able to drive these groups
             x_drives[np.unique(bad)] ^= True
             population, bad = connect(x_drives)
         if len(bad):
-            raise Impossible("these links cannot all exist together: some feature would be more "
-                             "than fully explained by its partners; use a weaker rho or fewer "
-                             "shared partners")
+            raise Impossible(TOO_MUCH)
         return population
 
     def draw(self, n, rng):
@@ -105,17 +131,20 @@ class Population:
             out[:, t] = source[:, d] @ weights + rest * own[:, t]
         return x, y
 
-    def correlation(self):
-        """True correlation of every x normal with every y normal; exactly 0 if unlinked."""
-        r = np.zeros((self.x.n_features, self.y.n_features))
-        kept_x, kept_y = np.ones(len(r)), np.ones(r.shape[1])
+    def correlation(self, i, j):
+        """True correlation of x normals i with y normals j, pair by pair; exactly 0 if unlinked."""
+        r = np.zeros(len(i))
+        kept_x, kept_y = np.ones(self.x.n_features), np.ones(self.y.n_features)
         kept_y[self.x_to_y[1]], kept_x[self.y_to_x[1]] = self.x_to_y[3], self.y_to_x[3]
-        d, t, weights, _ = self.x_to_y
-        if len(t):
-            r[:, t] += kept_x[:, None] * (self.x.correlation(d) @ weights)
-        d, t, weights, _ = self.y_to_x
-        if len(t):
-            r[t] += (self.y.correlation(d) @ weights).T * kept_y
+        for source, a, b, kept, (d, t, weights, _) in ((self.x, i, j, kept_x, self.x_to_y),
+                                                       (self.y, j, i, kept_y, self.y_to_x)):
+            if not len(t):
+                continue
+            place = np.full(len(kept_y) if source is self.x else len(kept_x), -1)
+            place[t] = np.arange(len(t))
+            hit = np.flatnonzero(place[b] >= 0)
+            rows, a = np.unique(a[hit], return_inverse=True)
+            r[hit] += kept[rows[a]] * products(source.correlation(d, rows).T, weights, a, place[b[hit]])
         return r
 
 

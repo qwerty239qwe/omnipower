@@ -2,20 +2,30 @@
 
 import os
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from math import lgamma, log
 
 import numpy as np
 from scipy import stats
-from scipy.special import stdtr
+from scipy.special import stdtr, stdtrit
 
 from .comparison import ComparisonDesign
 from .layers import require
+from .population import products
 from .questions import meets, read_p_values, valid_p
 from .results import CutoffResult, Result
 
-# ponytail: fixed small pool; more than 4 threads was no faster on a 268 x 266 panel.
+# ponytail: fixed small pool. 8 threads are 15-30% faster for groups with thousands of features,
+# no faster for correlations, and need twice the memory.
 WORKERS = min(4, os.cpu_count() or 1)
-THREADS_FROM = 20_000  # tested pairs; on smaller panels threads cost more than they save
+THREADS_FROM = 20_000  # see _work; in smaller studies threads cost more than they save
+
+
+def _work(design, n):
+    """Size of one simulated study: values measured, and tests if they are of pairs."""
+    if isinstance(design, ComparisonDesign):
+        return design.family_size * (n + design.controls(n)) * (2 if design.control_arm else 1)
+    return n * (design.x.n_features + design.y.n_features) + design.family_size
 
 
 def draw(design, n, data_rng, link_rng, count_rng=None):
@@ -23,13 +33,19 @@ def draw(design, n, data_rng, link_rng, count_rng=None):
     correlation, and is it a link the user asked for."""
     population, effect, chosen = design.truth(link_rng)
     x, y = population.draw(n, data_rng)
-    effect = effect[design.tested]
     return (design.x.sample(x, count_rng), design.y.sample(y, count_rng), effect == 0, effect,
-            chosen[design.tested])
+            chosen)
 
 
 def _unit_ranks(v):
-    r = stats.rankdata(v, axis=0)
+    # Most measurements have no ties, and then the order gives the ranks, faster than rankdata.
+    order = v.argsort(0)
+    ordered = np.take_along_axis(v, order, 0)
+    tied = ~(ordered[1:] > ordered[:-1]).all(0)
+    r = np.empty(v.shape)
+    np.put_along_axis(r, order, np.arange(1.0, len(v) + 1)[:, None], 0)
+    if tied.any():
+        r[:, tied] = stats.rankdata(v[:, tied], axis=0)
     r -= r.mean(0)
     size = np.sqrt((r**2).sum(0))
     return r / np.where(size > 0, size, 1)     # a constant feature correlates with nothing
@@ -41,39 +57,50 @@ def _unit(v):
     return v / np.where(varies, np.sqrt((v**2).sum(0)), np.inf)
 
 
-def pearson(x, y, tested, cap=1.0):
-    """The same as the test of the slope in a linear regression of y on x."""
-    return _correlation_p(_unit(x), _unit(y), tested, cap)
+def pearson(x, y, tested, cap=1.0, corrected=False):
+    """The same as the test of the slope in a linear regression of y on x. See spearman."""
+    return _correlation_p(_unit(x), _unit(y), tested, cap, corrected)
 
 
-def spearman(x, y, tested, cap=1.0):
+def spearman(x, y, tested, cap=1.0, corrected=False):
     """Two-sided Spearman p-values by the t approximation, as scipy and R's exact=FALSE.
 
+    tested: x indices, y indices; None for every pair, x by x.
     cap: report p-values above this as 1, which saves computing them.
+    corrected: do so for all that no correction of ours could accept at alpha = cap.
     """
     # A perfect match gives p = 0; no ordering of n is rarer than 2 / n!.
-    return np.maximum(_correlation_p(_unit_ranks(x), _unit_ranks(y), tested, cap),
-                      np.exp(log(2) - lgamma(len(x) + 1)))
+    return _correlation_p(_unit_ranks(x), _unit_ranks(y), tested, cap, corrected,
+                          np.exp(log(2) - lgamma(len(x) + 1)))
 
 
-def _correlation_p(x, y, tested, cap):
+def _correlation_p(x, y, tested, cap, corrected, least=0.0):
     n = len(x)
-    r = (x.T @ y)[tested]
+
+    def enough(p):      # the weakest correlation with this p-value
+        t = -stdtrit(n - 2, p / 2)
+        return t / np.sqrt(n - 2 + t**2) - 1e-9
+
+    r = (x.T @ y).ravel() if tested is None else products(x, y, *tested)
     p = np.ones(len(r))
-    t = stats.t.isf(cap / 2, n - 2)
-    keep = np.flatnonzero(np.abs(r) >= t / np.sqrt(n - 2 + t**2) - 1e-9)
+    weakest = enough(cap)
+    keep = np.flatnonzero((r >= weakest) | (r <= -weakest))
+    if corrected and len(keep):
+        # If k are below alpha, BH accepts at most those below alpha * k / tests, others fewer.
+        keep = keep[np.abs(r[keep]) >= enough(cap * len(keep) / len(r))]
     r = np.clip(r[keep], -1 + 1e-15, 1 - 1e-15)
-    p[keep] = 2 * stdtr(n - 2, -np.abs(r) * np.sqrt((n - 2) / (1 - r**2)))
+    p[keep] = np.maximum(2 * stdtr(n - 2, -np.abs(r) * np.sqrt((n - 2) / (1 - r**2))), least)
     return p
 
 
-def run_test(design, x, y, cap=1.0):
-    """P-values of the design's test, one per tested pair. cap: see spearman."""
+def run_test(design, x, y, cap=1.0, corrected=False):
+    """P-values of the design's test, one per tested pair. cap, corrected: see spearman."""
     if design.test is None:
         x, y = *design.x.fill(x), *design.y.fill(y)
+        tested = None if design.whole else design.tested
         if design.genetic:
-            return pearson(x, design.y.for_test(y), design.tested, cap)
-        return spearman(x, y, design.tested, cap)
+            return pearson(x, design.y.for_test(y), tested, cap, corrected)
+        return spearman(x, y, tested, cap, corrected)
     return read_p_values(design.test(dict(zip(design.x_ids, x.T)), dict(zip(design.y_ids, y.T)),
                                      design.tested_ids), design.tested_ids, "pair")
 
@@ -119,7 +146,7 @@ def score(rejected, null, effect, cutoffs, chosen=None):
     for cutoff in cutoffs:
         target = chosen if cutoff is None and chosen is not None else ~null & meets(effect, cutoff)
         n = int(target.sum())
-        hits = int(rejected[target].sum())
+        hits = int((rejected & target).sum())
         targets[cutoff] = (n, hits / n, hits > 0) if n else (0, np.nan, np.nan)
     return {"fdp": false / max(int(rejected.sum()), 1), "any_false": false > 0,
             "any_rejection": bool(rejected.any()), "targets": targets}
@@ -138,8 +165,22 @@ def _interval(values):
     return max(0.0, float(centre - half)), min(1.0, float(centre + half))
 
 
-def simulate(design, n, cutoffs, simulations, seed, confirm=False):
-    """Run the study `simulations` times. confirm=True uses separate random numbers."""
+def _clear(power, target):
+    """Is it beyond doubt on which side of the target the mean of these scores will end up?
+
+    Bernstein's bound for scores between 0 and 1: wrong about once in 3,000 looks at worst, and
+    then only for a study whose power is close to the target.
+    """
+    power = power[~np.isnan(power)]
+    b = len(power)
+    return b > 1 and abs(power.mean() - target) > 4 * power.std(ddof=1) / np.sqrt(b) + 5.3 / b
+
+
+def simulate(design, n, cutoffs, simulations, seed, confirm=False, target=None):
+    """Run the study `simulations` times. confirm=True uses separate random numbers.
+
+    target: stop early, after 100, 200, 400... studies, once the power is clearly above or below.
+    """
     # A user's correction may need every p-value; ours never reject above alpha.
     cap = 1.0 if callable(design.correction) else design.alpha
 
@@ -151,19 +192,22 @@ def simulate(design, n, cutoffs, simulations, seed, confirm=False):
             p = design.p_values(cases, controls)
         else:
             x, y, null, effect, chosen = draw(design, n, *rngs)
-            p = run_test(design, x, y, cap)
+            p = run_test(design, x, y, cap, isinstance(design.correction, str))
         rejected = reject(p, design.alpha, design.correction)
         return score(rejected, null, effect, cutoffs, chosen), null.any(), null.all()
 
     # Each replicate has its own random numbers, so the order they run in is irrelevant.
     # User functions stay on this thread: they may not be safe to run side by side.
-    enough = 1_000 if isinstance(design, ComparisonDesign) else THREADS_FROM
-    if (design.family_size >= enough and design.test is None
-            and not callable(design.correction)):
-        with ThreadPoolExecutor(WORKERS) as pool:
-            done = list(pool.map(replicate, range(simulations)))
-    else:
-        done = [replicate(b) for b in range(simulations)]
+    threads = (_work(design, n) >= THREADS_FROM and design.test is None
+               and not callable(design.correction))
+    done, stop = [], simulations if target is None else min(100, simulations)
+    with ThreadPoolExecutor(WORKERS) if threads else nullcontext() as pool:
+        while True:
+            done += (pool.map if threads else map)(replicate, range(len(done), stop))
+            if stop == simulations or _clear(np.array([s["targets"][cutoffs[0]][1] for s, *_ in done]), target):
+                break
+            stop = min(2 * stop, simulations)
+    simulations = len(done)
     scores = [s for s, *_ in done]
     has_nulls, all_null = any(h for _, h, _ in done), all(h for *_, h in done)
 
@@ -194,6 +238,9 @@ def simulate(design, n, cutoffs, simulations, seed, confirm=False):
                 f"on average {fdr:.0%} of a study's findings would be false")
         notes += (f"{what}, more than the {design.alpha:.0%} aimed for: the test is too lenient "
                   "for a study like this, whatever its power",)
+    replicates = {f"power {c}": [s["targets"][c][1] for s in scores] for c in cutoffs} | {
+        k: [s[k] for s in scores] for k in ("fdp", "any_false", "any_rejection")}
     return Result(**design.summary(n), method="simulation", simulations=simulations, fdr=fdr,
+                  seed=int(seed), confirming=confirm, replicates=replicates, design=design,
                   fdr_ci=fdr_ci, fwer=fwer, p_any_rejection=float(column("any_rejection").mean()),
                   by_cutoff=by_cutoff, unavailable=unavailable, notes=notes)

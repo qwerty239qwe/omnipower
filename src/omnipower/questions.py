@@ -193,7 +193,7 @@ class CorrelationDesign:
             return self.n_links if cutoff is None or meets(self.rho, cutoff) else 0
         _, effect, chosen = self._fixed_truth
         target = chosen if cutoff is None else (effect != 0) & meets(effect, cutoff)
-        return int(target[self.tested].sum())
+        return int(target.sum())
 
     def summary(self, n):
         """The Result fields that do not depend on the engine."""
@@ -202,6 +202,16 @@ class CorrelationDesign:
             effect=self.rho if self.beta is None else self.beta,
             effect_name="rho" if self.beta is None else "beta", effect_scale=self.effect_scale, family_size=self.family_size,
             correction=correction_name(self.correction), alpha=self.alpha)
+
+    def describe(self):
+        """The study as planned, for a record of it."""
+        whole = self.family_size == self.x.n_features * self.y.n_features
+        return dict(question="correlation", x=self.x.describe(), y=self.y.describe(),
+                    rho=self.rho, beta=self.beta, links=None if self.pairs is None else {
+                        (self.x_ids[i], self.y_ids[j]): r for i, j, r in self.pairs},
+                    n_links=self.n_links, partners=self.partners, reliability=[self.rel_x, self.rel_y],
+                    tested_pairs="all" if whole else self.tested_ids, dropout=self.dropout,
+                    test=None if self.test is None else getattr(self.test, "__name__", "custom"))
 
     def sized(self, size, sign):
         return replace(self, **{"beta" if self.genetic else "rho": sign * size})
@@ -236,20 +246,37 @@ class CorrelationDesign:
 
     def _truth(self, i, j, rho):
         population = self._population(i, j, rho)
-        chosen = np.zeros((self.x.n_features, self.y.n_features), bool)
-        chosen[i, j] = True
-        if self.x.factor is None and self.y.factor is None:
-            effect = np.zeros(chosen.shape)     # no neighbours to pass a link on to
-        else:
-            r = population.correlation()
+        chosen, effect = np.zeros(self.family_size, bool), np.zeros(self.family_size)
+        if self.x.factor is not None or self.y.factor is not None:      # links reach neighbours
+            a, b = self.tested
+            r = population.correlation(a, b)
             if self.effect_scale == "underlying":
-                r /= np.sqrt(np.outer(self.rel_x, self.rel_y))
-            effect = self.to_rho(np.clip(r, -1, 1))
-        effect[i, j] = rho
+                r /= np.sqrt(self.rel_x[a] * self.rel_y[b])
+            effect, linked = r, np.flatnonzero(r)
+            effect[linked] = self.to_rho(np.clip(r[linked], -1, 1))
+        order, codes = self._tested_order
+        link = i * self.y.n_features + j
+        at = np.minimum(np.searchsorted(codes, link), len(codes) - 1)
+        tested = codes[at] == link
+        chosen[order[at[tested]]], effect[order[at[tested]]] = True, rho[tested]
         return population, effect, chosen
 
+    @cached_property
+    def whole(self):
+        """Is every pair tested, x by x?"""
+        order, _ = self._tested_order
+        return (self.family_size == self.x.n_features * self.y.n_features
+                and bool((order == np.arange(len(order))).all()))
+
+    @cached_property
+    def _tested_order(self):
+        """Tested pairs as single numbers, sorted, and where each one stands."""
+        codes = self.tested[0] * self.y.n_features + self.tested[1]
+        order = np.argsort(codes)
+        return order, codes[order]
+
     def truth(self, rng):
-        """The population, the true correlation of every pair, and which ones the user chose."""
+        """The population, the true correlation of every tested pair, and which the user chose."""
         if self.pairs is not None:
             return self._fixed_truth
         for attempt in range(100):

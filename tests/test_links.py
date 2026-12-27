@@ -11,7 +11,8 @@ RNG = np.random.default_rng
 def normals(design, n=200_000):
     """Correlations of the simulated normals, x features first, and the links."""
     population, _, chosen = design.truth(RNG(1))
-    return np.corrcoef(np.hstack(population.draw(n, RNG(0))).T), chosen
+    shape = design.x.n_features, design.y.n_features
+    return np.corrcoef(np.hstack(population.draw(n, RNG(0))).T), chosen.reshape(shape)
 
 
 def test_old_answers_are_unchanged():

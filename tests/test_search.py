@@ -27,8 +27,8 @@ def test_noise_needs_about_twice_as_many():
 def test_missed_confirmation_is_flagged(monkeypatch):
     real, confirmations = study_module.simulate, []
 
-    def fake(design, n, cutoffs, simulations, seed, confirm=False):
-        r = real(design, n, cutoffs, simulations, seed, confirm)
+    def fake(design, n, cutoffs, simulations, seed, confirm=False, target=None):
+        r = real(design, n, cutoffs, simulations, seed, confirm, target)
         if confirm:
             confirmations.append(n)
             r = replace(r, by_cutoff={c: replace(v, power=.75) for c, v in r.by_cutoff.items()})

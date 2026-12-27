@@ -69,9 +69,9 @@ def test_pilot_with_missing_values(grouped):
     groups = np.repeat([0, 1], 100)
     logs = 1 + .5 * rng.normal(size=(200, 30)) + (.4 * groups[:, None] if grouped else 0)
     logs[logs < 1 - .3] = np.nan
-    layer = op.Proteomics.from_pilot(np.exp(logs), groups=groups if grouped else None)
+    layer = op.Proteomics.from_pilot(np.exp(logs), **(dict(groups=groups, control=0) if grouped else {}))
     np.testing.assert_allclose(np.sqrt(np.log1p(layer.cv**2)).mean(), .5, atol=.02)
-    np.testing.assert_allclose(layer.missing, np.isnan(logs).mean(0))
+    np.testing.assert_allclose(layer.missing, np.isnan(logs[:100 if grouped else 200]).mean(0))
     assert compare(layer, fold_change=2).estimate_power(20, simulations=20).power > .5
 
 

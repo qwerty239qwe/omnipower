@@ -21,6 +21,7 @@ import pandas as pd
 import omnipower as op
 from omnipower.group_tests import t_test
 from omnipower.simulation import reject
+from record import recorder
 
 folder = Path(sys.argv[1])
 mets, meta = (pd.read_csv(folder / f, sep="\t", index_col=0) for f in ("mtb.tsv", "metadata.tsv"))
@@ -64,7 +65,7 @@ def predicted(values, n, fold, simulations):
     return r.power, r.fdr
 
 
-half = people // 2
+half, record = people // 2, recorder("real_groups", folder.name)
 for n in (10, min(25, half), min(50, half)):
     for fold in (1.5, 3):
         real, wrong = actual(table, n, fold, 400, 0)
@@ -76,8 +77,12 @@ for n in (10, min(25, half), min(50, half)):
             for b in range(10):
                 order = np.random.default_rng([9, b]).permutation(people)
                 rest = table[order[20:]]
-                pairs.append((predicted(table[order[:20]], n, fold, 60)[0],
-                              actual(rest, n, fold, 100, b)[0]))
+                (guessed, fdr), (seen, wrong) = (predicted(table[order[:20]], n, fold, 60),
+                                                 actual(rest, n, fold, 100, b))
+                pairs.append((guessed, seen))
+                record(study="two groups", scenario=f"metabolites x {fold}", kind="known", split=b, n=n,
+                       predicted=guessed, found=seen, predicted_false=fdr, found_false=wrong,
+                       studies=100, simulations=60)
             got, seen = np.array(pairs).T
             line += (f"; 20-person pilots {got.mean():.0%} (from {got.min():.0%} to {got.max():.0%}) "
                      f"for {seen.mean():.0%} found among the others")

@@ -30,6 +30,7 @@ import pandas as pd
 import omnipower as op
 from omnipower.group_tests import fisher, t_test
 from omnipower.simulation import reject
+from record import recorder
 
 folder, kind = Path(sys.argv[1]), sys.argv[2]
 PILOTS, STUDIES, SIMULATIONS = 5, 150, 100
@@ -145,62 +146,72 @@ def needed(rows, features, size, changed_n, seed):
 
 pool = ill if len(ill) > len(well) else well
 size = {"genes": .5, "taxa": .1, "mets": .25, "carried": .05}[kind]
-print(f"Planted: 5% of features at {EFFECT} {size}, aiming for 80%", flush=True)
-for b in range(PILOTS):
-    order = np.random.default_rng([1, b]).permutation(pool)
-    layer, features = learn(order[:20])
-    rest, k = order[20:], round(.05 * len(features))
-    study = op.plan_comparison(layer, **{EFFECT: size})
-    n = study.estimate_sample_size(simulations=SIMULATIONS).n
-    truth = needed(rest, features, size, k, b)
-    line = f"  pilot {b + 1}: plan says {n} per group; really needed {truth or 'more than ' + str(len(rest) // 2)}"
-    at = min(n, len(rest) // 2)
-    found, wrong = planted(rest, features, at, size, k, b)
-    guess = study.estimate_power(at, simulations=SIMULATIONS)
-    print(f"{line}. At {at}: found {found:.0%} (false {wrong:.1%}), predicted {guess.power:.0%} "
-          f"(false {guess.fdr:.1%})", flush=True)
 
-print("Real differences discovered in some people, looked for in n + n others", flush=True)
-for b in range(PILOTS):
-    r = np.random.default_rng([2, b])
-    a, c = r.permutation(ill), r.permutation(well)
-    pilot = np.r_[a[:10], c[:10]]
-    layer, features = learn(pilot, np.repeat(["patient", "control"], 10))
-    a, c, try_a, try_c = (v[10:][k::2] for k in (0, 1) for v in (a, c))
-    va, vc = values[np.ix_(a, features)], values[np.ix_(c, features)]
-    p_seen = p_values(va, vc, a, c)
-    real = reject(p_seen, .05, "bh")
-    if real.sum() == 0:
-        print(f"  pilot {b + 1}: nothing discovered")
-        continue
-    if kind == "carried":
-        x, y = ((v.sum(0) + .5) / (len(v) + 1) for v in (va, vc))
-        effect = x / (1 - x) / (y / (1 - y))
-    elif counts:
-        # Typical values, not averages: a few very high people can dominate an average.
-        x, y = (np.log(v / scale[k, None] + .5).mean(0) for v, k in ((va, a), (vc, c)))
-        effect = np.exp(x - y)
-    else:
-        effect = np.exp(np.log(va).mean(0) - np.log(vc).mean(0))
-    effect = np.clip(effect, 1e-3, 1e3)
-    typical = float(np.exp(np.median(np.abs(np.log(effect[real])))))
-    names = {i: layer.ids[i] if layer.ids else f"F{i + 1}" for i in np.flatnonzero(real)}
-    sizes = {EFFECT + "s": {name: effect[i] for i, name in names.items()}}
-    named = op.plan_comparison(layer, **sizes)
-    shrunk = op.plan_comparison(layer, **{EFFECT + "s": op.shrink_effects(
-        **sizes, p_values={name: p_seen[i] for i, name in names.items()}, cutoff=p_seen[real].max())})
-    one = op.plan_comparison(layer, **{EFFECT: typical}, changed_fraction=real.mean())
-    most = min(len(try_a), len(try_c))
-    for n in sorted({min(v, most) for v in (10, 20, 40)}):
-        found = []
-        for s in range(STUDIES):
-            q = np.random.default_rng([3, b, n, s])
-            i, j = q.permutation(try_a)[:n], q.permutation(try_c)[:n]
-            hit = reject(p_values(values[np.ix_(i, features)], values[np.ix_(j, features)], i, j),
-                         .05, "bh")
-            found.append(hit[real].mean())
-        print(f"  pilot {b + 1}, n = {n}: {real.sum()} discovered ({real.mean():.0%}), typically {typical:.2f}-fold; found again "
-              f"{np.mean(found):.0%}; predicted {named.estimate_power(n, simulations=40).power:.0%} "
-              f"with each effect given, {shrunk.estimate_power(n, simulations=40).power:.0%} "
-              f"after shrinking them, {one.estimate_power(n, simulations=40).power:.0%} with the "
-              "typical one", flush=True)
+if __name__ == "__main__":
+    record = recorder("real_pilots", folder.name, kind)
+    print(f"Planted: 5% of features at {EFFECT} {size}, aiming for 80%", flush=True)
+    for b in range(PILOTS):
+        order = np.random.default_rng([1, b]).permutation(pool)
+        layer, features = learn(order[:20])
+        rest, k = order[20:], round(.05 * len(features))
+        study = op.plan_comparison(layer, **{EFFECT: size})
+        n = study.estimate_sample_size(simulations=SIMULATIONS).n
+        truth = needed(rest, features, size, k, b)
+        line = f"  pilot {b + 1}: plan says {n} per group; really needed {truth or 'more than ' + str(len(rest) // 2)}"
+        at = min(n, len(rest) // 2)
+        found, wrong = planted(rest, features, at, size, k, b)
+        guess = study.estimate_power(at, simulations=SIMULATIONS)
+        record(study="two groups", scenario=f"{kind}, {EFFECT} {size}", kind="known", split=b, n=at,
+               predicted=guess.power, found=found, predicted_false=guess.fdr, found_false=wrong,
+               studies=STUDIES, simulations=SIMULATIONS)
+        print(f"{line}. At {at}: found {found:.0%} (false {wrong:.1%}), predicted {guess.power:.0%} "
+              f"(false {guess.fdr:.1%})", flush=True)
+
+    print("Real differences discovered in some people, looked for in n + n others", flush=True)
+    for b in range(PILOTS):
+        r = np.random.default_rng([2, b])
+        a, c = r.permutation(ill), r.permutation(well)
+        pilot = np.r_[a[:10], c[:10]]
+        layer, features = learn(pilot, np.repeat(["patient", "control"], 10))
+        a, c, try_a, try_c = (v[10:][k::2] for k in (0, 1) for v in (a, c))
+        va, vc = values[np.ix_(a, features)], values[np.ix_(c, features)]
+        p_seen = p_values(va, vc, a, c)
+        real = reject(p_seen, .05, "bh")
+        if real.sum() == 0:
+            print(f"  pilot {b + 1}: nothing discovered")
+            continue
+        if kind == "carried":
+            x, y = ((v.sum(0) + .5) / (len(v) + 1) for v in (va, vc))
+            effect = x / (1 - x) / (y / (1 - y))
+        elif counts:
+            # Typical values, not averages: a few very high people can dominate an average.
+            x, y = (np.log(v / scale[k, None] + .5).mean(0) for v, k in ((va, a), (vc, c)))
+            effect = np.exp(x - y)
+        else:
+            effect = np.exp(np.log(va).mean(0) - np.log(vc).mean(0))
+        effect = np.clip(effect, 1e-3, 1e3)
+        typical = float(np.exp(np.median(np.abs(np.log(effect[real])))))
+        names = {i: layer.ids[i] if layer.ids else f"F{i + 1}" for i in np.flatnonzero(real)}
+        sizes = {EFFECT + "s": {name: effect[i] for i, name in names.items()}}
+        named = op.plan_comparison(layer, **sizes)
+        shrunk = op.plan_comparison(layer, **{EFFECT + "s": op.shrink_effects(
+            **sizes, p_values={name: p_seen[i] for i, name in names.items()}, cutoff=p_seen[real].max())})
+        one = op.plan_comparison(layer, **{EFFECT: typical}, changed_fraction=real.mean())
+        most = min(len(try_a), len(try_c))
+        for n in sorted({min(v, most) for v in (10, 20, 40)}):
+            found = []
+            for s in range(STUDIES):
+                q = np.random.default_rng([3, b, n, s])
+                i, j = q.permutation(try_a)[:n], q.permutation(try_c)[:n]
+                hit = reject(p_values(values[np.ix_(i, features)], values[np.ix_(j, features)], i, j),
+                             .05, "bh")
+                found.append(hit[real].mean())
+            named_power, shrunk_power = (v.estimate_power(n, simulations=40).power for v in (named, shrunk))
+            record(study="two groups", scenario=f"{kind}, {real.mean():.0%} significant", kind="discovered",
+                   split=b, n=n, predicted=named_power, found=np.mean(found), after_shrinking=shrunk_power,
+                   studies=STUDIES, simulations=40)
+            print(f"  pilot {b + 1}, n = {n}: {real.sum()} discovered ({real.mean():.0%}), typically {typical:.2f}-fold; found again "
+                  f"{np.mean(found):.0%}; predicted {named_power:.0%} "
+                  f"with each effect given, {shrunk_power:.0%} "
+                  f"after shrinking them, {one.estimate_power(n, simulations=40).power:.0%} with the "
+                  "typical one", flush=True)

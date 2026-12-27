@@ -1,0 +1,110 @@
+# Read the result
+
+Print a result to see everything that matters:
+
+```python
+import omnipower as op
+
+proteins = op.Proteomics(cv=0.5, features=100)
+study = op.plan_comparison(proteins, fold_change=1.5, changed_fraction=0.1, dropout=0.1)
+result = study.estimate_power(n=30, simulations=200)
+print(result)
+```
+
+```text
+n = 30 cases and 30 controls (recruit 34 cases and 34 controls)
+  effect: fold change = 1.5
+  power: 57.0% (95% CI 54.2% to 59.7%), 10 changed feature(s)
+  false discovery rate: 4.2%
+  100 test(s), correction: bh, alpha 0.05; t-test
+  method: simulation, 200 simulated studies
+```
+
+## Line by line
+
+| Line | Meaning |
+|---|---|
+| **n** | People with usable data. "Recruit" adds those you expect to lose through `dropout` |
+| **effect** | The effect you planned for |
+| **power** | The share of the real effects that a study finds, on average |
+| **95% CI** | How exact the simulation is. More simulations make it narrower |
+| **false discovery rate** | The share of findings that are false, on average |
+| **note** | Something to think about. Read these |
+
+!!! note "What the interval does not cover"
+    It says nothing about whether *your* numbers are right. If the true effect is smaller than you assumed, the real power
+    is lower, however narrow the interval.
+
+## Use the numbers in code
+
+```python
+print(result.n, result.n_controls, result.n_total)
+print(result.n_recruited)
+print(result.power)
+```
+
+```text
+30 30 60
+{'cases': 34, 'controls': 34}
+0.5695
+```
+
+| Field | Meaning |
+|---|---|
+| `power` | As above, from 0 to 1 |
+| `fdr` | Share of findings that are false |
+| `fwer` | Chance of any false finding |
+| `at().p_any_target` | Chance of finding at least one real effect |
+| `notes` | The notes, as text |
+| `unavailable` | Why a field is `None` |
+
+## Keep a record
+
+`to_dict` holds everything needed to report a plan or check it later: the design, the random seed, the package version, all
+sizes and error rates, the notes, and how the search went.
+
+```python
+import json
+
+record = result.to_dict()
+print(record["seed"], record["power"][0]["standard_error"])
+text = json.dumps(record, indent=2)      # save this next to your application
+```
+
+```text
+0 0.014181123769179363
+```
+
+`to_dict(replicates=True)` adds the scores of every simulated study. Of a pilot, a record holds the averages and spread of
+each feature, and no person's values.
+
+## Tables and plots
+
+A power curve turns into a table with `rows()`:
+
+```python
+import pandas as pd
+
+curve = study.estimate_power_curve(n=[10, 20, 30, 40, 50], simulations=200)
+table = pd.DataFrame(curve.rows())
+print(table[["n", "power", "fdr"]].round(2).to_string(index=False))
+print(curve.first_crossing(power=0.8))
+```
+
+```text
+ n  power  fdr
+10   0.06 0.06
+20   0.30 0.05
+30   0.57 0.04
+40   0.80 0.04
+50   0.92 0.04
+40
+```
+
+`first_crossing` is the smallest of your sizes that reaches the power. To plot the curve, install matplotlib and use
+`table.plot(x="n", y="power")`.
+
+## Is 80% power enough?
+
+80% is a convention, not a law. It means that one in five real effects is missed on average. Use 90% if missing one is
+costly or people can't be measured again.

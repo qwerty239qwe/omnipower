@@ -14,9 +14,16 @@ def t_test(a, b, moderate):
     """
     df = len(a) + len(b) - 2
     gap = a.mean(0) - b.mean(0)
-    s2 = (((a - a.mean(0))**2).sum(0) + ((b - b.mean(0))**2).sum(0)) / df
+    s2 = (_squares(a) + _squares(b)) / df
     flat = (np.ptp(a, axis=0) == 0) & (np.ptp(b, axis=0) == 0)
     return _t_p(gap, s2, df, 1 / len(a) + 1 / len(b), flat, a[0] != b[0], moderate)
+
+
+def _squares(v):
+    """Sum of squares around the mean, per column."""
+    v = v - v.mean(0)
+    v *= v
+    return v.sum(0)
 
 
 def paired_t_test(a, b, moderate):

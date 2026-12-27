@@ -1,0 +1,376 @@
+data,tool,test,split,n,power,false
+SRP035988_genes,omnipower,t,0,8,0.5326,0.0458
+SRP035988_genes,TRUTH,t,0,8,0.5473,0.0368
+SRP035988_genes,omnipower,t,0,12,0.7212,0.0462
+SRP035988_genes,TRUTH,t,0,12,0.7186,0.0339
+SRP035988_genes,omnipower,t,0,16,0.8072,0.0482
+SRP035988_genes,TRUTH,t,0,16,0.8028,0.0292
+SRP035988_genes,omnipower,t,0,24,0.8941,0.0447
+SRP035988_genes,TRUTH,t,0,24,0.8828,0.03
+SRP035988_genes,omnipower,t,0,32,0.9274,0.0514
+SRP035988_genes,TRUTH,t,0,32,0.9212,0.0348
+SRP035988_genes,omnipower,t,1,8,0.5782,0.0486
+SRP035988_genes,TRUTH,t,1,8,0.5161,0.039
+SRP035988_genes,omnipower,t,1,12,0.7367,0.059
+SRP035988_genes,TRUTH,t,1,12,0.6992,0.0278
+SRP035988_genes,omnipower,t,1,16,0.813,0.0423
+SRP035988_genes,TRUTH,t,1,16,0.7976,0.0363
+SRP035988_genes,omnipower,t,1,24,0.8884,0.0446
+SRP035988_genes,TRUTH,t,1,24,0.8852,0.0283
+SRP035988_genes,omnipower,t,1,32,0.9192,0.0538
+SRP035988_genes,TRUTH,t,1,32,0.9326,0.0486
+SRP035988_genes,omnipower,t,2,8,0.4991,0.0415
+SRP035988_genes,TRUTH,t,2,8,0.5427,0.0397
+SRP035988_genes,omnipower,t,2,12,0.7117,0.0436
+SRP035988_genes,TRUTH,t,2,12,0.7007,0.0393
+SRP035988_genes,omnipower,t,2,16,0.7998,0.0479
+SRP035988_genes,TRUTH,t,2,16,0.8072,0.029
+SRP035988_genes,omnipower,t,2,24,0.8855,0.061
+SRP035988_genes,TRUTH,t,2,24,0.8824,0.0335
+SRP035988_genes,omnipower,t,2,32,0.9244,0.0453
+SRP035988_genes,TRUTH,t,2,32,0.9244,0.0223
+SRP035988_genes,omnipower,t,3,8,0.4964,0.0469
+SRP035988_genes,TRUTH,t,3,8,0.5323,0.0279
+SRP035988_genes,omnipower,t,3,12,0.6927,0.0613
+SRP035988_genes,TRUTH,t,3,12,0.7158,0.027
+SRP035988_genes,omnipower,t,3,16,0.7896,0.0449
+SRP035988_genes,TRUTH,t,3,16,0.797,0.0365
+SRP035988_genes,omnipower,t,3,24,0.8774,0.048
+SRP035988_genes,TRUTH,t,3,24,0.8968,0.0422
+SRP035988_genes,omnipower,t,3,32,0.9122,0.0587
+SRP035988_genes,TRUTH,t,3,32,0.9322,0.0306
+SRP035988_genes,omnipower,t,4,8,0.5157,0.0468
+SRP035988_genes,TRUTH,t,4,8,0.5209,0.0401
+SRP035988_genes,omnipower,t,4,12,0.7112,0.0533
+SRP035988_genes,TRUTH,t,4,12,0.7269,0.0311
+SRP035988_genes,omnipower,t,4,16,0.7898,0.0442
+SRP035988_genes,TRUTH,t,4,16,0.7994,0.035
+SRP035988_genes,omnipower,t,4,24,0.8717,0.0394
+SRP035988_genes,TRUTH,t,4,24,0.8935,0.0357
+SRP035988_genes,omnipower,t,4,32,0.9066,0.0473
+SRP035988_genes,TRUTH,t,4,32,0.9318,0.0277
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,0,8,0.0556,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,0,12,0.2901,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,0,16,0.6148,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,0,24,0.9514,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,0,32,0.9973,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,0,8,0.4644,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,0,12,0.8746,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,0,16,0.9772,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,0,24,0.9995,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,0,32,1.0,
+SRP035988_genes,FDRsamplesize2,t,0,8,0.5073,
+SRP035988_genes,FDRsamplesize2,t,0,12,0.7071,
+SRP035988_genes,FDRsamplesize2,t,0,16,0.8003,
+SRP035988_genes,FDRsamplesize2,t,0,24,0.8893,
+SRP035988_genes,FDRsamplesize2,t,0,32,0.9286,
+SRP035988_genes,ssize.fdr,t,0,8,0.5093,
+SRP035988_genes,ssize.fdr,t,0,12,0.7153,
+SRP035988_genes,ssize.fdr,t,0,16,0.8079,
+SRP035988_genes,ssize.fdr,t,0,24,0.8903,
+SRP035988_genes,ssize.fdr,t,0,32,0.9266,
+SRP035988_genes,pwrFDR,t,0,8,0.4582,
+SRP035988_genes,pwrFDR,t,0,12,0.8732,
+SRP035988_genes,pwrFDR,t,0,16,0.9764,
+SRP035988_genes,pwrFDR,t,0,24,0.9995,
+SRP035988_genes,pwrFDR,t,0,32,1.0,
+SRP035988_genes,MultiPower,edgeR,0,8,0.8208,
+SRP035988_genes,MultiPower,edgeR,0,12,0.8882,
+SRP035988_genes,MultiPower,edgeR,0,16,0.9257,
+SRP035988_genes,MultiPower,edgeR,0,24,0.9626,
+SRP035988_genes,MultiPower,edgeR,0,32,0.9729,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,8,0.7927,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,12,0.9593,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,16,0.9937,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,24,0.9999,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,32,1.0,
+SRP035988_genes,ssizeRNA,voom,0,8,0.3369,
+SRP035988_genes,ssizeRNA,voom,0,12,0.6066,
+SRP035988_genes,ssizeRNA,voom,0,16,0.7421,
+SRP035988_genes,ssizeRNA,voom,0,24,0.865,
+SRP035988_genes,ssizeRNA,voom,0,32,0.9168,
+SRP035988_genes,RnaSeqSampleSize,edgeR,0,8,0.7159,
+SRP035988_genes,RnaSeqSampleSize,edgeR,0,12,0.9061,
+SRP035988_genes,RnaSeqSampleSize,edgeR,0,16,0.9536,
+SRP035988_genes,RnaSeqSampleSize,edgeR,0,24,0.9658,
+SRP035988_genes,RnaSeqSampleSize,edgeR,0,32,0.9656,
+SRP035988_genes,PROPER,edgeR,0,8,0.5973,
+SRP035988_genes,PROPER,edgeR,0,12,0.7453,
+SRP035988_genes,PROPER,edgeR,0,16,0.8253,
+SRP035988_genes,PROPER,edgeR,0,24,0.9033,
+SRP035988_genes,PROPER,edgeR,0,32,0.9317,
+SRP035988_genes,TRUTH,edgeR,0,8,0.6208,0.1131
+SRP035988_genes,TRUTH,voom,0,8,0.5643,0.0277
+SRP035988_genes,TRUTH in R,t,0,8,0.5325,0.0275
+SRP035988_genes,TRUTH,edgeR,0,12,0.7763,0.0945
+SRP035988_genes,TRUTH,voom,0,12,0.7395,0.0261
+SRP035988_genes,TRUTH in R,t,0,12,0.7232,0.0227
+SRP035988_genes,TRUTH,edgeR,0,16,0.8595,0.144
+SRP035988_genes,TRUTH,voom,0,16,0.8219,0.077
+SRP035988_genes,TRUTH in R,t,0,16,0.8083,0.0802
+SRP035988_genes,TRUTH,edgeR,0,24,0.9232,0.0946
+SRP035988_genes,TRUTH,voom,0,24,0.8931,0.032
+SRP035988_genes,TRUTH in R,t,0,24,0.8701,0.0201
+SRP035988_genes,TRUTH,edgeR,0,32,0.9584,0.1019
+SRP035988_genes,TRUTH,voom,0,32,0.9453,0.0389
+SRP035988_genes,TRUTH in R,t,0,32,0.9323,0.0182
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,1,8,0.0755,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,1,12,0.3703,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,1,16,0.7145,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,1,24,0.9782,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,1,32,0.9993,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,1,8,0.5741,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,1,12,0.9246,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,1,16,0.9893,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,1,24,0.9999,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,1,32,1.0,
+SRP035988_genes,FDRsamplesize2,t,1,8,0.5512,
+SRP035988_genes,FDRsamplesize2,t,1,12,0.7297,
+SRP035988_genes,FDRsamplesize2,t,1,16,0.8124,
+SRP035988_genes,FDRsamplesize2,t,1,24,0.8858,
+SRP035988_genes,FDRsamplesize2,t,1,32,0.9207,
+SRP035988_genes,ssize.fdr,t,1,8,0.547,
+SRP035988_genes,ssize.fdr,t,1,12,0.7328,
+SRP035988_genes,ssize.fdr,t,1,16,0.816,
+SRP035988_genes,ssize.fdr,t,1,24,0.8911,
+SRP035988_genes,ssize.fdr,t,1,32,0.925,
+SRP035988_genes,pwrFDR,t,1,8,0.566,
+SRP035988_genes,pwrFDR,t,1,12,0.9215,
+SRP035988_genes,pwrFDR,t,1,16,0.989,
+SRP035988_genes,pwrFDR,t,1,24,0.9999,
+SRP035988_genes,pwrFDR,t,1,32,1.0,
+SRP035988_genes,MultiPower,edgeR,1,8,0.8454,
+SRP035988_genes,MultiPower,edgeR,1,12,0.9042,
+SRP035988_genes,MultiPower,edgeR,1,16,0.9391,
+SRP035988_genes,MultiPower,edgeR,1,24,0.9744,
+SRP035988_genes,MultiPower,edgeR,1,32,0.9808,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,8,0.8313,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,12,0.9723,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,16,0.9963,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,24,1.0,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,32,1.0,
+SRP035988_genes,ssizeRNA,voom,1,8,0.3755,
+SRP035988_genes,ssizeRNA,voom,1,12,0.6353,
+SRP035988_genes,ssizeRNA,voom,1,16,0.7621,
+SRP035988_genes,ssizeRNA,voom,1,24,0.8754,
+SRP035988_genes,ssizeRNA,voom,1,32,0.923,
+SRP035988_genes,RnaSeqSampleSize,edgeR,1,8,0.573,
+SRP035988_genes,RnaSeqSampleSize,edgeR,1,12,0.9128,
+SRP035988_genes,RnaSeqSampleSize,edgeR,1,16,0.9697,
+SRP035988_genes,RnaSeqSampleSize,edgeR,1,24,0.9135,
+SRP035988_genes,RnaSeqSampleSize,edgeR,1,32,0.9654,
+SRP035988_genes,PROPER,edgeR,1,8,0.627,
+SRP035988_genes,PROPER,edgeR,1,12,0.7927,
+SRP035988_genes,PROPER,edgeR,1,16,0.8603,
+SRP035988_genes,PROPER,edgeR,1,24,0.92,
+SRP035988_genes,PROPER,edgeR,1,32,0.9443,
+SRP035988_genes,TRUTH,edgeR,1,8,0.6059,0.1349
+SRP035988_genes,TRUTH,voom,1,8,0.5552,0.0678
+SRP035988_genes,TRUTH in R,t,1,8,0.5579,0.0556
+SRP035988_genes,TRUTH,edgeR,1,12,0.7723,0.1081
+SRP035988_genes,TRUTH,voom,1,12,0.7368,0.0528
+SRP035988_genes,TRUTH in R,t,1,12,0.696,0.0514
+SRP035988_genes,TRUTH,edgeR,1,16,0.8603,0.0739
+SRP035988_genes,TRUTH,voom,1,16,0.8291,0.0244
+SRP035988_genes,TRUTH in R,t,1,16,0.8181,0.0132
+SRP035988_genes,TRUTH,edgeR,1,24,0.9189,0.1704
+SRP035988_genes,TRUTH,voom,1,24,0.8931,0.0849
+SRP035988_genes,TRUTH in R,t,1,24,0.8733,0.0626
+SRP035988_genes,TRUTH,edgeR,1,32,0.9477,0.1235
+SRP035988_genes,TRUTH,voom,1,32,0.9261,0.0587
+SRP035988_genes,TRUTH in R,t,1,32,0.9227,0.0347
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,2,8,0.046,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,2,12,0.2474,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,2,16,0.5524,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,2,24,0.9264,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,2,32,0.9943,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,2,8,0.4014,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,2,12,0.8417,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,2,16,0.9658,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,2,24,0.999,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,2,32,1.0,
+SRP035988_genes,FDRsamplesize2,t,2,8,0.4815,
+SRP035988_genes,FDRsamplesize2,t,2,12,0.6921,
+SRP035988_genes,FDRsamplesize2,t,2,16,0.7935,
+SRP035988_genes,FDRsamplesize2,t,2,24,0.8854,
+SRP035988_genes,FDRsamplesize2,t,2,32,0.9246,
+SRP035988_genes,ssize.fdr,t,2,8,0.4839,
+SRP035988_genes,ssize.fdr,t,2,12,0.6972,
+SRP035988_genes,ssize.fdr,t,2,16,0.7945,
+SRP035988_genes,ssize.fdr,t,2,24,0.882,
+SRP035988_genes,ssize.fdr,t,2,32,0.9208,
+SRP035988_genes,pwrFDR,t,2,8,0.3921,
+SRP035988_genes,pwrFDR,t,2,12,0.8359,
+SRP035988_genes,pwrFDR,t,2,16,0.9643,
+SRP035988_genes,pwrFDR,t,2,24,0.9989,
+SRP035988_genes,pwrFDR,t,2,32,1.0,
+SRP035988_genes,MultiPower,edgeR,2,8,0.822,
+SRP035988_genes,MultiPower,edgeR,2,12,0.8885,
+SRP035988_genes,MultiPower,edgeR,2,16,0.927,
+SRP035988_genes,MultiPower,edgeR,2,24,0.9648,
+SRP035988_genes,MultiPower,edgeR,2,32,0.9743,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,8,0.7308,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,12,0.9369,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,16,0.9877,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,24,0.9997,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,32,1.0,
+SRP035988_genes,ssizeRNA,voom,2,8,0.2893,
+SRP035988_genes,ssizeRNA,voom,2,12,0.5639,
+SRP035988_genes,ssizeRNA,voom,2,16,0.7094,
+SRP035988_genes,ssizeRNA,voom,2,24,0.8459,
+SRP035988_genes,ssizeRNA,voom,2,32,0.9051,
+SRP035988_genes,RnaSeqSampleSize,edgeR,2,8,0.719,
+SRP035988_genes,RnaSeqSampleSize,edgeR,2,12,0.5499,
+SRP035988_genes,RnaSeqSampleSize,edgeR,2,16,0.9305,
+SRP035988_genes,RnaSeqSampleSize,edgeR,2,24,0.8759,
+SRP035988_genes,RnaSeqSampleSize,edgeR,2,32,0.9425,
+SRP035988_genes,PROPER,edgeR,2,8,0.5693,
+SRP035988_genes,PROPER,edgeR,2,12,0.7497,
+SRP035988_genes,PROPER,edgeR,2,16,0.827,
+SRP035988_genes,PROPER,edgeR,2,24,0.904,
+SRP035988_genes,PROPER,edgeR,2,32,0.9363,
+SRP035988_genes,TRUTH,edgeR,2,8,0.6115,0.1372
+SRP035988_genes,TRUTH,voom,2,8,0.5608,0.0504
+SRP035988_genes,TRUTH in R,t,2,8,0.5429,0.0597
+SRP035988_genes,TRUTH,edgeR,2,12,0.8016,0.0871
+SRP035988_genes,TRUTH,voom,2,12,0.7547,0.0308
+SRP035988_genes,TRUTH in R,t,2,12,0.7328,0.018
+SRP035988_genes,TRUTH,edgeR,2,16,0.8691,0.1127
+SRP035988_genes,TRUTH,voom,2,16,0.8291,0.0515
+SRP035988_genes,TRUTH in R,t,2,16,0.8245,0.0452
+SRP035988_genes,TRUTH,edgeR,2,24,0.9181,0.1086
+SRP035988_genes,TRUTH,voom,2,24,0.892,0.0535
+SRP035988_genes,TRUTH in R,t,2,24,0.8611,0.0353
+SRP035988_genes,TRUTH,edgeR,2,32,0.9565,0.1173
+SRP035988_genes,TRUTH,voom,2,32,0.9403,0.0548
+SRP035988_genes,TRUTH in R,t,2,32,0.9291,0.0323
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,3,8,0.0487,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,3,12,0.2599,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,3,16,0.5713,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,3,24,0.9347,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,3,32,0.9954,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,3,8,0.4207,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,3,12,0.8521,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,3,16,0.9696,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,3,24,0.9992,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,3,32,1.0,
+SRP035988_genes,FDRsamplesize2,t,3,8,0.4812,
+SRP035988_genes,FDRsamplesize2,t,3,12,0.6874,
+SRP035988_genes,FDRsamplesize2,t,3,16,0.7845,
+SRP035988_genes,FDRsamplesize2,t,3,24,0.8713,
+SRP035988_genes,FDRsamplesize2,t,3,32,0.9114,
+SRP035988_genes,ssize.fdr,t,3,8,0.4699,
+SRP035988_genes,ssize.fdr,t,3,12,0.6868,
+SRP035988_genes,ssize.fdr,t,3,16,0.7867,
+SRP035988_genes,ssize.fdr,t,3,24,0.8771,
+SRP035988_genes,ssize.fdr,t,3,32,0.9173,
+SRP035988_genes,pwrFDR,t,3,8,0.412,
+SRP035988_genes,pwrFDR,t,3,12,0.8478,
+SRP035988_genes,pwrFDR,t,3,16,0.9684,
+SRP035988_genes,pwrFDR,t,3,24,0.9992,
+SRP035988_genes,pwrFDR,t,3,32,1.0,
+SRP035988_genes,MultiPower,edgeR,3,8,0.8247,
+SRP035988_genes,MultiPower,edgeR,3,12,0.8956,
+SRP035988_genes,MultiPower,edgeR,3,16,0.9302,
+SRP035988_genes,MultiPower,edgeR,3,24,0.968,
+SRP035988_genes,MultiPower,edgeR,3,32,0.9767,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,8,0.7538,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,12,0.9453,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,16,0.9901,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,24,0.9998,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,32,1.0,
+SRP035988_genes,ssizeRNA,voom,3,8,0.3113,
+SRP035988_genes,ssizeRNA,voom,3,12,0.5848,
+SRP035988_genes,ssizeRNA,voom,3,16,0.7258,
+SRP035988_genes,ssizeRNA,voom,3,24,0.8556,
+SRP035988_genes,ssizeRNA,voom,3,32,0.911,
+SRP035988_genes,RnaSeqSampleSize,edgeR,3,8,0.8181,
+SRP035988_genes,RnaSeqSampleSize,edgeR,3,12,0.659,
+SRP035988_genes,RnaSeqSampleSize,edgeR,3,16,0.786,
+SRP035988_genes,RnaSeqSampleSize,edgeR,3,24,0.8914,
+SRP035988_genes,RnaSeqSampleSize,edgeR,3,32,0.9944,
+SRP035988_genes,PROPER,edgeR,3,8,0.588,
+SRP035988_genes,PROPER,edgeR,3,12,0.75,
+SRP035988_genes,PROPER,edgeR,3,16,0.8263,
+SRP035988_genes,PROPER,edgeR,3,24,0.906,
+SRP035988_genes,PROPER,edgeR,3,32,0.9457,
+SRP035988_genes,TRUTH,edgeR,3,8,0.6131,0.0707
+SRP035988_genes,TRUTH,voom,3,8,0.556,0.0144
+SRP035988_genes,TRUTH in R,t,3,8,0.5195,0.0201
+SRP035988_genes,TRUTH,edgeR,3,12,0.7824,0.0709
+SRP035988_genes,TRUTH,voom,3,12,0.7467,0.0318
+SRP035988_genes,TRUTH in R,t,3,12,0.7211,0.0264
+SRP035988_genes,TRUTH,edgeR,3,16,0.8637,0.1163
+SRP035988_genes,TRUTH,voom,3,16,0.824,0.0812
+SRP035988_genes,TRUTH in R,t,3,16,0.8224,0.0715
+SRP035988_genes,TRUTH,edgeR,3,24,0.9277,0.0979
+SRP035988_genes,TRUTH,voom,3,24,0.9,0.0322
+SRP035988_genes,TRUTH in R,t,3,24,0.8792,0.0325
+SRP035988_genes,TRUTH,edgeR,3,32,0.9611,0.1189
+SRP035988_genes,TRUTH,voom,3,32,0.9408,0.0559
+SRP035988_genes,TRUTH in R,t,3,32,0.928,0.0411
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,4,8,0.054,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,4,12,0.283,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,4,16,0.6049,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,4,24,0.9479,
+SRP035988_genes,"pwr, a typical feature, Bonferroni",t,4,32,0.9969,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,4,8,0.4575,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,4,12,0.8696,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,4,16,0.9756,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,4,24,0.9995,
+SRP035988_genes,"pwr, a typical feature, alpha for the FDR",t,4,32,1.0,
+SRP035988_genes,FDRsamplesize2,t,4,8,0.4997,
+SRP035988_genes,FDRsamplesize2,t,4,12,0.693,
+SRP035988_genes,FDRsamplesize2,t,4,16,0.7851,
+SRP035988_genes,FDRsamplesize2,t,4,24,0.8688,
+SRP035988_genes,FDRsamplesize2,t,4,32,0.9086,
+SRP035988_genes,ssize.fdr,t,4,8,0.494,
+SRP035988_genes,ssize.fdr,t,4,12,0.6978,
+SRP035988_genes,ssize.fdr,t,4,16,0.7913,
+SRP035988_genes,ssize.fdr,t,4,24,0.8767,
+SRP035988_genes,ssize.fdr,t,4,32,0.9153,
+SRP035988_genes,pwrFDR,t,4,8,0.4476,
+SRP035988_genes,pwrFDR,t,4,12,0.8677,
+SRP035988_genes,pwrFDR,t,4,16,0.9747,
+SRP035988_genes,pwrFDR,t,4,24,0.9994,
+SRP035988_genes,pwrFDR,t,4,32,1.0,
+SRP035988_genes,MultiPower,edgeR,4,8,0.8191,
+SRP035988_genes,MultiPower,edgeR,4,12,0.8901,
+SRP035988_genes,MultiPower,edgeR,4,16,0.926,
+SRP035988_genes,MultiPower,edgeR,4,24,0.9662,
+SRP035988_genes,MultiPower,edgeR,4,32,0.9761,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,8,0.7783,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,12,0.9537,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,16,0.9923,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,24,0.9999,
+SRP035988_genes,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,32,1.0,
+SRP035988_genes,ssizeRNA,voom,4,8,0.3149,
+SRP035988_genes,ssizeRNA,voom,4,12,0.5814,
+SRP035988_genes,ssizeRNA,voom,4,16,0.719,
+SRP035988_genes,ssizeRNA,voom,4,24,0.847,
+SRP035988_genes,ssizeRNA,voom,4,32,0.9027,
+SRP035988_genes,RnaSeqSampleSize,edgeR,4,8,0.7399,
+SRP035988_genes,RnaSeqSampleSize,edgeR,4,12,0.8461,
+SRP035988_genes,RnaSeqSampleSize,edgeR,4,16,0.8093,
+SRP035988_genes,RnaSeqSampleSize,edgeR,4,24,0.982,
+SRP035988_genes,RnaSeqSampleSize,edgeR,4,32,0.9057,
+SRP035988_genes,PROPER,edgeR,4,8,0.5873,
+SRP035988_genes,PROPER,edgeR,4,12,0.7507,
+SRP035988_genes,PROPER,edgeR,4,16,0.831,
+SRP035988_genes,PROPER,edgeR,4,24,0.9057,
+SRP035988_genes,PROPER,edgeR,4,32,0.937,
+SRP035988_genes,TRUTH,edgeR,4,8,0.6229,0.1012
+SRP035988_genes,TRUTH,voom,4,8,0.5728,0.0293
+SRP035988_genes,TRUTH in R,t,4,8,0.5379,0.0295
+SRP035988_genes,TRUTH,edgeR,4,12,0.7928,0.0793
+SRP035988_genes,TRUTH,voom,4,12,0.7672,0.0348
+SRP035988_genes,TRUTH in R,t,4,12,0.7395,0.027
+SRP035988_genes,TRUTH,edgeR,4,16,0.8541,0.1184
+SRP035988_genes,TRUTH,voom,4,16,0.8296,0.0525
+SRP035988_genes,TRUTH in R,t,4,16,0.8128,0.0541
+SRP035988_genes,TRUTH,edgeR,4,24,0.9301,0.0972
+SRP035988_genes,TRUTH,voom,4,24,0.9045,0.0359
+SRP035988_genes,TRUTH in R,t,4,24,0.8901,0.0209
+SRP035988_genes,TRUTH,edgeR,4,32,0.9632,0.0911
+SRP035988_genes,TRUTH,voom,4,32,0.9488,0.031
+SRP035988_genes,TRUTH in R,t,4,32,0.9347,0.0169

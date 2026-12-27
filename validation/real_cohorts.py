@@ -18,6 +18,7 @@ import pandas as pd
 
 import omnipower as op
 from omnipower.simulation import _unit_ranks, reject, spearman
+from record import recorder
 
 folder = Path(sys.argv[1])
 reads, mets = (pd.read_csv(folder / f, sep="\t", index_col=0)
@@ -96,9 +97,13 @@ each = strong // 10
 plans = {"one each": spread(10), "all links": spread(strong), "half": spread(strong // 2),
          "pilot, one each": on_ten(pilot, 1), "pilot, all links": on_ten(pilot, each),
          "pilot, half": on_ten(pilot, each // 2)}
-rows = []
+rows, record = [], recorder("real_cohorts", folder.name)
 for n in (50, 75, 100, 125):
     rows.append({"n": n, "actual": actual(n)} | {
         name: np.mean([s.estimate_power(n, simulations=200 // len(studies)).power
                        for s in studies]) for name, studies in plans.items()})
+    for name in plans:
+        record(study="links", scenario=name, kind="known" if name == "all links" else "misinformed",
+               split=0, n=n, predicted=rows[-1][name], found=rows[-1]["actual"], studies=400,
+               simulations=200)
 print(pd.DataFrame(rows).round(2).to_string(index=False))

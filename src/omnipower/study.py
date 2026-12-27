@@ -134,6 +134,7 @@ class Study:
 
         A simulated answer is re-run once on fresh random numbers, because the first
         n to cross the target tends to be a lucky one; see crossing and confirmed.
+        Sizes whose power is clearly too low or high get fewer simulations; the answer never does.
         """
         self._need_effect()
         _fraction(power, "power", "0.8 for 80%")
@@ -150,7 +151,7 @@ class Study:
         tried = []
 
         def reaches(n):
-            tried.append(run(self.design, n))
+            tried.append(run(self.design, n, power))
             return tried[-1].power >= power
 
         lo, hi = start - 1, start
@@ -197,8 +198,8 @@ class Study:
         sign = 1 if direction == "up" else -1
         run = self._engine((None,), method, simulations, seed)
 
-        def at(size):
-            return run(self.design.sized(size, sign), n)
+        def at(size, target=power):
+            return run(self.design.sized(size, sign), n, target)
 
         def possible(size):
             try:
@@ -226,7 +227,8 @@ class Study:
                 hi, best = mid, result
             else:
                 lo = mid
-        return best
+        # Only a clear-cut answer had fewer simulations, such as the largest effect possible.
+        return best if best.simulations in (None, simulations) else at(hi, None)
 
     def _first_exact(self, start, max_n, power, run):
         """Fisher's power zigzags with n, so try every n in turn. Returns results, note."""
@@ -296,10 +298,10 @@ class Study:
                 "simulations must be a whole number of at least 1")
         require(isinstance(seed, Integral) and seed >= 0, "seed must be a whole number, 0 or more")
 
-        def run(design, n):
+        def run(design, n, target=None):
             self._check_n(n)
             if method == "formula":
                 return formula_power(design, int(n), cutoffs)
-            return simulate(design, int(n), cutoffs, simulations, seed)
+            return simulate(design, int(n), cutoffs, simulations, seed, target=target)
 
         return run

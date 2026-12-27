@@ -1,0 +1,376 @@
+data,tool,test,split,n,power,false
+YACHIDA_CRC_2019_taxa,omnipower,t,0,8,0.4792,0.039
+YACHIDA_CRC_2019_taxa,TRUTH,t,0,8,0.4156,0.0392
+YACHIDA_CRC_2019_taxa,omnipower,t,0,12,0.7175,0.0354
+YACHIDA_CRC_2019_taxa,TRUTH,t,0,12,0.6644,0.065
+YACHIDA_CRC_2019_taxa,omnipower,t,0,16,0.8642,0.0482
+YACHIDA_CRC_2019_taxa,TRUTH,t,0,16,0.8111,0.0462
+YACHIDA_CRC_2019_taxa,omnipower,t,0,24,0.9458,0.0464
+YACHIDA_CRC_2019_taxa,TRUTH,t,0,24,0.9411,0.05
+YACHIDA_CRC_2019_taxa,omnipower,t,0,32,0.9758,0.0444
+YACHIDA_CRC_2019_taxa,TRUTH,t,0,32,0.9756,0.0566
+YACHIDA_CRC_2019_taxa,omnipower,t,1,8,0.5033,0.0518
+YACHIDA_CRC_2019_taxa,TRUTH,t,1,8,0.3944,0.0627
+YACHIDA_CRC_2019_taxa,omnipower,t,1,12,0.7483,0.0432
+YACHIDA_CRC_2019_taxa,TRUTH,t,1,12,0.67,0.0456
+YACHIDA_CRC_2019_taxa,omnipower,t,1,16,0.8783,0.0565
+YACHIDA_CRC_2019_taxa,TRUTH,t,1,16,0.8111,0.0586
+YACHIDA_CRC_2019_taxa,omnipower,t,1,24,0.9483,0.0504
+YACHIDA_CRC_2019_taxa,TRUTH,t,1,24,0.9411,0.0322
+YACHIDA_CRC_2019_taxa,omnipower,t,1,32,0.9717,0.0468
+YACHIDA_CRC_2019_taxa,TRUTH,t,1,32,0.97,0.0571
+YACHIDA_CRC_2019_taxa,omnipower,t,2,8,0.5042,0.0331
+YACHIDA_CRC_2019_taxa,TRUTH,t,2,8,0.4378,0.0557
+YACHIDA_CRC_2019_taxa,omnipower,t,2,12,0.7192,0.0408
+YACHIDA_CRC_2019_taxa,TRUTH,t,2,12,0.7089,0.0487
+YACHIDA_CRC_2019_taxa,omnipower,t,2,16,0.8492,0.048
+YACHIDA_CRC_2019_taxa,TRUTH,t,2,16,0.79,0.0444
+YACHIDA_CRC_2019_taxa,omnipower,t,2,24,0.955,0.048
+YACHIDA_CRC_2019_taxa,TRUTH,t,2,24,0.9422,0.0434
+YACHIDA_CRC_2019_taxa,omnipower,t,2,32,0.9708,0.0414
+YACHIDA_CRC_2019_taxa,TRUTH,t,2,32,0.96,0.0504
+YACHIDA_CRC_2019_taxa,omnipower,t,3,8,0.475,0.0602
+YACHIDA_CRC_2019_taxa,TRUTH,t,3,8,0.4089,0.0548
+YACHIDA_CRC_2019_taxa,omnipower,t,3,12,0.76,0.044
+YACHIDA_CRC_2019_taxa,TRUTH,t,3,12,0.7022,0.0435
+YACHIDA_CRC_2019_taxa,omnipower,t,3,16,0.87,0.0533
+YACHIDA_CRC_2019_taxa,TRUTH,t,3,16,0.7911,0.0503
+YACHIDA_CRC_2019_taxa,omnipower,t,3,24,0.9617,0.0514
+YACHIDA_CRC_2019_taxa,TRUTH,t,3,24,0.93,0.0495
+YACHIDA_CRC_2019_taxa,omnipower,t,3,32,0.9767,0.0529
+YACHIDA_CRC_2019_taxa,TRUTH,t,3,32,0.9644,0.0422
+YACHIDA_CRC_2019_taxa,omnipower,t,4,8,0.4308,0.0507
+YACHIDA_CRC_2019_taxa,TRUTH,t,4,8,0.4111,0.0618
+YACHIDA_CRC_2019_taxa,omnipower,t,4,12,0.6867,0.0329
+YACHIDA_CRC_2019_taxa,TRUTH,t,4,12,0.6767,0.0357
+YACHIDA_CRC_2019_taxa,omnipower,t,4,16,0.8458,0.0445
+YACHIDA_CRC_2019_taxa,TRUTH,t,4,16,0.8167,0.0485
+YACHIDA_CRC_2019_taxa,omnipower,t,4,24,0.94,0.0501
+YACHIDA_CRC_2019_taxa,TRUTH,t,4,24,0.9267,0.052
+YACHIDA_CRC_2019_taxa,omnipower,t,4,32,0.9658,0.0373
+YACHIDA_CRC_2019_taxa,TRUTH,t,4,32,0.9644,0.0497
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,0,8,0.2593,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,0,12,0.6281,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,0,16,0.867,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,0,24,0.9915,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,0,32,0.9997,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,0,8,0.3768,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,0,12,0.8287,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,0,16,0.9615,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,0,24,0.9988,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,0,32,1.0,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,0,8,0.4515,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,0,12,0.6919,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,0,16,0.8121,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,0,24,0.9253,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,0,32,0.9673,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,0,8,0.4449,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,0,12,0.7156,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,0,16,0.8318,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,0,24,0.9237,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,0,32,0.9577,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,0,8,0.3708,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,0,12,0.8246,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,0,16,0.9608,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,0,24,0.9988,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,0,32,1.0,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,0,8,0.8082,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,0,12,0.891,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,0,16,0.9731,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,0,24,0.9891,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,0,32,0.9976,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,8,0.8302,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,12,0.9713,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,16,0.9963,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,24,1.0,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,0,32,1.0,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,0,8,0.2894,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,0,12,0.6084,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,0,16,0.7666,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,0,24,0.8986,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,0,32,0.9473,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,0,8,0.6306,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,0,12,0.8929,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,0,16,0.965,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,0,24,0.9776,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,0,32,1.0,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,0,8,0.3833,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,0,12,0.675,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,0,16,0.7833,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,0,24,0.9,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,0,32,0.9667,
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,0,8,0.7133,0.5341
+YACHIDA_CRC_2019_taxa,TRUTH,voom,0,8,0.4883,0.0504
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,0,8,0.45,0.0549
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,0,12,0.8767,0.5467
+YACHIDA_CRC_2019_taxa,TRUTH,voom,0,12,0.7233,0.0539
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,0,12,0.6717,0.0509
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,0,16,0.9267,0.5992
+YACHIDA_CRC_2019_taxa,TRUTH,voom,0,16,0.835,0.0641
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,0,16,0.8417,0.0454
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,0,24,0.9517,0.6348
+YACHIDA_CRC_2019_taxa,TRUTH,voom,0,24,0.9233,0.0735
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,0,24,0.915,0.0592
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,0,32,0.9817,0.6624
+YACHIDA_CRC_2019_taxa,TRUTH,voom,0,32,0.9783,0.0701
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,0,32,0.9667,0.0458
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,1,8,0.2271,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,1,12,0.5743,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,1,16,0.8274,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,1,24,0.9851,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,1,32,0.9993,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,1,8,0.3129,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,1,12,0.7842,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,1,16,0.9445,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,1,24,0.9976,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,1,32,0.9999,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,1,8,0.4457,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,1,12,0.7031,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,1,16,0.8319,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,1,24,0.9394,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,1,32,0.9751,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,1,8,0.4359,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,1,12,0.7226,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,1,16,0.8433,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,1,24,0.9347,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,1,32,0.9663,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,1,8,0.3052,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,1,12,0.7779,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,1,16,0.9427,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,1,24,0.9975,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,1,32,0.9999,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,1,8,0.8014,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,1,12,0.886,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,1,16,0.9326,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,1,24,0.9632,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,1,32,0.993,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,8,0.8335,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,12,0.9723,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,16,0.9965,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,24,1.0,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,1,32,1.0,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,1,8,0.2819,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,1,12,0.5909,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,1,16,0.7495,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,1,24,0.8871,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,1,32,0.9401,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,1,8,0.4787,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,1,12,0.8841,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,1,16,0.9773,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,1,24,0.9988,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,1,32,0.9829,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,1,8,0.4,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,1,12,0.6833,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,1,16,0.8167,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,1,24,0.875,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,1,32,0.9083,
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,1,8,0.73,0.5257
+YACHIDA_CRC_2019_taxa,TRUTH,voom,1,8,0.4917,0.0471
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,1,8,0.4433,0.028
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,1,12,0.8467,0.5701
+YACHIDA_CRC_2019_taxa,TRUTH,voom,1,12,0.7117,0.0502
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,1,12,0.6617,0.0358
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,1,16,0.9117,0.5874
+YACHIDA_CRC_2019_taxa,TRUTH,voom,1,16,0.8533,0.0574
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,1,16,0.8317,0.0453
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,1,24,0.9583,0.6312
+YACHIDA_CRC_2019_taxa,TRUTH,voom,1,24,0.9483,0.0498
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,1,24,0.9417,0.0398
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,1,32,0.9733,0.6537
+YACHIDA_CRC_2019_taxa,TRUTH,voom,1,32,0.9667,0.0801
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,1,32,0.9633,0.0436
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,2,8,0.2046,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,2,12,0.5333,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,2,16,0.7934,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,2,24,0.9779,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,2,32,0.9986,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,2,8,0.2636,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,2,12,0.7405,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,2,16,0.9261,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,2,24,0.996,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,2,32,0.9999,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,2,8,0.4393,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,2,12,0.6904,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,2,16,0.8184,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,2,24,0.9293,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,2,32,0.9693,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,2,8,0.4264,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,2,12,0.7096,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,2,16,0.8314,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,2,24,0.9264,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,2,32,0.9606,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,2,8,0.2577,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,2,12,0.7381,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,2,16,0.9253,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,2,24,0.9958,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,2,32,0.9998,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,2,8,0.8202,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,2,12,0.8978,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,2,16,0.9609,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,2,24,0.981,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,2,32,0.9754,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,8,0.8573,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,12,0.9791,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,16,0.9976,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,24,1.0,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,2,32,1.0,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,2,8,0.19,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,2,12,0.51,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,2,16,0.6922,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,2,24,0.8577,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,2,32,0.9233,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,2,8,0.7553,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,2,12,0.8944,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,2,16,0.9348,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,2,24,0.9975,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,2,32,1.0,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,2,8,0.5167,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,2,12,0.7667,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,2,16,0.8333,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,2,24,0.925,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,2,32,0.95,
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,2,8,0.7717,0.5108
+YACHIDA_CRC_2019_taxa,TRUTH,voom,2,8,0.525,0.0482
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,2,8,0.425,0.0569
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,2,12,0.84,0.5473
+YACHIDA_CRC_2019_taxa,TRUTH,voom,2,12,0.73,0.0574
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,2,12,0.7367,0.0466
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,2,16,0.9117,0.6067
+YACHIDA_CRC_2019_taxa,TRUTH,voom,2,16,0.835,0.0611
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,2,16,0.82,0.0321
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,2,24,0.965,0.6402
+YACHIDA_CRC_2019_taxa,TRUTH,voom,2,24,0.935,0.0625
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,2,24,0.9283,0.0292
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,2,32,0.9783,0.6594
+YACHIDA_CRC_2019_taxa,TRUTH,voom,2,32,0.9717,0.0835
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,2,32,0.97,0.0422
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,3,8,0.2174,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,3,12,0.557,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,3,16,0.8135,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,3,24,0.9823,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,3,32,0.999,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,3,8,0.2954,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,3,12,0.7654,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,3,16,0.9381,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,3,24,0.997,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,3,32,0.9999,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,3,8,0.4259,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,3,12,0.7067,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,3,16,0.8396,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,3,24,0.9424,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,3,32,0.9744,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,3,8,0.4166,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,3,12,0.7168,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,3,16,0.8435,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,3,24,0.9378,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,3,32,0.9692,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,3,8,0.2849,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,3,12,0.7616,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,3,16,0.9358,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,3,24,0.9969,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,3,32,0.9999,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,3,8,0.827,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,3,12,0.8937,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,3,16,0.9497,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,3,24,0.9694,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,3,32,0.9892,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,8,0.8391,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,12,0.974,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,16,0.9968,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,24,1.0,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,3,32,1.0,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,3,8,0.2731,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,3,12,0.5944,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,3,16,0.756,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,3,24,0.8922,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,3,32,0.943,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,3,8,0.5426,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,3,12,0.82,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,3,16,0.9459,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,3,24,0.9975,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,3,32,1.0,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,3,8,0.3667,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,3,12,0.6917,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,3,16,0.8083,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,3,24,0.875,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,3,32,0.95,
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,3,8,0.7133,0.5348
+YACHIDA_CRC_2019_taxa,TRUTH,voom,3,8,0.5033,0.0409
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,3,8,0.4567,0.0382
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,3,12,0.8633,0.564
+YACHIDA_CRC_2019_taxa,TRUTH,voom,3,12,0.73,0.0599
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,3,12,0.6633,0.0389
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,3,16,0.9217,0.5769
+YACHIDA_CRC_2019_taxa,TRUTH,voom,3,16,0.8217,0.043
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,3,16,0.8067,0.0411
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,3,24,0.955,0.6469
+YACHIDA_CRC_2019_taxa,TRUTH,voom,3,24,0.9417,0.0715
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,3,24,0.925,0.0614
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,3,32,0.9767,0.6728
+YACHIDA_CRC_2019_taxa,TRUTH,voom,3,32,0.9733,0.0778
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,3,32,0.97,0.0586
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,4,8,0.1971,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,4,12,0.5188,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,4,16,0.7807,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,4,24,0.9747,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, Bonferroni",t,4,32,0.9983,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,4,8,0.2496,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,4,12,0.7281,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,4,16,0.9195,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,4,24,0.9952,
+YACHIDA_CRC_2019_taxa,"pwr, a typical feature, alpha for the FDR",t,4,32,0.9998,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,4,8,0.3886,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,4,12,0.6618,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,4,16,0.7979,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,4,24,0.9171,
+YACHIDA_CRC_2019_taxa,FDRsamplesize2,t,4,32,0.9621,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,4,8,0.3618,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,4,12,0.6702,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,4,16,0.8095,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,4,24,0.9192,
+YACHIDA_CRC_2019_taxa,ssize.fdr,t,4,32,0.9581,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,4,8,0.2415,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,4,12,0.7231,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,4,16,0.9182,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,4,24,0.9951,
+YACHIDA_CRC_2019_taxa,pwrFDR,t,4,32,0.9998,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,4,8,0.7538,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,4,12,0.8394,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,4,16,0.9236,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,4,24,0.968,
+YACHIDA_CRC_2019_taxa,MultiPower,edgeR,4,32,0.9827,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,8,0.7692,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,12,0.952,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,16,0.9919,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,24,0.9999,
+YACHIDA_CRC_2019_taxa,"RNASeqPower, a typical gene, alpha for the FDR",edgeR,4,32,1.0,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,4,8,0.2281,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,4,12,0.5348,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,4,16,0.7044,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,4,24,0.86,
+YACHIDA_CRC_2019_taxa,ssizeRNA,voom,4,32,0.9231,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,4,8,0.6398,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,4,12,0.8677,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,4,16,0.9027,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,4,24,0.9621,
+YACHIDA_CRC_2019_taxa,RnaSeqSampleSize,edgeR,4,32,0.998,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,4,8,0.225,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,4,12,0.5833,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,4,16,0.7417,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,4,24,0.85,
+YACHIDA_CRC_2019_taxa,PROPER,edgeR,4,32,0.9333,
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,4,8,0.73,0.5279
+YACHIDA_CRC_2019_taxa,TRUTH,voom,4,8,0.4783,0.0421
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,4,8,0.4067,0.051
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,4,12,0.8533,0.5692
+YACHIDA_CRC_2019_taxa,TRUTH,voom,4,12,0.705,0.0648
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,4,12,0.6667,0.0435
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,4,16,0.9267,0.5656
+YACHIDA_CRC_2019_taxa,TRUTH,voom,4,16,0.8583,0.0596
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,4,16,0.8433,0.0411
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,4,24,0.9717,0.6316
+YACHIDA_CRC_2019_taxa,TRUTH,voom,4,24,0.93,0.0634
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,4,24,0.9117,0.0518
+YACHIDA_CRC_2019_taxa,TRUTH,edgeR,4,32,0.9867,0.6539
+YACHIDA_CRC_2019_taxa,TRUTH,voom,4,32,0.985,0.0829
+YACHIDA_CRC_2019_taxa,TRUTH in R,t,4,32,0.9733,0.0467

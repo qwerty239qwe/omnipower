@@ -1,0 +1,39 @@
+# Limits
+
+## Not covered yet
+
+- More than two groups, or more than two visits
+- Adjusting for age, sex, batch or the starting value
+- Paired studies of yes/no data
+- Methylation and copy number
+- Relatives and mixed ancestry in genetic studies
+- Several cell types at once
+
+If your analysis will adjust for something, you can't plan that part here. Talk to a statistician.
+
+## Where to be careful
+
+**Small pilots.** Plans are right on average, but a single pilot of 10 to 20 people can be well off. With 10 pairs,
+predictions were up to 8 points too high on average.
+
+**The number of links.** Plans for links depend heavily on `partners` and `partner_fraction`, which nobody knows. Try several.
+
+**Links in small studies.** Spearman's p-values are slightly too small. With 25 people and very large panels, 12% of studies
+reported something false instead of 5%. More power does not fix that.
+
+**Very low counts and a tiny group.** With averages near 0.4 and 50 against 5 people, 19% of studies reported something false
+instead of 5%. The result says so in a note.
+
+**Microbes that many people lack.** Power for extreme changes in them was 8 to 18 points too high in one check.
+
+**Yes/no features** are simulated as independent of each other, even from a pilot.
+
+**A pilot with fewer cells than the study** gives cautious plans.
+
+**Intervals** cover the simulation only, not doubt about the numbers you put in.
+
+## What no sample size fixes
+
+- **Confounding.** If patients are older than controls, more of both won't help.
+- **Batch effects.** Don't measure all patients on one day and all controls on another.
+- **A wrong effect size.** Plan for the smallest effect that matters, not the one you hope for.

@@ -1,0 +1,19 @@
+data,tool,test,split,n,power
+"GEUVADIS, beta 0.5",TRUTH,slope,0,50,0.0338
+"GEUVADIS, beta 0.5",powerEQTL,slope,0,50,0.0293
+"GEUVADIS, beta 0.5",omnipower,slope,0,50,0.0268
+"GEUVADIS, beta 0.5",TRUTH,slope,0,100,0.1745
+"GEUVADIS, beta 0.5",powerEQTL,slope,0,100,0.1609
+"GEUVADIS, beta 0.5",omnipower,slope,0,100,0.1568
+"GEUVADIS, beta 0.5",TRUTH,slope,0,200,0.5325
+"GEUVADIS, beta 0.5",powerEQTL,slope,0,200,0.5211
+"GEUVADIS, beta 0.5",omnipower,slope,0,200,0.5037
+"GEUVADIS, beta 0.8",TRUTH,slope,0,50,0.227
+"GEUVADIS, beta 0.8",powerEQTL,slope,0,50,0.2177
+"GEUVADIS, beta 0.8",omnipower,slope,0,50,0.206
+"GEUVADIS, beta 0.8",TRUTH,slope,0,100,0.6262
+"GEUVADIS, beta 0.8",powerEQTL,slope,0,100,0.6315
+"GEUVADIS, beta 0.8",omnipower,slope,0,100,0.6157
+"GEUVADIS, beta 0.8",TRUTH,slope,0,200,0.8935
+"GEUVADIS, beta 0.8",powerEQTL,slope,0,200,0.8973
+"GEUVADIS, beta 0.8",omnipower,slope,0,200,0.8883

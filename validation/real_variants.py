@@ -1,6 +1,6 @@
 """Variants against gene expression: 1000 Genomes and GEUVADIS.
 
-    uv run python validation/real_variants.py FOLDER
+    uv run python validation/real_variants.py FOLDER [R_LIBRARY]
 
 FOLDER holds chr22.vcf.gz (1000 Genomes phase 3, chromosome 22) and, from
 http://duffel.rail.bio/recount3, gene sums and sra metadata of ERP001942 and the gene annotation
@@ -8,12 +8,19 @@ http://duffel.rail.bio/recount3, gene sums and sra metadata of ERP001942 and the
 
 Planted: a real variant changes a gene elsewhere in the genome by a known beta. Real: the strongest
 variants for chromosome 22 genes are picked, with their betas, in one half of the people and looked
-for in the other half. Predicted from those betas as they are, and after shrink_effects.
+for in the other half. Predicted from those betas as they are, and after shrink_effects, which is told the
+threshold for picking a gene. Taking the best of all variants for each gene exaggerates its beta too, and
+no p-value cutoff says so: expect some of that to be left.
+
+With an R_LIBRARY that holds powerEQTL (0.3.4 was used), the known effects are also planned with it. It
+plans for a Bonferroni correction, so both are compared under that one.
 """
 
 import gzip
 import re
+import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +29,7 @@ from scipy.stats import t as t_law
 
 import omnipower as op
 from omnipower.simulation import pearson, reject
+from record import recorder
 
 folder = Path(sys.argv[1])
 rng = np.random.default_rng(0)
@@ -69,11 +77,12 @@ logs = np.log(y / scale[:, None] + .5)
 print(f"{len(who)} people, {g.shape[1]} common variants, {on22.sum()} genes on chromosome 22, "
       f"{(~on22).sum()} elsewhere", flush=True)
 
+record = recorder("real_variants", "GEUVADIS")
 print("Planted: 20 variants x 20 genes, 5% linked")
-SIZE = 20
+SIZE, others = 20, []
 for beta in (.5, .8):
     for n in (50, 100, 200):
-        found, wrong = [], []
+        found, wrong, strict = [], [], []
         for _ in range(300):
             i = rng.choice(len(who), n, replace=False)
             a, b = rng.choice(g.shape[1], SIZE, replace=False), rng.choice(np.flatnonzero(~on22), SIZE,
@@ -81,9 +90,11 @@ for beta in (.5, .8):
             x, v = g[np.ix_(i, a)].astype(float), logs[np.ix_(i, b)].copy()
             v = v + beta * logs[:, b].std(0) * x
             grid = tuple(np.indices((SIZE, SIZE)).reshape(2, -1))
-            hit = reject(pearson(x, v, grid), .05, "bh").reshape(SIZE, SIZE)
+            p = pearson(x, v, grid)
+            hit = reject(p, .05, "bh").reshape(SIZE, SIZE)
             true = np.eye(SIZE, dtype=bool)
             found.append(hit[true].mean())
+            strict.append(reject(p, .05, "bonferroni").reshape(SIZE, SIZE)[true].mean())
             wrong.append((hit & ~true).sum() / max(hit.sum(), 1))
         # beta was added to the real SD here; in the plan it is a share of the final SD
         maf = np.minimum(g.mean(0) / 2, 1 - g.mean(0) / 2)
@@ -92,8 +103,25 @@ for beta in (.5, .8):
         plan = op.plan_correlation(op.Genotype(few), op.RNASeq(1000, .05, SIZE), effect_scale="underlying",
                                    betas={(f"X{k + 1}", f"Y{k + 1}"): final[k] for k in range(SIZE)})
         r = plan.estimate_power(n, simulations=300)
+        record(study="variants", scenario=f"beta {beta}", kind="known", split=0, n=n, predicted=r.power,
+               found=np.mean(found), predicted_false=r.fdr, found_false=np.mean(wrong), studies=300,
+               simulations=300)
         print(f"  beta {beta}, n = {n}: found {np.mean(found):.0%} (false {np.mean(wrong):.1%}), "
               f"predicted {r.power:.0%}", flush=True)
+        if sys.argv[2:]:
+            vector = lambda v: f"c({','.join(map(str, v))})"
+            code = (f'.libPaths(c("{sys.argv[2]}", .libPaths())); cat(mean(mapply(function(m, b) powerEQTL::powerEQTL.SLR(MAF = m, '
+                    f"slope = b, n = {n}, sigma.y = 1, FWER = .05, nTests = {SIZE**2}), {vector(few)}, {vector(final)})))")
+            out = subprocess.run(["Rscript", "-e", code], capture_output=True, text=True, check=True).stdout
+            ours = replace(plan.design, correction="bonferroni")
+            others += [("GEUVADIS", tool, "slope", 0, n, power) for tool, power in (
+                ("TRUTH", np.mean(strict)), ("powerEQTL", float(out.split()[-1])),
+                ("omnipower", type(plan)(ours).estimate_power(n, simulations=300).power))]
+if others:
+    others = pd.DataFrame(others, columns=["data", "tool", "test", "split", "n", "power"])
+    others["data"] += np.repeat([f", beta {b}" for b in (.5, .8)], len(others) // 2)
+    others.round(4).to_csv(Path(__file__).parent / "results/other_tools_GEUVADIS.csv", index=False)
+    print(others.pivot(index=["data", "tool"], columns="n", values="power").round(2).to_string(), flush=True)
 
 print("Real: the best variant per gene, picked in half of the people")
 genes = np.flatnonzero(on22)
@@ -104,17 +132,21 @@ for split in range(3):
     r = std[0].T @ std[1] / len(first)
     r[g[first].std(0) == 0] = 0
     best, power_r = np.abs(r).argmax(0), np.abs(r).max(0)
-    strong = np.flatnonzero(power_r > 6 / np.sqrt(len(first) + 36))      # t above 6
+    least = 6 / np.sqrt(len(first) + 36)        # t above 6
+    strong = np.flatnonzero(power_r > least)
+    if not len(strong):
+        print(f"  split {split + 1}: nothing discovered", flush=True)
+        continue
     x, v = g[:, best[strong]].astype(float), logs[:, genes[strong]]
     signed = r[best[strong], strong]
     k = len(strong)
     maf = np.clip(x[first].mean(0) / 2, .01, .5)
     betas = signed / np.sqrt(2 * maf * (1 - maf))
     names, df = [(f"X{q + 1}", f"Y{q + 1}") for q in range(k)], len(first) - 2
-    strength = np.abs(signed) * np.sqrt(df / (1 - signed**2))
+    strength, threshold = (np.abs(v) * np.sqrt(df / (1 - v**2)) for v in (signed, least))
     betas = dict(zip(names, betas))
     shrunk = op.shrink_effects(betas=betas, p_values=dict(zip(names, 2 * t_law.sf(strength, df))),
-                               cutoff=2 * t_law.sf(strength.min(), df))
+                               cutoff=2 * t_law.sf(threshold, df))
     plans = [op.plan_correlation(op.Genotype(maf), op.RNASeq(1000, .05, k), betas=v, tested_pairs=names,
                                  effect_scale="underlying", correction="bonferroni")
              for v in (betas, shrunk)]
@@ -125,5 +157,7 @@ for split in range(3):
             p = pearson(x[i], v[i], (np.arange(k), np.arange(k)))
             found.append(reject(p, .05, "bonferroni").mean())
         before, after = (plan.estimate_power(n, simulations=200).power for plan in plans)
+        record(study="variants", scenario="best variant per gene", kind="discovered", split=split, n=n,
+               predicted=before, found=np.mean(found), after_shrinking=after, studies=200, simulations=200)
         print(f"  split {split + 1}, {k} variants, n = {n}: found again {np.mean(found):.0%}, "
               f"predicted {before:.0%}, {after:.0%} from shrunk effects", flush=True)
