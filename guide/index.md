@@ -32,6 +32,7 @@ patients and 31 controls.
 | What changes within the same people? | Metabolites before and after a diet | [Before and after](before-after.md) |
 | Which features of two omics layers go together? | Gut microbes and blood metabolites | [Links between omics](links.md) |
 | Which variants affect a molecule? | Variants and protein levels | [Genetic variants](variants.md) |
+| Does a polygenic score predict a trait? | A score for LDL in a new cohort | [Polygenic scores](scores.md) |
 | What differs in one cell type? | B cells of patients and controls | [Single cells](single-cells.md) |
 
 They all work the same way, so once you know one you know the others.

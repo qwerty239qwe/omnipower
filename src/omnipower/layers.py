@@ -32,6 +32,7 @@ class _Layer:
 
     counts = False
     drives = False      # Genotype: always the cause of its links
+    linear = False      # Genotype, PolygenicScore: tested by regression, not by ranks
     factor = None   # from a pilot: (F, shrink), see pilot.correlation_factor
     pilot = None    # from a pilot: (variances, their df, prior df, typical variance)
     doubt = 0.0     # from a pilot: see pilot.level_error
@@ -589,7 +590,7 @@ class Genotype(_Layer):
     those inherited together, and people are unrelated.
     """
 
-    drives = True
+    drives = linear = True
 
     def __init__(self, maf, features=None):
         super().__init__(features, maf=maf)

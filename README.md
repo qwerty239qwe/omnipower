@@ -11,8 +11,9 @@ from a pilot table:
 |---|---|---|
 | Which features correlate across two layers? | `plan_correlation` | Continuous, counts |
 | Which features differ between two groups? | `plan_comparison` | Continuous, counts, yes/no |
+| Does a polygenic score predict a trait or disease? | `plan_score` | A score, or the GWAS behind it |
 
-Both return a study with the same four methods.
+All return a study with the same four methods.
 
 ## One pair
 
@@ -180,6 +181,21 @@ count that as a miss.
 For a genome-wide study, plan one variant at the genome-wide threshold: `alpha=5e-8`. Variants are
 independent of each other, so list one per block of variants inherited together. People are
 unrelated and of one ancestry.
+
+
+## Polygenic scores
+
+```python
+score = op.PolygenicScore(heritability=0.3, gwas_n=100_000)      # what this GWAS should give: R2 = 10%
+op.plan_score(score).estimate_sample_size(method="formula")      # people needed to show that it predicts
+score.estimate_gwas_size(r2=0.15)                                # GWAS needed for a better one
+
+op.plan_score(op.PolygenicScore(odds_ratio=1.5), ratio=2)        # a disease; odds per SD of the score
+```
+
+Or give `r2`, or `odds_ratios` (`betas` for a trait) per variant with their `maf`. For a disease with
+`heritability`, add `prevalence` and `gwas_n=(cases, controls)`. The R2 from a GWAS is a best case: for schizophrenia
+the formula expects 11.5%, and 7.3% was found. Not covered: rare variants, and whether a score adds to age or sex.
 
 ## Single cells
 

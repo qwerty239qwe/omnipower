@@ -117,6 +117,28 @@ Every layer can come from a pilot instead: `from_pilot(table, ...)`.
 | `Binary` | `groups`, `control` |
 | `Genotype` | None |
 
+## plan_score
+
+`op.plan_score(score, ...)` plans a study that tests a [polygenic score](scores.md). For a disease it takes the options of
+`plan_comparison` that fit, such as `ratio`; for a trait `alpha` and `dropout`. It returns a `Study`.
+
+`op.PolygenicScore(...)` describes the score, in one of these ways:
+
+| Option | Meaning |
+|---|---|
+| `r2` | Share of the trait it explains |
+| `heritability` and `gwas_n` | Work that out from the GWAS. `gwas_n` is `(cases, controls)` for a disease |
+| `odds_ratio` | For a disease, per SD of the score |
+| `odds_ratios` or `betas`, with `maf` | Per copy of each variant: `{"rs1": 1.2}` and `{"rs1": 0.3}` |
+
+| Further option | Default | Meaning |
+|---|---|---|
+| `prevalence` | | For a disease, with `r2` or `heritability`: share of people who get it |
+| `variants` | 60,000 | With `heritability`: independent variants in the genome |
+| `portability` | 1 | Share of the R² that is left in people of your study's ancestry |
+
+`score.estimate_gwas_size(r2=...)` gives the GWAS needed for a score that good.
+
 ## spearman_p
 
 `op.spearman_p(rho, n)` gives two-sided p-values for Spearman correlations between `n` people, at least 10. Plans use the

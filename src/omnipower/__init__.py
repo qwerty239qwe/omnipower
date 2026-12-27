@@ -5,8 +5,9 @@ from .layers import (Binary, Counts, Genotype, LogNormal, Metabolomics, Microbio
                      RNASeq, SingleCell)
 from .link_tests import spearman_p
 from .results import CutoffResult, PowerCurve, Result
+from .scores import PolygenicScore, plan_score
 from .study import Study, plan_comparison, plan_correlation
 
 __all__ = ["Normal", "LogNormal", "Counts", "Binary", "Genotype", "RNASeq", "SingleCell", "Microbiome",
-           "Metabolomics", "Proteomics", "plan_correlation", "plan_comparison", "shrink_effects",
-           "spearman_p", "Study", "Result", "CutoffResult", "PowerCurve"]
+           "Metabolomics", "Proteomics", "plan_correlation", "plan_comparison", "PolygenicScore", "plan_score",
+           "shrink_effects", "spearman_p", "Study", "Result", "CutoffResult", "PowerCurve"]

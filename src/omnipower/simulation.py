@@ -99,7 +99,7 @@ def run_test(design, x, y, cap=1.0, corrected=False):
     if design.test is None:
         x, y = *design.x.fill(x), *design.y.fill(y)
         tested = None if design.whole else design.tested
-        if design.genetic:
+        if design.linear:
             return pearson(x, design.y.for_test(y), tested, cap, corrected)
         return spearman(x, y, tested, cap, corrected)
     return read_p_values(design.test(dict(zip(design.x_ids, x.T)), dict(zip(design.y_ids, y.T)),

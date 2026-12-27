@@ -45,6 +45,7 @@ nav:
       - Before and after: before-after.md
       - Links between omics: links.md
       - Genetic variants: variants.md
+      - Polygenic scores: scores.md
       - Single cells: single-cells.md
   - Go further:
       - Use a pilot: pilots.md

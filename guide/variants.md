@@ -56,6 +56,7 @@ For RNA-seq or other counts, add `effect_scale="underlying"`.
 
 - **Betas from papers are usually too large.** [Correct them first](effects.md#dont-copy-effects-from-a-paper-as-they-are).
 - **Rare variants:** a small study may have no carriers at all. omnipower counts that as a miss.
+- **Many variants summed into one number?** See [Polygenic scores](scores.md).
 - **Inherited together:** variants are treated as independent, so list one per block.
 - **Not covered:** relatives and mixed ancestry. To compare *carriers* between two groups, use
   [`Binary`](groups.md#yes-or-no).

@@ -143,6 +143,15 @@ def slope_power(r, maf, n, alpha):
     return np.array(power)[back.ravel()]
 
 
+def regression_power(r, n, alpha):
+    """The same for a predictor that is normal, such as a polygenic score."""
+    r = np.minimum(np.abs(r), 1 - 1e-12)[..., None]
+    # Its spread among n people varies: three points stand for all.
+    share = (n - 1) / n + np.sqrt(6 * (n - 1)) / n * np.array([-1, 0, 1])
+    critical, size = t.isf(alpha / 2, n - 2), r * np.sqrt(n * share / (1 - r**2))
+    return (nct.sf(critical, n - 2, size) + np.nan_to_num(nct.cdf(-critical, n - 2, size))) @ np.array([1, 4, 1]) / 6
+
+
 def _any_finding(design, n, alpha):
     """Chance that the only test is significant, when it is not one of the links asked for."""
     i, j = design.tested
@@ -183,6 +192,7 @@ def formula_power(design, n, cutoffs):
     if not groups:
         r = design.observed_r(i, j, rho)
         power = (slope_power(r, design.x.maf[i], n, alpha) if design.genetic
+                 else regression_power(r, n, alpha) if design.linear
                  else spearman_power(rank(r), n, alpha))
 
     by_cutoff = {}

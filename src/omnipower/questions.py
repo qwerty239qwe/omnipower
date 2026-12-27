@@ -94,6 +94,7 @@ class CorrelationDesign:
 
     effect_label = property(lambda self: "beta" if self.genetic else "correlation")
     genetic = property(lambda self: isinstance(self.x, Genotype))
+    linear = property(lambda self: self.x.linear)
     advice = "raise max_n if a larger study is realistic"
     exact = False
 
@@ -147,11 +148,11 @@ class CorrelationDesign:
                     f"the largest possible is {self.to_rho(np.sqrt(product)):.3f}")
 
     def to_r(self, rho):
-        """Correlation of the normals. Links from genotypes are ordinary correlations already."""
-        return np.asarray(rho, float) if self.genetic else latent(rho)
+        """Correlation of the normals. With linear regression, links are ordinary correlations already."""
+        return np.asarray(rho, float) if self.linear else latent(rho)
 
     def to_rho(self, r):
-        return r if self.genetic else rank(r)
+        return r if self.linear else rank(r)
 
     @cached_property
     def notes(self):
@@ -353,7 +354,7 @@ def correlation_design(x, y, *, rho=None, pairs=None, beta=None, betas=None, eff
         require(effect_scale, "with counts or missing values, say what the effect means:\n"
                 '  effect_scale="underlying": the link of the true abundances, before counting '
                 "noise or values too low to detect weaken it")
-    if genetic and y.counts and y.log_var is None:
+    if x.linear and y.counts and y.log_var is None:
         # A gamma would bend the line; beta is a slope on the log scale, so abundances are
         # log-normal here, with the same variance.
         y = copy(y)

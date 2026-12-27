@@ -7,6 +7,7 @@
 - Paired studies of yes/no data
 - Methylation and copy number
 - Relatives and mixed ancestry in genetic studies
+- Whether a polygenic score adds to age, sex or family history, and scores of rare variants
 - Several cell types at once
 
 If your analysis will adjust for something, you can't plan that part here. Talk to a statistician.
@@ -33,6 +34,9 @@ Leave such features out, or study more people. The result says so in a note when
 
 **Links found with other software.** Plans assume the p-values of [`spearman_p`](links.md#test-your-real-data-the-same-way).
 With the usual ones, 12% of such studies with 25 people reported something false, even without zeros.
+
+**Polygenic scores from heritability.** The [expected R²](scores.md#from-a-gwas) is a best case. For schizophrenia it was 11%, and 7%
+was found. That is the only published score we compared.
 
 **Very low counts and a tiny group.** With averages near 0.4 and 50 against 5 people, 19% of studies reported something false
 instead of 5%. The result says so in a note.
