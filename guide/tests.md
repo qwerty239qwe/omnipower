@@ -78,4 +78,5 @@ print(f"{study.estimate_power(n=50, simulations=200).power:.0%}")
 - **Pairs:** position 5 in `cases` and in `controls` is the same pair, and `cases` holds the changed half.
 - **Control arm:** each feature is a table of people x (before, after).
 - **Missing values:** your test sees NaN.
+- **Gene sets:** with `gene_sets`, return `{set name: p-value}`.
 - Your own test runs once per simulated study, so a slow one takes a while. A first look with `simulations=200` helps.

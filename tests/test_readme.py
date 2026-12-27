@@ -12,6 +12,8 @@ def test_examples_run():
     rng = np.random.default_rng(0)
     names = {"taxa_table": pd.DataFrame(rng.negative_binomial(2, .05, (30, 25))),
              "mets_table": pd.DataFrame(rng.lognormal(size=(30, 40))),
+             "gene_table": pd.DataFrame(rng.negative_binomial(2, .05, (30, 12)), columns=[
+                 "IFIT1", "ISG15", "MX1", "CDK1", "CCNB1", "MKI67", *"ABCDEF"]),
              "cell_table": rng.poisson(1, (200, 30)), "donor": np.repeat(np.arange(10), 20),
              "groups": ["case", "control"] * 15,
              "repeat_table": pd.DataFrame(rng.lognormal(size=(30, 40))),

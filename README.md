@@ -301,6 +301,19 @@ study.estimate_power(n=20, simulations=50)
 - **Fisher's power zigzags:** 31 cases can be enough while 32 are not. The formula checks nearby
   sizes and tells you; a simulated search may miss the smallest.
 
+## Pathways
+
+```python
+pathways = {"Interferon": ["IFIT1", "ISG15", "MX1"], "Cell cycle": ["CDK1", "CCNB1", "MKI67"]}  # e.g. from a GMT file
+study = op.plan_comparison(op.RNASeq.from_pilot(gene_table), gene_sets=pathways,
+                           changed_sets=["Interferon"], fold_change=1.3, changed_in_set=0.5)
+```
+
+Every person gets one score per pathway, the average z-score of its genes, and the scores are compared, much as with GSVA.
+It needs a pilot, because how far genes move together decides the power. We split real
+patients at random, so that nothing differed: simple tests that treat genes as independent still reported a
+pathway in 72% to 100% of the splits, this one in 1%.
+
 ## The same people twice
 
 Before and after treatment, tumour and normal tissue of one patient, or matched pairs:
@@ -477,6 +490,7 @@ There is no formula for layers with `missing` values, and none for `Microbiome`.
 - Simulated samples all have the same depth.
 - With `reliability` below 1 and a pilot, neighbours' links come out somewhat too weak, and a pilot's
   correlations may be too close for that much noise. A note says so. The links you specify are exact.
+- Plans for pathways are rough: typically 13 to 19 points off in real cohorts, even with 50 people in the pilot.
 - Plans for links assume the p-values of `omnipower.spearman_test`. Those of scipy and pandas are too small far
   out: with 25 people and 268 x 266 unrelated features, 12% of studies reported something false instead of 5%,
   and all of them when 80% of the values were zero.

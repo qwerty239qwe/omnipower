@@ -20,7 +20,6 @@ discovery is found again; some discoveries are false or exaggerated, as in publi
 Common features are picked, and zeros in metabolites filled in, on the whole cohort beforehand.
 """
 
-import csv
 import sys
 from pathlib import Path
 
@@ -30,27 +29,11 @@ import pandas as pd
 import omnipower as op
 from omnipower.group_tests import fisher, t_test
 from omnipower.simulation import reject
+from recount import recount
 from record import recorder
 
 folder, kind = Path(sys.argv[1]), sys.argv[2]
 PILOTS, STUDIES, SIMULATIONS = 5, 150, 100
-
-
-def genes():
-    def read(name):
-        return pd.read_csv(folder / f"sra.{name}.{folder.name}.MD.gz", sep="\t",
-                           quoting=csv.QUOTE_NONE, low_memory=False).set_index("external_id")
-    info, qc = read("sra"), read("recount_qc")
-    sums = pd.read_csv(folder / f"sra.gene_sums.{folder.name}.G026.gz", sep="\t", comment="#",
-                       index_col=0).T
-    assert sums.index.is_unique and set(sums.index) == set(info.index)
-    reads = sums.div(qc["star.average_mapped_length"].loc[sums.index], axis=0).round()
-    info = info.loc[sums.index]
-    reads, info = reads.groupby(info.sample_acc).sum(), info.groupby("sample_acc").first()
-    what = info.sample_attributes.str.lower()
-    ill = what.str.contains("psoriasis_skin") | what.str.contains("diagnosis;;cd")
-    well = what.str.contains("normal_skin") | what.str.contains("diagnosis;;not ibd")
-    return reads, ill, well, 10
 
 
 def cohort(name):
@@ -62,7 +45,7 @@ def cohort(name):
             group.isin(["Healthy", "Control"]), None)
 
 
-table, ill, well, least = genes() if kind == "genes" else cohort(
+table, ill, well, least = recount(folder) if kind == "genes" else cohort(
     "mtb.tsv" if kind == "mets" else "genera.counts.tsv")
 depth = table.sum(axis=1).to_numpy(float)
 scale = depth / depth.mean()

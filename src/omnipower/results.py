@@ -133,7 +133,7 @@ class Result:
                 continue
             ci = f" (95% CI {c.power_ci[0]:.1%} to {c.power_ci[1]:.1%})" if c.power_ci else ""
             lines.append(f"  {label}: {c.power:.1%}{ci}, {c.n_targets} "
-                         + ("changed feature(s)" if groups else "link(s)" if cutoff is None else "true association(s)"))
+                         + (f"changed {self.design.noun if self.design else 'feature'}(s)" if groups else "link(s)" if cutoff is None else "true association(s)"))
         if self.power_range:
             line = "  doubt from the pilot: power could be {:.0%} to {:.0%}".format(*self.power_range)
             if self.n_range:

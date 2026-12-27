@@ -66,6 +66,21 @@ people from real cohorts, and checked how often the truth in the whole cohort wa
 - Empty cells: 80% was out of reach there, so nobody knows the n really needed.
 - **Among people who were not in the pilot**, a harder test, the truth was inside 83% of the time for power and 84% for n.
 
+## Pathways
+
+We planned [pathway analyses](pathways.md) from pilots of two real cohorts, then ran them on the other patients. In 8 of 150
+Reactome pathways, half of the genes were lowered 1.3-fold. Studies had 20 against 20 people:
+
+| Data | People in the pilot | Pilots | Planned | Real | Typically off by | Truth inside the range |
+|---|---:|---:|---:|---:|---:|---:|
+| Psoriasis | 20 | 27 | 74% | 75% | 14 points | 78% |
+| Psoriasis | 50 | 24 | 75% | 80% | 13 points | 83% |
+| Childhood Crohn's | 20 | 27 | 44% | 31% | 19 points | 78% |
+| Childhood Crohn's | 50 | 23 | 39% | 36% | 17 points | 70% |
+
+So plans for pathways are much rougher than for single genes. On average they were close, except in Crohn's with 20 people, where
+a few extreme patients matter and small pilots tend to miss them.
+
 ## Effects from discoveries
 
 Here nobody knows the truth. We took the effects that one part of a cohort discovered, and looked for them again in another

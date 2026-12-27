@@ -164,6 +164,7 @@ def _any_finding(design, n, alpha):
 def formula_power(design, n, cutoffs):
     m = design.family_size
     groups = isinstance(design, ComparisonDesign)
+    require(not groups or design.sets is None, 'no formula for gene sets; use method="simulation"')
     require(not any(np.any(getattr(v, "missing", 0)) for v in
                     ([design.data] if groups else [design.x, design.y])),
             'no formula for layers with missing values; use method="simulation"')

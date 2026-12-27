@@ -24,7 +24,7 @@ THREADS_FROM = 20_000  # see _work; in smaller studies threads cost more than th
 def _work(design, n):
     """Size of one simulated study: values measured, and tests if they are of pairs."""
     if isinstance(design, ComparisonDesign):
-        return design.family_size * (n + design.controls(n)) * (2 if design.control_arm else 1)
+        return design.data.n_features * (n + design.controls(n)) * (2 if design.control_arm else 1)
     return n * (design.x.n_features + design.y.n_features) + design.family_size
 
 

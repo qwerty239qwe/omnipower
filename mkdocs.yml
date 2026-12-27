@@ -43,6 +43,7 @@ nav:
   - Study types:
       - Two groups: groups.md
       - Before and after: before-after.md
+      - Pathways: pathways.md
       - Links between omics: links.md
       - Genetic variants: variants.md
       - Polygenic scores: scores.md

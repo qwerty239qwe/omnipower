@@ -18,6 +18,9 @@ If your analysis will adjust for something, you can't plan that part here. Talk 
 predictions were up to 8 points too high on average. The result shows [how far off it could be](pilots.md#how-sure-is-a-small-pilot),
 but not for links, yes/no data and `cohens_d`.
 
+**Pathways.** A single plan was typically [13 to 19 points off](accuracy.md#pathways), even with 50 people in the pilot. Read the
+range, not just the number.
+
 **The number of links.** Plans for links depend heavily on `partners` and `partner_fraction`, which nobody knows. Try several.
 
 **Links found with other software.** Plans assume the p-values of [`spearman_test`](links.md#test-your-real-data-the-same-way).

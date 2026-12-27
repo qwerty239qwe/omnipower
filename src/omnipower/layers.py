@@ -4,6 +4,7 @@ from copy import copy
 from numbers import Integral
 
 import numpy as np
+from scipy.linalg import solve_triangular
 from scipy.special import ndtr, ndtri, stdtrit
 from scipy.stats import gamma, poisson
 
@@ -24,6 +25,18 @@ def _counting_noise(counts):
     return np.where(counts > 1000, 1 / np.maximum(counts, 1), np.interp(counts, means, noise))
 
 
+def _redraw(f, df, rng):
+    """Another table like f, people x features, that could be behind the same pilot.
+
+    Covariances f.T @ f follow an inverse Wishart law, so that for any weighted sum of features
+    the variance is that of f times df / chi-squared(df).
+    """
+    m = len(f)
+    half = np.tril(rng.standard_normal((m, m)), -1)
+    half[np.diag_indices(m)] = np.sqrt(rng.chisquare(df + m - 1 - np.arange(m)))
+    return np.sqrt(df) * solve_triangular(half, f, lower=True)
+
+
 class _Layer:
     """Features sharing a distribution. Parameters are scalars or one per feature.
 
@@ -35,6 +48,7 @@ class _Layer:
     linear = False      # Genotype, PolygenicScore: tested by regression, not by ranks
     factor = None   # from a pilot: (F, shrink), see pilot.correlation_factor
     pilot = None    # from a pilot: (variances, their df, prior df, typical variance)
+    residuals = None    # from a pilot: its people, on the scale of the test, each feature with length 1
     doubt = 0.0     # from a pilot: see pilot.level_error
     between = within = None     # from a pilot of people measured twice, see learn_pairs
     noise = 0.0     # part of the pilot's variances that sample() adds by itself
@@ -90,6 +104,7 @@ class _Layer:
         from . import pilot
         prior = variance_prior(variance, df) if len(variance) > 1 else (0.0, 0.0)
         self.pilot = variance, df, *prior
+        self.residuals = residuals / np.sqrt((residuals**2).sum(0))
         self.doubt = pilot.level_error(residuals, index)
 
     def learn_pairs(self, values, pairs, ids, scale):
@@ -131,16 +146,34 @@ class _Layer:
                         / rng.chisquare(prior + df, self.n_features))
         return self._varying(variance)
 
+    def redrawn_together(self, rng):
+        """The same for sums over many features: those that vary together are misjudged together,
+        so this redraws all variances and correlations at once. rng None: as the pilot has them.
+
+        Unlike factor, this keeps how extreme each person is, and does not pull correlations to
+        zero. Both are right for a single pair, but would make every sum vary too little.
+        """
+        variance, df, prior, typical = self.pilot
+        f = self.residuals if rng is None else _redraw(self.residuals, df, rng)
+        size = (f**2).sum(0)
+        moderated = typical if np.isinf(prior) else (prior * typical + df * variance) / (prior + df)
+        layer = self._varying(moderated * size)
+        layer.factor = f / np.sqrt(size), 0.0
+        return layer
+
     def _varying(self, variance):
         layer = copy(self)
         layer.set_variance(variance) if self.between is None else layer._set_parts(variance)
         return layer
 
+    def limit(self, sign):
+        return np.exp(sign * stdtrit(self.pilot[1], 0.975) * self.doubt)
+
     def at_limit(self, sign):
         """This layer if everything varies more (sign = 1) or less (-1) than in the pilot, by as
         much as the pilot leaves open: its people may all be more alike than most, or less."""
         variance, df, prior, typical = self.pilot
-        factor = np.exp(sign * stdtrit(df, 0.975) * self.doubt)
+        factor = self.limit(sign)
         layer = self._varying(variance * factor)
         layer.pilot = variance * factor, df, prior, typical * factor
         return layer

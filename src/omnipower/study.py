@@ -72,6 +72,13 @@ def plan_comparison(data, **options):
 
     changed_fraction  with one number: share of the features that differ (0.05); ignored
                       if there is one feature, which always differs
+    gene_sets         test pathways instead, {name: list of feature IDs}. Each person gets one
+                      score per set, the mean z-score of its features, and the t-test compares
+                      those. Needs a pilot. The effect is that of a single feature
+    changed_sets      with gene_sets: names of the sets that differ; [] means none. Without it,
+                      changed_fraction of the sets are drawn at random
+    changed_in_set    share of the features in a changed set that differ, all in the same
+                      direction (0.5). Other sets that share them count as different too
     ratio             controls per case (1)
     n_controls        or a fixed number of controls you already have
     paired            True for before and after, tumour and normal tissue of one person, or
@@ -89,7 +96,7 @@ def plan_comparison(data, **options):
     dropout           share of recruited participants without usable data (0)
     test              your own analysis: f(cases, controls) -> {feature: p-value}, where
                       both are dicts of feature ID to values; with control_arm, to a table of
-                      people x (before, after)
+                      people x (before, after). With gene_sets return {set name: p-value}
 
     n is the number of usable cases, or pairs. cohens_d is always in SDs between people, not
     SDs of the change. The built-in test is a t-test on the values, or
@@ -255,7 +262,7 @@ class Study:
         why = None
         if not groups or design.data.pilot is None:
             why = "only for groups or pairs planned from a pilot of amounts or counts"
-        elif design.effect_name == "cohens_d" and not design.paired:
+        elif design.effect_name == "cohens_d" and not design.paired and design.sets is None:
             why = "cohens_d is in SDs, so power does not depend on how large those are"
         if why:
             return replace(result, unavailable=result.unavailable | {"power_range": why})

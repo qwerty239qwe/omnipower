@@ -1,6 +1,7 @@
 """A study of cases against controls, or of the same people twice."""
 
 from collections.abc import Mapping
+from copy import copy
 from dataclasses import dataclass, replace
 from functools import cached_property
 from itertools import count
@@ -10,6 +11,7 @@ from typing import Any
 
 import numpy as np
 
+from .gene_sets import GeneSets, read_gene_sets
 from .group_tests import fisher, paired_t_test, t_test
 from .layers import Binary, Genotype, require
 from .questions import check_analysis, check_layer, correction_name, read_p_values
@@ -36,18 +38,21 @@ class ComparisonDesign:
     paired: bool
     control_arm: bool                   # paired: compare changes with those of untreated people
     given_within: np.ndarray | None     # paired, and not from a pilot of pairs
+    sets: GeneSets | None = None        # test these, not single features
 
     within = property(lambda self: self._within(self.data))
     max_size = property(lambda self: 5.0 if self.effect_name == "cohens_d" else float(np.log(100)))
     effect_name = property(lambda self: self.data.effect_name)
     effect_label = property(lambda self: self.effect_name.replace("_", " "))
-    family_size = property(lambda self: len(self.ids))
+    tested_ids = property(lambda self: self.ids if self.sets is None else self.sets.names)
+    noun = property(lambda self: "feature" if self.sets is None else "gene set")
+    family_size = property(lambda self: len(self.tested_ids))
     has_effect = property(lambda self: self.effect is not None or self.named is not None)
     exact = property(lambda self: isinstance(self.data, Binary) and self.test is None)
 
     def __str__(self):
         kind = "changes in two arms" if self.control_arm else "pairs" if self.paired else "cases against controls"
-        return f"{kind}, {self.family_size} feature(s), {self.n_changed} changed"
+        return f"{kind}, {self.family_size} {self.noun}(s), {self.n_changed} changed"
 
     def _within(self, data):
         """Correlation between a person's two values. Given ones are about people: what the cells
@@ -61,7 +66,11 @@ class ComparisonDesign:
 
     def at_limit(self, sign):
         """This study if everything varies more (1) or less (-1), see the layer's at_limit."""
-        return replace(self, data=self.data.at_limit(sign))
+        sets = None if self.sets is None else replace(self.sets, settled=True)
+        if sets and self.effect_name == "cohens_d" and not self.paired:
+            # In SDs of a gene, so its spread changes nothing; that of a set's score does.
+            return replace(self, sets=sets, effect=self.effect / np.sqrt(self.data.limit(sign)))
+        return replace(self, sets=sets, data=self.data.at_limit(sign))
 
     @property
     def min_n(self):
@@ -87,6 +96,8 @@ class ComparisonDesign:
     @property
     def notes(self):
         notes = () if self.data.note is None else (self.data.note,)
+        if self.sets is not None:
+            notes += self.sets.notes
         if self.given_within is None or not self.data.counts:
             return notes
         return notes + ("within_person is the correlation of true abundances, before counting noise; "
@@ -99,6 +110,8 @@ class ComparisonDesign:
         if self.exact:
             return "Fisher's exact test"
         name = "limma's moderated t-test" if self.moderate else "t-test"
+        if self.sets is not None:
+            name += " on each person's gene set scores"
         return f"{name} on changes" if self.control_arm else (
             f"paired {name}" if self.paired else name)
 
@@ -113,7 +126,10 @@ class ComparisonDesign:
         return dict(question="comparison", data=self.data.describe(), effect=self.effect,
                     effects=None if self.named is None else {self.ids[i]: v for i, v in self.named.items()},
                     changed_features=self.n_changed, ratio=self.ratio, n_controls=self.n_controls,
-                    dropout=self.dropout, control_arm=self.control_arm, within_person=self.given_within)
+                    dropout=self.dropout, control_arm=self.control_arm, within_person=self.given_within) | (
+            {} if self.sets is None else dict(
+                gene_sets=self.sets.names, changed_in_set=self.sets.part,
+                changed_sets=None if self.sets.changed is None else [self.sets.names[i] for i in self.sets.changed]))
 
     def n_targets(self, cutoff=None):
         return self.n_changed
@@ -145,15 +161,21 @@ class ComparisonDesign:
         return self.max_size
 
     def draw(self, n, data_rng, effect_rng, count_rng):
-        """One simulated study: cases, controls, and per feature: is it null, its effect,
+        """One simulated study: cases, controls, and per feature or gene set: is it null, its effect,
         and does the user want it found."""
-        effect = np.full(self.family_size, self.data.no_effect)
-        if self.named is not None:
+        effect = np.full(self.data.n_features, self.data.no_effect)
+        if self.sets is not None:
+            sets, features = self.sets.pick(self.n_changed, effect_rng)
+            if len(features):
+                effect[features] = self.effect
+        elif self.named is not None:
             effect[list(self.named)] = list(self.named.values())
         else:       # which features change is unknown, so power averages over them
             effect[effect_rng.choice(len(effect), self.n_changed, replace=False)] = self.effect
         changed = effect != self.data.no_effect
-        data = self.data.redrawn(effect_rng)
+        truth = (~changed, effect, changed) if self.sets is None else self.sets.truth(sets, changed)
+        data = self.data.redrawn(effect_rng) if self.sets is None else self.data.redrawn_together(
+            None if self.sets.settled else effect_rng)
         if self.paired:
             within = self._within(data)
             after, before = data.draw_pairs(n, data_rng, count_rng, effect, within)
@@ -161,20 +183,22 @@ class ComparisonDesign:
                 later, sooner = data.draw_pairs(self.controls(n), data_rng, count_rng,
                                                 data.no_effect, within)
                 after, before = np.stack([before, after]), np.stack([sooner, later])
-            return after, before, ~changed, effect, changed
+            return after, before, *truth
         cases = data.draw(n, data_rng, count_rng, effect)
         controls = data.draw(self.controls(n), data_rng, count_rng, self.data.no_effect)
-        return cases, controls, ~changed, effect, changed
+        return cases, controls, *truth
 
     def p_values(self, cases, controls):
         """cases and controls: people x features, or with a control arm visits x people x
         features, the earlier visit first."""
         if self.test is not None:
             return read_p_values(self.test(dict(zip(self.ids, cases.T)),
-                                           dict(zip(self.ids, controls.T))), self.ids, "feature")
+                                           dict(zip(self.ids, controls.T))), self.tested_ids, self.noun)
         if self.exact:
             return fisher(cases, controls)
         cases, controls = map(self.data.for_test, self.data.fill(cases, controls))
+        if self.sets is not None:
+            cases, controls = self.sets.scores(cases, controls)
         if self.control_arm:
             cases, controls = cases[1] - cases[0], controls[1] - controls[0]
         test = paired_t_test if self.paired and not self.control_arm else t_test
@@ -193,7 +217,7 @@ def _size(value, name):
 
 def comparison_design(data, *, cohens_d=None, cohens_ds=None, fold_change=None,
                       fold_changes=None, odds_ratio=None, odds_ratios=None, changed_fraction=None,
-                      ratio=None, n_controls=None, alpha=0.05, correction="bh", dropout=0.0,
+                      gene_sets=None, changed_sets=None, changed_in_set=None, ratio=None, n_controls=None, alpha=0.05, correction="bh", dropout=0.0,
                       test=None, paired=False, control_arm=False, within_person=None):
     """Validate the arguments of plan_comparison."""
     check_layer(data)
@@ -211,7 +235,19 @@ def comparison_design(data, *, cohens_d=None, cohens_ds=None, fold_change=None,
                                  'from_pilot(..., control="healthy")')
 
     ids = data.ids or tuple(f"F{i + 1}" for i in range(data.n_features))
-    effect, named = given.get(one), given.get(several)
+    effect, named, sets = given.get(one), given.get(several), None
+    if gene_sets is None:
+        require(changed_sets is None and changed_in_set is None, "changed_sets and changed_in_set need gene_sets")
+    else:
+        require(not isinstance(data, Binary), "gene_sets does not work with Binary data")
+        require(named is None, f"with gene_sets, use {one} and say which sets change with changed_sets")
+        require(data.factor is not None, "gene_sets needs data from a pilot, e.g. RNASeq.from_pilot(...): genes of a set "
+                                         "rise and fall together, and without knowing how much, power looks far too high")
+        require(changed_sets is None or changed_fraction is None, "give changed_sets or changed_fraction, not both")
+        sets = read_gene_sets(gene_sets, changed_sets, changed_in_set, ids)
+        data = copy(data)
+        data.doubt = sets.doubt(data)
+    tested = ids if sets is None else sets.names
     require(not isinstance(effect, Mapping), f"for a dict of features use {several}")
     require(named is None or changed_fraction is None,
             f"changed_fraction only applies to {one}; {several} already names the features")
@@ -223,14 +259,20 @@ def comparison_design(data, *, cohens_d=None, cohens_ds=None, fold_change=None,
         require(len({str(k) for k in named}) == len(named), f"{several} lists a feature twice")
         named = {index[str(k)]: _size(v, several) for k, v in named.items()}
         n_changed = len(named)
+    elif sets is not None and sets.changed is not None:
+        n_changed = len(sets.changed)
+        if n_changed:
+            effect = None if effect is None else _size(effect, one)
+        else:
+            effect, named = None, {}        # a study with no differences
     else:
         effect = None if effect is None else _size(effect, one)
         fraction = 0.05 if changed_fraction is None else changed_fraction
         require(isinstance(fraction, Real) and 0 < fraction <= 1, "changed_fraction must be above 0 and at most 1")
-        n_changed = 1 if len(ids) == 1 else round(fraction * len(ids))
-        require(n_changed, f"changed_fraction={fraction} of {len(ids)} features rounds to no "
-                           f"changed features; increase it, or use {several}={{}} for a study "
-                           "with no differences")
+        n_changed = 1 if len(tested) == 1 else round(fraction * len(tested))
+        what, none = ("features", f"{several}={{}}") if sets is None else ("gene sets", "changed_sets=[]")
+        require(n_changed, f"changed_fraction={fraction} of {len(tested)} {what} rounds to no changed {what}; "
+                           f"increase it, or use {none} for a study with no differences")
 
     require(paired or not control_arm, "control_arm is for before and after studies: add paired=True")
     require(paired or within_person is None, "within_person is for paired=True")
@@ -261,4 +303,4 @@ def comparison_design(data, *, cohens_d=None, cohens_ds=None, fold_change=None,
             "ratio, the controls per case, must be between 0.01 and 100")
     return ComparisonDesign(data, ids, effect, named, n_changed, float(ratio),
                             None if n_controls is None else int(n_controls), alpha, correction,
-                            dropout, test, bool(paired), bool(control_arm), within_person)
+                            dropout, test, bool(paired), bool(control_arm), within_person, sets)

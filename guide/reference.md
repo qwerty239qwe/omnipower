@@ -18,6 +18,9 @@ In Python, `help(op.plan_comparison)` shows the same.
 | `odds_ratio` | | For `Binary` |
 | `cohens_ds`, `fold_changes`, `odds_ratios` | | The same for named features: `{"IL6": 1.5}`. `{}` means nothing differs |
 | `changed_fraction` | 0.05 | Share of the features that differ. Only with one effect for all |
+| `gene_sets` | | Test these instead of single features: `{"Pathway": ["TP53", ...]}`. Needs a pilot. See [Pathways](pathways.md) |
+| `changed_sets` | | With `gene_sets`: names of those that change. `[]` means none. Left out: `changed_fraction` of them, at random |
+| `changed_in_set` | 0.5 | With `gene_sets`: share of the genes in a changed set that change |
 | `ratio` | 1 | Controls per case |
 | `n_controls` | | Or a fixed number of controls |
 | `paired` | `False` | The same people twice, or matched pairs |
@@ -26,7 +29,7 @@ In Python, `help(op.plan_comparison)` shows the same.
 | `alpha` | 0.05 | Error rate that the correction controls |
 | `correction` | `"bh"` | `"bh"`, `"by"`, `"bonferroni"`, `"holm"`, `None` or a function |
 | `dropout` | 0 | Share of people recruited who end up without usable data |
-| `test` | | Your own: `f(cases, controls)` returns `{feature: p-value}` |
+| `test` | | Your own: `f(cases, controls)` returns `{feature: p-value}`, or `{gene set: p-value}` |
 
 Features without names are called F1, F2 and so on.
 
