@@ -6,6 +6,7 @@ from scipy.stats import binom, nbinom, nct, norm, t
 from .comparison import FISHER_LIMIT, ComparisonDesign
 from .group_tests import fisher_power
 from .layers import Counts, LogNormal, require
+from .link_tests import weakest_rho
 from .questions import meets, rank
 from .results import CutoffResult, Result
 
@@ -13,8 +14,7 @@ from .results import CutoffResult, Result
 def spearman_power(rho_s, n, alpha):
     """Power of one two-sided test. Fisher z, with variance (1 + rho**2 / 2) / (n - 3)."""
     rho_s = np.clip(rho_s, -1 + 1e-12, 1 - 1e-12)
-    critical = t.isf(alpha / 2, n - 2)
-    z = np.arctanh(critical / np.sqrt(n - 2 + critical**2))
+    z = np.arctanh(weakest_rho(alpha, n))
     se = np.sqrt((1 + rho_s**2 / 2) / (n - 3))
     centre = np.arctanh(rho_s)
     return norm.sf((z - centre) / se) + norm.cdf((-z - centre) / se)

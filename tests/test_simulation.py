@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 import scipy.stats
 
+from omnipower import spearman_p
 from omnipower.layers import LogNormal, Normal
 from omnipower.questions import correlation_design
 from omnipower.simulation import _interval, draw, reject, spearman
@@ -28,9 +29,15 @@ def reference():
     return x, y, design, expected[:, 0], expected[:, 1]
 
 
+def ours(p, n):
+    """Our p-values for the correlations behind R's, which come from a t-test (exact=FALSE)."""
+    t = scipy.stats.t.isf(p / 2, n - 2)
+    return spearman_p(t / np.sqrt(n - 2 + t**2), n)
+
+
 def test_matches_r_by_pair_id(reference):
     x, y, design, p, _ = reference
-    assert np.allclose(spearman(x, y, design.tested), p, rtol=1e-10)
+    assert np.allclose(spearman(x, y, design.tested), ours(p, len(x)), rtol=1e-10)
 
 
 def test_bh_matches_r(reference):
@@ -43,7 +50,7 @@ def test_bh_matches_r(reference):
 def test_subset_is_aligned(reference):
     x, y, design, p, _ = reference
     tested = (np.array([5, 0]), np.array([7, 1]))
-    assert np.allclose(spearman(x, y, tested), p.reshape(12, 10)[tested])
+    assert np.allclose(spearman(x, y, tested), ours(p, len(x)).reshape(12, 10)[tested])
 
 
 def test_perfect_ranks_have_the_permutation_floor():

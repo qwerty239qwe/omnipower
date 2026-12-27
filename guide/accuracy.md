@@ -5,7 +5,7 @@ omnipower had predicted.
 
 ![Predicted power against the share really found. Most points lie close to the diagonal; five discoveries lie far below it.](img/accuracy.svg)
 
-- **When the true effect is known, predictions are close.** Over 98 comparisons they were off by 3.1 points on average. 80%
+- **When the true effect is known, predictions are close.** Over 98 comparisons they were off by 3.1 points on average. 79%
   were within 5 points and 97% within 10. The worst was 19 points.
 - **When the effect comes from a study that discovered it, plans can be far too hopeful**, by about 40 points at worst.
 - **One small pilot can be well off.** The range that a plan shows for it held the truth 86% of the time.
@@ -104,10 +104,19 @@ were very rare (1 in 1,000).
 
 ## False findings
 
-At a limit of 5%, simulated studies stayed close to it, with two exceptions that belong to the usual tests:
+At a limit of 5%, simulated studies stayed close to it, except with 30% of values too low to detect: 6.1%.
 
-- **Links with 25 people:** 7.9% of findings were false. It gets worse with large panels.
-- **30% of values too low to detect:** 6.1%.
+For links we also used two real gut cohorts, with microbes and metabolites from different people, so that every link found is
+false. This is the share of studies that reported one:
+
+| People | Yachida: usual p-values | omnipower | Franzosa: usual p-values | omnipower |
+|---:|---:|---:|---:|---:|
+| 10 | 30% | **7%** | 76% | **0%** |
+| 15 | 14% | **5%** | 21% | **5%** |
+| 25 | 11% | **5%** | 16% | **6%** |
+| 50 | 8% | **5%** | 8% | **4%** |
+
+These features have few zeros. [With many, it still goes wrong](limits.md#where-to-be-careful).
 
 The result shows the rate it sees, and a note warns you when it is clearly too high.
 

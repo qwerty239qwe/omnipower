@@ -117,6 +117,11 @@ Every layer can come from a pilot instead: `from_pilot(table, ...)`.
 | `Binary` | `groups`, `control` |
 | `Genotype` | None |
 
+## spearman_p
+
+`op.spearman_p(rho, n)` gives two-sided p-values for Spearman correlations between `n` people, at least 10. Plans use the
+same ones. See [Test your real data the same way](links.md#test-your-real-data-the-same-way).
+
 ## shrink_effects
 
 `op.shrink_effects(p_values=..., cutoff=..., fold_changes=...)` corrects effects that were picked for being

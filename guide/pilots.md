@@ -93,7 +93,7 @@ print(f"{study.estimate_power(n=80, simulations=200).power:.0%}")
 ```
 
 ```text
-82%
+80%
 ```
 
 Features of a pilot move together, so a real link brings weaker ones along. If IL6 goes with a metabolite and TNF follows

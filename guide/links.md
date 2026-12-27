@@ -15,9 +15,9 @@ print(study.estimate_sample_size(method="formula"))
 ```
 
 ```text
-n = 48 with both measurements
+n = 49 with both measurements
   effect: rho = 0.4
-  power: 80.1%, 1 link(s)
+  power: 80.7%, 1 link(s)
   1 test(s), correction: bh, alpha 0.05; assumes no assay noise
   method: formula
 ```
@@ -39,8 +39,8 @@ for result in curve.results:
 ```
 
 ```text
-50 46%
-75 80%
+50 42%
+75 79%
 100 94%
 ```
 
@@ -60,9 +60,9 @@ for partners in (1, 5, 20):
 ```
 
 ```text
-1 55%
-5 63%
-20 79%
+1 53%
+5 62%
+20 78%
 ```
 
 Nobody knows `partners` beforehand. It is an assumption, like `rho`:
@@ -107,8 +107,8 @@ for scale in ("underlying", "observed"):
 ```
 
 ```text
-underlying 102
-observed 48
+underlying 103
+observed 49
 ```
 
 - **`"underlying"`**: the real link is 0.4, and noise hides part of it.
@@ -126,8 +126,32 @@ print(f"{study.estimate_power(n=100, simulations=200).power:.0%}")
 ```
 
 ```text
-93%
+92%
 ```
+
+## Test your real data the same way
+
+The usual p-values for Spearman correlations (scipy, pandas) are too small when they are very small, which is where large
+panels need them. With 25 people, a p of 1 in a million turns up 2.5 times as often as it says. omnipower plans with
+corrected ones, so use them for the analysis too:
+
+```python
+from scipy.stats import false_discovery_control
+
+rho = [0.30, 0.60, 0.85]        # from scipy, pandas or R
+p = op.spearman_p(rho, n=25)
+print([f"{v:.2g}" for v in p])
+print(false_discovery_control(p) < 0.05)
+```
+
+```text
+['0.15', '0.002', '2.7e-07']
+[False  True  True]
+```
+
+!!! warning "Leave out features that are mostly zeros"
+    No p-value here is right when many people share the same value. Drop features where more than about 30% do, or
+    look at [what goes wrong](limits.md#where-to-be-careful).
 
 !!! warning "A link is not a cause"
     Diet, age, batch or cell mix can link two layers without a direct connection. More people won't fix that.

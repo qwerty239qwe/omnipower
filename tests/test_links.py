@@ -24,7 +24,7 @@ def test_old_answers_are_unchanged():
         plan_correlation(a, b, pairs={("X1", "Y2"): .6, ("X3", "Y1"): -.4}, correction="holm")]
     got = [s.estimate_power(40, simulations=50, seed=4) for s in studies]
     assert [(r.power, r.fdr, r.fwer) for r in got] == pytest.approx(
-        np.array([(.17, .07, .08), (.09, .1, .14), (.23, .08, .08)]))
+        np.array([(.16, .03, .04), (.2 / 3, .25 / 3, .1), (.18, .02, .02)]))
 
 
 @pytest.mark.parametrize("sizes", [(1, 20), (20, 1)])
@@ -107,7 +107,7 @@ def test_old_pilot_and_count_answers_are_unchanged():
                               partner_fraction=.3)
     got = [s.estimate_power(50, simulations=200, seed=4) for s in (pilot, counts)]
     assert [(g.power, g.fdr) for g in got] == pytest.approx(
-        np.array([(.9061111111111111, .06733812021312022), (.8733333333333333, .0555)]))
+        np.array([(.8988888888888888, .06122736985236986), (.8633333333333333, .04566666666666666)]))
     found = plan_correlation(Normal(), Normal(features=5)).estimate_detectable_effect(
         40, simulations=200)
     assert (found.effect, found.power) == pytest.approx((.53462109375, .805))

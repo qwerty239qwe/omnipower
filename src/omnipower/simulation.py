@@ -3,7 +3,6 @@
 import os
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
-from math import lgamma, log
 
 import numpy as np
 from scipy import stats
@@ -11,6 +10,7 @@ from scipy.special import stdtr, stdtrit
 
 from .comparison import ComparisonDesign
 from .layers import require
+from .link_tests import rank_p
 from .population import products
 from .questions import meets, read_p_values, valid_p
 from .results import CutoffResult, Result
@@ -59,25 +59,27 @@ def _unit(v):
 
 def pearson(x, y, tested, cap=1.0, corrected=False):
     """The same as the test of the slope in a linear regression of y on x. See spearman."""
-    return _correlation_p(_unit(x), _unit(y), tested, cap, corrected)
+    def p_value(r, n):
+        r = np.clip(r, -1 + 1e-15, 1 - 1e-15)
+        return 2 * stdtr(n - 2, -np.abs(r) * np.sqrt((n - 2) / (1 - r**2)))
+
+    return _correlation_p(_unit(x), _unit(y), tested, cap, corrected, p_value)
 
 
 def spearman(x, y, tested, cap=1.0, corrected=False):
-    """Two-sided Spearman p-values by the t approximation, as scipy and R's exact=FALSE.
+    """Two-sided Spearman p-values. See link_tests.spearman_p.
 
     tested: x indices, y indices; None for every pair, x by x.
     cap: report p-values above this as 1, which saves computing them.
     corrected: do so for all that no correction of ours could accept at alpha = cap.
     """
-    # A perfect match gives p = 0; no ordering of n is rarer than 2 / n!.
-    return _correlation_p(_unit_ranks(x), _unit_ranks(y), tested, cap, corrected,
-                          np.exp(log(2) - lgamma(len(x) + 1)))
+    return _correlation_p(_unit_ranks(x), _unit_ranks(y), tested, cap, corrected, rank_p)
 
 
-def _correlation_p(x, y, tested, cap, corrected, least=0.0):
+def _correlation_p(x, y, tested, cap, corrected, p_value):
     n = len(x)
 
-    def enough(p):      # the weakest correlation with this p-value
+    def enough(p):      # the weakest correlation with this p-value; ranks need a stronger one
         t = -stdtrit(n - 2, p / 2)
         return t / np.sqrt(n - 2 + t**2) - 1e-9
 
@@ -88,8 +90,7 @@ def _correlation_p(x, y, tested, cap, corrected, least=0.0):
     if corrected and len(keep):
         # If k are below alpha, BH accepts at most those below alpha * k / tests, others fewer.
         keep = keep[np.abs(r[keep]) >= enough(cap * len(keep) / len(r))]
-    r = np.clip(r[keep], -1 + 1e-15, 1 - 1e-15)
-    p[keep] = np.maximum(2 * stdtr(n - 2, -np.abs(r) * np.sqrt((n - 2) / (1 - r**2))), least)
+    p[keep] = p_value(r[keep], n)
     return p
 
 

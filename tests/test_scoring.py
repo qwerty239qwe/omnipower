@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 import scipy.stats
 
+from omnipower import spearman_p
 from omnipower.layers import Normal
 from omnipower.questions import correlation_design
 from omnipower.simulation import draw, reject, run_test, score
@@ -58,7 +59,8 @@ def test_no_discoveries():
 
 
 def by_scipy(x, y, pairs):
-    return {(a, b): scipy.stats.spearmanr(x[a], y[b]).pvalue for a, b in reversed(pairs)}
+    return {(a, b): spearman_p(scipy.stats.spearmanr(x[a], y[b]).statistic, len(x[a]))
+            for a, b in reversed(pairs)}
 
 
 def data(test=None):
