@@ -116,7 +116,14 @@ false. This is the share of studies that reported one:
 | 25 | 11% | **5%** | 16% | **6%** |
 | 50 | 8% | **5%** | 8% | **4%** |
 
-These features have few zeros. [With many, it still goes wrong](limits.md#where-to-be-careful).
+These microbes have no zeros. In simulated panels of 268 x 266 features with many, the usual p-values fail badly:
+
+| Values that are zero | 25 people: usual p-values | omnipower | 50 people: usual p-values | omnipower |
+|---|---:|---:|---:|---:|
+| 20% | 16% | **4%** | 12% | **5%** |
+| 40% | 28% | **2%** | 10% | **3%** |
+| 50% | 32% | **4%** | 15% | **5%** |
+| 80% | 100% | **1%** | 95% | **5%** |
 
 The result shows the rate it sees, and a note warns you when it is clearly too high.
 

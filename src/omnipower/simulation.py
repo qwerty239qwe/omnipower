@@ -59,7 +59,7 @@ def _unit(v):
 
 def pearson(x, y, tested, cap=1.0, corrected=False):
     """The same as the test of the slope in a linear regression of y on x. See spearman."""
-    def p_value(r, n):
+    def p_value(r, n, pairs):
         r = np.clip(r, -1 + 1e-15, 1 - 1e-15)
         return 2 * stdtr(n - 2, -np.abs(r) * np.sqrt((n - 2) / (1 - r**2)))
 
@@ -73,7 +73,32 @@ def spearman(x, y, tested, cap=1.0, corrected=False):
     cap: report p-values above this as 1, which saves computing them.
     corrected: do so for all that no correction of ours could accept at alpha = cap.
     """
-    return _correlation_p(_unit_ranks(x), _unit_ranks(y), tested, cap, corrected, rank_p)
+    same_x, same_y = (np.maximum((v == v.min(0)).sum(0), (v == v.max(0)).sum(0)) for v in (x, y))
+
+    def p_value(r, n, pairs):
+        i, j = np.divmod(pairs, y.shape[1]) if tested is None else np.asarray(tested)[:, pairs]
+        return rank_p(r, n, same_x[i], same_y[j])
+
+    return _correlation_p(_unit_ranks(x), _unit_ranks(y), tested, cap, corrected, p_value)
+
+
+def spearman_test(x, y):
+    """Correlate every feature of x with every feature of y, with p-values you can trust.
+
+    x, y: tables of people x features, the same people in the same order. No missing values.
+    Returns two tables, features of x by features of y: Spearman's rho, and two-sided p-values.
+
+    The usual p-values (scipy, pandas) are too small far out, where large panels need them, and
+    worse when many people share a value such as zero. Plans use the same ones as this.
+    """
+    x, y = (np.asarray(v, float) for v in (x, y))
+    x, y = (v[:, None] if v.ndim == 1 else v for v in (x, y))
+    require(x.ndim == y.ndim == 2 and len(x) == len(y), "x and y must be tables of the same people")
+    require(len(x) >= 10, "spearman_test needs at least 10 people; for fewer try every order, with "
+                          "scipy.stats.permutation_test")
+    require(np.isfinite(x).all() and np.isfinite(y).all(), "x and y must have no missing values")
+    shape = x.shape[1], y.shape[1]
+    return _unit_ranks(x).T @ _unit_ranks(y), spearman(x, y, None).reshape(shape)
 
 
 def _correlation_p(x, y, tested, cap, corrected, p_value):
@@ -90,7 +115,7 @@ def _correlation_p(x, y, tested, cap, corrected, p_value):
     if corrected and len(keep):
         # If k are below alpha, BH accepts at most those below alpha * k / tests, others fewer.
         keep = keep[np.abs(r[keep]) >= enough(cap * len(keep) / len(r))]
-    p[keep] = p_value(r[keep], n)
+    p[keep] = p_value(r[keep], n, keep)
     return p
 
 

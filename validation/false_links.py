@@ -14,11 +14,10 @@ import numpy as np
 import pandas as pd
 from scipy.special import stdtr
 
-from omnipower.link_tests import rank_p
-from omnipower.simulation import _correlation_p, _unit_ranks, reject
+from omnipower.simulation import _correlation_p, _unit_ranks, reject, spearman
 
 
-def usual(r, n):
+def usual(r, n, pairs):
     r = np.clip(r, -1 + 1e-15, 1 - 1e-15)
     return 2 * stdtr(n - 2, -np.abs(r) * np.sqrt((n - 2) / (1 - r**2)))
 
@@ -50,8 +49,9 @@ for name, draw in panels.items():
     for n in sizes:
         rng, found, end = np.random.default_rng(n), [], time.time() + 60 / len(panels) / len(sizes)
         while time.time() < end or len(found) < 400:
-            x, y = map(_unit_ranks, draw(rng, n))
-            found.append([reject(_correlation_p(x, y, None, .05, True, p), .05, "bh").any()
-                          for p in (usual, rank_p)])
+            x, y = draw(rng, n)
+            found.append([reject(p, .05, "bh").any() for p in (
+                _correlation_p(_unit_ranks(x), _unit_ranks(y), None, .05, True, usual),
+                spearman(x, y, None, .05, True))])
         old, new = np.mean(found, 0)
         print(f"{name:10} {n:3} people: usual {old:6.1%}, ours {new:6.1%}   ({len(found)} studies)", flush=True)

@@ -20,20 +20,12 @@ but not for links, yes/no data and `cohens_d`.
 
 **The number of links.** Plans for links depend heavily on `partners` and `partner_fraction`, which nobody knows. Try several.
 
-**Links between features with many zeros.** The more people share the same value, the more false links turn up. This is
-the share of studies of 268 x 266 features that reported a link when there was none. It should be 5%:
+**Links found with other software.** Plans assume the p-values of [`spearman_test`](links.md#test-your-real-data-the-same-way).
+With the usual ones, 12% of studies with 25 people and very large panels report a link when there is none, and nearly all of
+them when most values are zero.
 
-| Equal values (zeros) per feature | 25 people | 50 people |
-|---|---:|---:|
-| up to 20% | 5% | 5% |
-| 40% | 10% | 6% |
-| 50% | 15% | 8% |
-| 80% | 100% | 90% |
-
-Leave such features out, or study more people. The result says so in a note when it is clearly too high.
-
-**Links found with other software.** Plans assume the p-values of [`spearman_p`](links.md#test-your-real-data-the-same-way).
-With the usual ones, 12% of such studies with 25 people reported something false, even without zeros.
+**Links between features with many zeros** are hard to find. With 25 people of whom only 4 have each feature, even a
+perfect match is not rare enough for a panel of 268 x 266.
 
 **Polygenic scores from heritability.** The [expected R²](scores.md#from-a-gwas) is a best case. For schizophrenia it was 11%, and 7%
 was found. That is the only published score we compared.

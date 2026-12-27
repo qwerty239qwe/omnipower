@@ -120,8 +120,8 @@ supplies `rho` or `partners`: small pilots exaggerate both.
 - Missing values are errors, except in `LogNormal` layers such as `Proteomics`: leave values too low to
   detect as NaN there, not zero. See [What the instrument does](#what-the-instrument-does).
 
-**Test your real data with the same p-values:** `op.spearman_p(rho, n)`, with `rho` from any software. The usual
-ones find too many false links in small studies of large panels.
+**Test your real data with the same p-values:** `rho, p = op.spearman_test(taxa_table, mets_table)`. The usual
+ones find too many false links in small studies of large panels, above all between features with many zeros.
 
 **Power counts the links you specify.** With a pilot, a link can also bring weaker real links.
 If IL6 is linked to a metabolite and TNF follows IL6, TNF is weakly linked to it too. Finding
@@ -477,11 +477,9 @@ There is no formula for layers with `missing` values, and none for `Microbiome`.
 - Simulated samples all have the same depth.
 - With `reliability` below 1 and a pilot, neighbours' links come out somewhat too weak, and a pilot's
   correlations may be too close for that much noise. A note says so. The links you specify are exact.
-- Links between features with many zeros: with 25 people and 268 x 266 unrelated features, 10% of studies
-  reported something false when 40% of the values were zero, 15% at 50% and all of them at 80%, instead of 5%.
-  Leave such features out. The reported `fdr` shows what is achieved, and a note warns when it is too high.
-- Plans for links assume the p-values of `omnipower.spearman_p`. Those of scipy and pandas are too small far
-  out: with them, 12% of such studies reported something false even without zeros.
+- Plans for links assume the p-values of `omnipower.spearman_test`. Those of scipy and pandas are too small far
+  out: with 25 people and 268 x 266 unrelated features, 12% of studies reported something false instead of 5%,
+  and all of them when 80% of the values were zero.
 - The formula is up to 10 points too optimistic when n is below about 20, the correlation is
   0.8 or more, and the correction is strict. Use simulation there.
 - Large panels take a while to simulate: on a machine with 16 logical cores a sample size search took about

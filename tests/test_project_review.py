@@ -89,8 +89,9 @@ def test_missing_people_are_not_a_pair(blank):
 
 
 def test_warning_wording():
-    rare = op.Counts(np.full(100, .5), .5)     # most values are 0: p-values of ranks fail
-    null = op.plan_correlation(rare, rare, pairs={}, effect_scale="underlying")
+    def careless(x, y, pairs):
+        return dict.fromkeys(pairs, .04)
+    null = op.plan_correlation(op.Normal(features=3), op.Normal(features=3), pairs={}, test=careless)
     note = " ".join(null.estimate_power(15, simulations=400).notes)
     assert "of studies would report a false finding" in note
     layer = op.Counts(np.exp(RNG(0).normal(np.log(.4), 1, 300)), .3)

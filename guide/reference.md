@@ -139,10 +139,13 @@ Every layer can come from a pilot instead: `from_pilot(table, ...)`.
 
 `score.estimate_gwas_size(r2=...)` gives the GWAS needed for a score that good.
 
-## spearman_p
+## spearman_test
 
-`op.spearman_p(rho, n)` gives two-sided p-values for Spearman correlations between `n` people, at least 10. Plans use the
-same ones. See [Test your real data the same way](links.md#test-your-real-data-the-same-way).
+`op.spearman_test(x, y)` correlates every feature of `x` with every feature of `y`, two tables of the same people. It returns
+Spearman's `rho` and two-sided p-values, both as tables. Plans use the same p-values. See
+[Test your real data the same way](links.md#test-your-real-data-the-same-way).
+
+`op.spearman_p(rho, n)` does it from correlations between `n` people, at least 10. It can't allow for zeros.
 
 ## shrink_effects
 

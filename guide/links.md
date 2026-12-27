@@ -132,26 +132,29 @@ print(f"{study.estimate_power(n=100, simulations=200).power:.0%}")
 ## Test your real data the same way
 
 The usual p-values for Spearman correlations (scipy, pandas) are too small when they are very small, which is where large
-panels need them. With 25 people, a p of 1 in a million turns up 2.5 times as often as it says. omnipower plans with
-corrected ones, so use them for the analysis too:
+panels need them. It gets much worse when both features have many zeros. omnipower plans with corrected ones, so use them for
+the analysis too:
 
 ```python
+import numpy as np
 from scipy.stats import false_discovery_control
 
-rho = [0.30, 0.60, 0.85]        # from scipy, pandas or R
-p = op.spearman_p(rho, n=25)
-print([f"{v:.2g}" for v in p])
-print(false_discovery_control(p) < 0.05)
+rng = np.random.default_rng(1)
+microbes = np.maximum(rng.normal(size=(40, 50)), 0)         # your tables: people x features
+metabolites = np.maximum(rng.normal(size=(40, 30)), 0)      # here half of the values are zero
+metabolites[:, 0] = microbes[:, 0] + rng.normal(size=40) / 4
+
+rho, p = op.spearman_test(microbes, metabolites)
+found = false_discovery_control(p.ravel()).reshape(p.shape) < 0.05
+for i, j in np.argwhere(found):
+    print(f"microbe {i}, metabolite {j}: rho {rho[i, j]:.2f}, p {p[i, j]:.1g}")
 ```
 
 ```text
-['0.15', '0.002', '2.7e-07']
-[False  True  True]
+microbe 0, metabolite 0: rho 0.66, p 7e-06
 ```
 
-!!! warning "Leave out features that are mostly zeros"
-    No p-value here is right when many people share the same value. Drop features where more than about 30% do, or
-    look at [what goes wrong](limits.md#where-to-be-careful).
+If you only have correlations, `op.spearman_p(rho, n)` gives p-values, but it can't know about zeros.
 
 !!! warning "A link is not a cause"
     Diet, age, batch or cell mix can link two layers without a direct connection. More people won't fix that.

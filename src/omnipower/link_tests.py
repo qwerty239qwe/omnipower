@@ -22,14 +22,80 @@ def _half_step(n):
     return 6 / (n * (n * n - 1))        # rho moves in steps, as people swap places
 
 
-def rank_p(rho, n):
-    """spearman_p without checks."""
+def _tail(rho, n):
+    """Chance of a correlation of at least rho, from 0 to below 1, between ranks of n unlinked people."""
+    t = stdtr(n - 2, -rho * np.sqrt((n - 2) / (1 - rho**2)))
+    return t * np.exp(np.minimum(n * _excess(rho**2), 700))     # beyond 700, t is 0 already
+
+
+def rank_p(rho, n, same_x=1, same_y=1):
+    """spearman_p without checks. same_x, same_y: how many people share the lowest value (or highest)."""
     # Pulled in a little, since for rho = 1 the t formula says 0.
     rho = np.clip(np.abs(rho) - _half_step(n), 0, 1 - 1e-15)
-    p = 2 * stdtr(n - 2, -rho * np.sqrt((n - 2) / (1 - rho**2)))
-    p = p * np.exp(np.minimum(n * _excess(rho**2), 700))    # beyond 700, p is 0 already
     # No ordering of n people is rarer than 2 / n!.
-    return np.minimum(np.maximum(p, 2 * np.exp(-gammaln(n + 1.0))), 1)
+    p = np.minimum(np.maximum(2 * _tail(rho, n), 2 * np.exp(-gammaln(n + 1.0))), 1)
+    both = np.minimum(same_x, same_y)
+    if np.any(both > 1):        # with zeros in one of the two only, p is on the safe side
+        same_x, same_y = np.broadcast_to(same_x, p.shape), np.broadcast_to(same_y, p.shape)
+        look = np.flatnonzero((both > 1) & (p < 0.1))
+        for start in range(0, len(look), 50_000):       # to save memory
+            part = look[start:start + 50_000]
+            p[part] = np.maximum(p[part], _overlap_p(rho[part], n, n - same_x[part], n - same_y[part]))
+    return p
+
+
+def _overlaps(n, a, b):
+    """For a people above zero in x and b in y: what each possible number k above zero in both means.
+
+    Returns arrays, a row per a and b and a column per k: its chance, and that of its rarest order.
+    Then, for the size of a sum of products: what rho = 1 adds to that expected of unlinked people,
+    and for k alone the same for its usual sum, its largest and its smallest, and its variance.
+    """
+    k = np.arange(np.minimum(a, b).max() + 1)
+    possible = (k >= a + b - n) & (k <= np.minimum(a, b))
+
+    def log_choose(m, j):
+        return gammaln(m + 1) - gammaln(j + 1) - gammaln(m - j + 1)
+
+    with np.errstate(all="ignore"):
+        chance = np.where(possible, np.exp(log_choose(a, k) + log_choose(n - a, b - k) - log_choose(n, b)), 0)
+        rarest = np.where(possible, np.exp(-log_choose(a, k) - log_choose(b, k) - gammaln(k + 1)), 0)
+        # Count ranks from that of the zeros, so that only the k people add to the sum.
+        u, v = (n - a - 1) / 2, (n - b - 1) / 2     # these scores are u + 1, u + 2, ... u + a
+        (sum_u, squares_u), (sum_v, squares_v) = (
+            (m * w + m * (m + 1) / 2, m * w**2 + w * m * (m + 1) + m * (m + 1) * (2 * m + 1) / 6)
+            for m, w in ((a, u), (b, v)))
+        expected = sum_u * sum_v / n
+        size = np.sqrt((squares_u - sum_u**2 / n) * (squares_v - sum_v**2 / n))
+        usual = k * sum_u / a * sum_v / b
+        two = np.where((a > 1) & (b > 1), (sum_u**2 - squares_u) * (sum_v**2 - squares_v)
+                       / (a * (a - 1) * b * (b - 1)), 0)
+        variance = k * squares_u / a * squares_v / b + k * (k - 1) * two - usual**2
+    most = k * (u + a) * (v + b) - (u + a + v + b) * k * (k - 1) / 2 + (k - 1) * k * (2 * k - 1) / 6
+    least = k * u * v + (u + v) * k * (k + 1) / 2 + k * (k + 1) * (k + 2) / 6
+    return chance, rarest, np.broadcast_to(size, chance.shape), usual - expected, most - expected, least - expected, variance
+
+
+def _overlap_p(rho, n, a, b):
+    """Two-sided p-values when only a people are above zero in x and b in y.
+
+    Then rho depends mostly on how many people are above zero in both. For each such number: the
+    chance of it, times that of so strong a rho given it. The latter is that of ranks again, of as
+    many people as give the same spread.
+    """
+    kinds, back = np.unique(np.stack([a, b]), axis=1, return_inverse=True)
+    chance, rarest, size, usual, most, least, variance = (
+        v[back.ravel()] for v in _overlaps(n, *kinds.astype(float)[:, :, None]))
+    p = 0
+    for sign, end in ((1, most), (-1, least)):
+        need, reach = np.abs(rho)[:, None] * size - sign * usual, sign * (end - usual)
+        varies = (variance > 1e-9) & (reach > 1e-9)
+        share = need / np.where(varies, reach, 1)
+        people = np.maximum(1 + reach**2 / np.where(varies, variance, 1), 2.5)
+        tail = _tail(np.clip(np.abs(share), 0, 1 - 1e-12), people)
+        tail = np.where(share <= 0, 1 - tail, np.where(share > 1 + 1e-6, 0, np.maximum(tail, rarest)))
+        p = p + (chance * np.where(varies, tail, need <= 1e-6)).sum(1)
+    return np.minimum(p, 1)
 
 
 def weakest_rho(p, n):
@@ -54,6 +120,9 @@ def spearman_p(rho, n):
 
         rho = scipy.stats.spearmanr(x, y).statistic
         p = omnipower.spearman_p(rho, n=len(x))
+
+    If many people share the same value in both, such as zero, these are too small. spearman_test
+    allows for that.
     """
     rho, n = np.asarray(rho, float), np.asarray(n, float)
     require(not (np.abs(rho) > 1 + 1e-9).any(), "rho must be between -1 and 1")
