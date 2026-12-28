@@ -449,6 +449,11 @@ people("observed")     # 0.4 is what gets measured, noise included: about 50
 
 A correlation from a comparable published study is usually `"observed"`.
 
+## Write it up
+
+`print(result.summarize())` puts a result into full sentences for a grant application or a methods section, with a table of
+every assumption. It says for each whether you chose it, left it at its default, or took it from a pilot or public study.
+
 ## Keep a record
 
 `result.to_dict()` holds the design, seed, package version, sizes, error rates, standard errors and notes, ready for

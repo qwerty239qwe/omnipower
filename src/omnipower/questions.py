@@ -91,6 +91,7 @@ class CorrelationDesign:
     correction: Any
     dropout: float
     test: Any
+    defaults: tuple = ()    # arguments left out, whose value a report should not call chosen
 
     effect_label = property(lambda self: "beta" if self.genetic else "correlation")
     genetic = property(lambda self: isinstance(self.x, Genotype))
@@ -400,4 +401,5 @@ def correlation_design(x, y, *, rho=None, pairs=None, beta=None, betas=None, eff
     tested_ids = tuple((x_ids[i], y_ids[j]) for i, j in zip(*tested))
 
     return CorrelationDesign(x, y, x_ids, y_ids, rho, beta, pairs, n_links, int(partners), effect_scale,
-                             rel_x, rel_y, tested, tested_ids, alpha, correction, dropout, test)
+                             rel_x, rel_y, tested, tested_ids, alpha, correction, dropout, test,
+                             ("partner_fraction",) if partner_fraction is None and pairs is None else ())

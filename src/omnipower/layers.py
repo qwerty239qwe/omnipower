@@ -42,12 +42,17 @@ def _redraw(f, df, rng):
     return np.sqrt(df) * solve_triangular(half, f, lower=True)
 
 
+def number(v):
+    return f"{v:,.0f}" if abs(v) >= 100 else f"{v:.2g}"
+
+
 class _Layer:
     """Features sharing a distribution. Parameters are scalars or one per feature.
 
     features: how many, or a list of unique IDs.
     """
 
+    noun = "feature"
     counts = False
     drives = False      # Genotype: always the cause of its links
     linear = False      # Genotype, PolygenicScore: tested by regression, not by ranks
@@ -61,6 +66,8 @@ class _Layer:
     steady = 1.0    # share of the variation that belongs to the person, not to the sample taken
     note = None     # for every result
     source = None   # the public study behind the numbers, see references.py
+    reads = None    # per person, if known
+    chosen = ()     # names of numbers that the user set on top of a pilot or public study
     compositional = False
     learned = False         # Binary and Genotype: from a pilot
     baseline_known = True   # False: a pilot mixing cases and controls, unlabelled
@@ -96,9 +103,6 @@ class _Layer:
 
     def __repr__(self):
         """One feature or many, all alike or not, and from where."""
-        def number(v):
-            return f"{v:,.0f}" if abs(v) >= 100 else f"{v:.2g}"
-
         n, shown = self.n_features, self._shown()
         text = f"{type(self).__name__}: {n:,} feature" + "s" * (n > 1)
         if self.ids and n <= 5:
@@ -120,7 +124,7 @@ class _Layer:
     def describe(self):
         """The numbers behind this layer, for a record of a plan. No person's values."""
         names = ("mean", "sd", "cv", "missing", "dispersion", "log_sd", "log_var", "absent", "p", "maf",
-                 "cells", "cell_dispersion", "compositional", "between", "within")
+                 "reads", "cells", "cell_dispersion", "compositional", "between", "within")
         return {"layer": type(self).__name__, "features": self.n_features, "ids": self.ids,
                 "from_pilot": self.pilot is not None or self.learned,
                 "reference": self.source and self.source.name} | {
@@ -631,7 +635,8 @@ class Counts(_Layer):
             require(np.ndim(reads) == 0 and 0 < reads < np.inf, "reads must be a number above zero, such as 30e6")
             numbers["mean"] *= reads / source.reads
         layer = cls(**numbers)
-        layer.source = source
+        layer.source, layer.reads = source, float(reads or source.reads)
+        layer.chosen = () if reads is None else ("reads",)
         return layer
 
     @classmethod
@@ -691,6 +696,8 @@ class RNASeq(Counts):
         37
     """
 
+    noun = "gene"
+
 
 class Microbiome(Counts):
     """A microbiome data set: read counts of one microbe or many, as you expect them in controls.
@@ -724,6 +731,8 @@ class Microbiome(Counts):
         >>> print(f"{study.estimate_power(n=40, simulations=100).power:.0%}")
         82%
     """
+
+    noun = "microbe"
 
     spread = property(lambda self: self.log_sd)
 
@@ -855,6 +864,8 @@ class SingleCell(Counts):
         16
     """
 
+    noun = "gene"
+
     def __init__(self, mean: float | ArrayLike, dispersion: float | ArrayLike, cells: float | ArrayLike,
                  cell_dispersion: float | ArrayLike = 0.5,
                  features: int | Sequence[str] | None = None) -> None:
@@ -932,6 +943,7 @@ class SingleCell(Counts):
         y, who, visit, person, depth, ids = pilot.read_cells(table, donor, groups, depth, features)
         sums, total, phi, share, uneven, held = pilot.sum_cells(y, who, depth)
         layer = super().from_pilot(pilot.Named(sums, ids), visit, total, control, person)
+        layer.chosen = () if cells is None else ("cells",)
         cells = cls._typical(held if cells is None else cells)
         layer.cells, layer.cell_dispersion = cells, phi
         layer.mean = layer.mean * cells / held.mean()
@@ -975,7 +987,7 @@ class SingleCell(Counts):
         """
         source, numbers = references.load(cls, study)
         layer = cls(cells=source.cells if cells is None else cells, **numbers)
-        layer.source = source
+        layer.source, layer.chosen = source, () if cells is None else ("cells",)
         return layer
 
     @classmethod
@@ -1016,6 +1028,8 @@ class Metabolomics(LogNormal):
         94%
     """
 
+    noun = "metabolite"
+
 
 class Proteomics(LogNormal):
     """A proteomics data set: levels of one protein or many, as you expect them in controls.
@@ -1045,6 +1059,8 @@ class Proteomics(LogNormal):
         >>> print(f"{study.estimate_power(n=40).power:.0%}")
         95%
     """
+
+    noun = "protein"
 
 
 class Binary(_Layer):
@@ -1134,6 +1150,7 @@ class Genotype(_Layer):
         114
     """
 
+    noun = "variant"
     drives = linear = True
 
     def __init__(self, maf: float | ArrayLike, features: int | Sequence[str] | None = None) -> None:

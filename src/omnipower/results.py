@@ -1,13 +1,13 @@
 """What an estimate returns."""
 
 from dataclasses import dataclass, field
-from importlib.metadata import PackageNotFoundError, version
 from math import isnan, sqrt
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 from .layers import require
+from .report import package_version, summarize
 
 if TYPE_CHECKING:
     import matplotlib.axes
@@ -97,6 +97,7 @@ class Result:
             numbers of its own.
         replicates: What every simulated study found: `{score: one value per study}`.
         design: The checked plan behind this answer. For omnipower's own use.
+        solved_for: What you asked for: `"power"`, `"n"` or `"effect"`.
 
     Examples:
         >>> import omnipower as op
@@ -136,6 +137,7 @@ class Result:
     confirming: bool = False
     replicates: dict[str, np.ndarray] | None = field(default=None, compare=False)
     design: object = field(default=None, compare=False)
+    solved_for: str = "power"
 
     def at(self, cutoff: float | None = None) -> CutoffResult:
         """The power for one of several `cutoffs`, with its interval.
@@ -172,6 +174,34 @@ class Result:
         """
         return self.at().power
 
+    def summarize(self) -> str:
+        """The plan in full sentences, for a grant application or a methods section.
+
+        Below them is a table of every assumption and its source. `chosen` is what you decided; add your reason
+        for it. `default` is what you left as it was, so check that it suits you. The rest names the pilot or
+        public study that a number was measured in, or says `calculated`. The notes at the end are for you, not
+        for your readers.
+
+        Returns:
+            The text, to `print` or to copy.
+
+        Examples:
+            >>> import omnipower as op
+            >>> study = op.plan_comparison(op.Proteomics(cv=0.6), fold_change=1.5)
+            >>> print(study.estimate_sample_size(method="formula").summarize())
+            We need 31 cases and 31 controls with usable data. The chance (power) of
+            finding a 1.5-fold difference is then 81%, using a t-test at a significance
+            level of 5%. The numbers for the protein are assumed, not measured. Calculated
+            by formula with omnipower 0.1.0.
+            <BLANKLINE>
+            Assumption              Value     Source
+            Variation (cv)          0.6       chosen
+            Size of the difference  1.5-fold  chosen
+            Significance level      5%        default
+            Dropout                 0%        default
+        """
+        return summarize(self)
+
     def to_dict(self, replicates: bool = False) -> dict[str, Any]:
         """Everything needed to report this plan or check it later, ready for `json.dump`.
 
@@ -190,19 +220,14 @@ class Result:
             >>> record["n"], record["design"]["effect"]
             (31, 1.5)
         """
-        try:
-            package = version("omnipower")
-        except PackageNotFoundError:
-            package = None
-
         def score(key):
             values = np.array((self.replicates or {}).get(key, ()), float)
             values = values[~np.isnan(values)]
             return float(values.std(ddof=1) / sqrt(len(values))) if len(values) > 1 else None
 
-        out = {"omnipower": package, "numpy": np.__version__, "design": self.design.describe()}
+        out = {"omnipower": package_version(), "numpy": np.__version__, "design": self.design.describe()}
         out |= {k: getattr(self, k) for k in (
-            "method", "simulations", "seed", "confirming", "n", "n_controls", "n_total", "n_recruited",
+            "solved_for", "method", "simulations", "seed", "confirming", "n", "n_controls", "n_total", "n_recruited",
             "paired", "effect_name", "effect", "effect_scale", "family_size", "correction", "alpha", "test")}
         out["power"] = [{"cutoff": c, "power": v.power, "power_ci": v.power_ci,
                          "standard_error": score(f"power {c}"), "p_any_target": v.p_any_target,

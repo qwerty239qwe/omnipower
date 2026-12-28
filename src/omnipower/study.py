@@ -340,7 +340,7 @@ class Study:
 
         Returns:
             A `Result` for the smallest size found. `result.n` counts people **per group**, or pairs, and
-            `result.n_recruited` allows for dropout.
+            `result.n_recruited` allows for dropout. `result.summarize()` writes it out for an application.
 
         Raises:
             ValueError: If the plan has no effect, `max_n` is not enough, or the formula can't answer.
@@ -363,7 +363,7 @@ class Study:
         run = self._engine(cutoffs, method, simulations, seed)
         if self.design.exact and method == "formula":
             tried, first, notes = self._first_exact(start, max_n, power, run)
-            return replace(self._allow_for_pilot(first), tried=tuple(tried), crossing=first,
+            return replace(self._allow_for_pilot(first), solved_for="n", tried=tuple(tried), crossing=first,
                            notes=first.notes + notes)
 
         def search(design, run, lo, hi):
@@ -396,7 +396,7 @@ class Study:
         crossing = next(r for r in tried if r.n == hi)
         tried = tuple(sorted(tried, key=lambda r: r.n))
         if method == "formula":
-            return replace(self._allow_for_pilot(crossing), tried=tried, crossing=crossing,
+            return replace(self._allow_for_pilot(crossing), solved_for="n", tried=tried, crossing=crossing,
                            notes=crossing.notes + uneven)
         result = self._allow_for_pilot(simulate(self.design, hi, cutoffs, simulations, seed, confirm=True))
         if result.power_range:
@@ -412,7 +412,7 @@ class Study:
             notes += (f"{power:.0%} is within simulation error; more simulations would "
                       "sharpen n",)
         notes += self._partners_note(hi, simulations, seed)
-        return replace(result, tried=tried, crossing=crossing, confirmed=confirmed, notes=notes)
+        return replace(result, solved_for="n", tried=tried, crossing=crossing, confirmed=confirmed, notes=notes)
 
     def estimate_detectable_effect(self, n: int, power: float = 0.8, *,
                                    direction: Literal["up", "down"] = "up",
@@ -488,7 +488,8 @@ class Study:
             else:
                 lo = mid
         # Only a clear-cut answer had fewer simulations, such as the largest effect possible.
-        return self._allow_for_pilot(best if best.simulations in (None, simulations) else at(hi, None))
+        best = best if best.simulations in (None, simulations) else at(hi, None)
+        return replace(self._allow_for_pilot(best), solved_for="effect")
 
     def _allow_for_pilot(self, result):
         """Add what the power could be if the pilot's people were all more alike than most, or less."""

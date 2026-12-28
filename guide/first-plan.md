@@ -119,3 +119,4 @@ print(f"{result.effect:.2f}-fold")
 
 - [Describe your data](data.md): what an object stands for, and where to get its numbers.
 - [Choose an effect](effects.md): the number that matters most.
+- [Write it up](results.md#write-it-up): `summarize()` puts the answer into full sentences for an application.

@@ -1,7 +1,7 @@
 ::: omnipower.Result
     options:
       merge_init_into_class: false      # nobody calls it themselves
-      members: [power, at, to_dict]
+      members: [power, at, summarize, to_dict]
 
 ---
 

@@ -94,6 +94,7 @@ class PolygenicScore(Normal):
         '6.7%'
     """
 
+    noun = "score"
     linear = True
     copies = None       # from odds_ratios or betas: _Copies
 

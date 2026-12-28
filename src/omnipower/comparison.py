@@ -39,6 +39,7 @@ class ComparisonDesign:
     control_arm: bool                   # paired: compare changes with those of untreated people
     given_within: np.ndarray | None     # paired, and not from a pilot of pairs
     sets: GeneSets | None = None        # test these, not single features
+    defaults: tuple = ()                # arguments left out, whose value a report should not call chosen
 
     within = property(lambda self: self._within(self.data))
     max_size = property(lambda self: 5.0 if self.effect_name == "cohens_d" else float(np.log(100)))
@@ -309,4 +310,7 @@ def comparison_design(data, *, cohens_d=None, cohens_ds=None, fold_change=None,
             "ratio, the controls per case, must be between 0.01 and 100")
     return ComparisonDesign(data, ids, effect, named, n_changed, float(ratio),
                             None if n_controls is None else int(n_controls), alpha, correction,
-                            dropout, test, bool(paired), bool(control_arm), within_person, sets)
+                            dropout, test, bool(paired), bool(control_arm), within_person, sets, tuple(
+                                k for k, given in (("changed_fraction", (changed_fraction, named, changed_sets)),
+                                                   ("changed_in_set", (changed_in_set,)))
+                                if all(v is None for v in given)))
