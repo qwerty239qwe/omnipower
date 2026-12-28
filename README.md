@@ -63,6 +63,7 @@ metabolites = op.LogNormal(cv=0.6, features=20)
 study = op.plan_correlation(proteins, metabolites, rho=0.5, partner_fraction=0.1)
 curve = study.estimate_power_curve(n=[50, 75, 100], simulations=50)
 curve.first_crossing(power=0.8)
+curve.plot()                                     # a matplotlib chart
 curve.rows()                                     # ready for pandas.DataFrame
 
 # Or name the links, and ask about several strengths at once

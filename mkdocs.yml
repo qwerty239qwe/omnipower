@@ -36,6 +36,7 @@ plugins:
             merge_init_into_class: true
             inherited_members: true
             docstring_section_style: list
+            docstring_options: {returns_multiple_items: false}      # or each line becomes an item
 
 markdown_extensions:
   - admonition

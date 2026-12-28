@@ -101,6 +101,8 @@ for result in curve.results:
 50 92%
 ```
 
+`curve.plot()` draws it. See [Power curves](results.md#power-curves).
+
 The first three need a plan with an effect. For the last question, leave the effect out:
 
 ```python

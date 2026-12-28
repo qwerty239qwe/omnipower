@@ -3,11 +3,14 @@
 from dataclasses import dataclass, field
 from importlib.metadata import PackageNotFoundError, version
 from math import isnan, sqrt
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 from .layers import require
+
+if TYPE_CHECKING:
+    import matplotlib.axes
 
 
 def _plain(value):
@@ -272,6 +275,7 @@ class PowerCurve:
         >>> curve = study.estimate_power_curve([20, 30, 40], method="formula")
         >>> [result.n for result in curve.results]
         [20, 30, 40]
+        >>> ax = curve.plot()
     """
 
     results: tuple[Result, ...]
@@ -320,3 +324,83 @@ class PowerCurve:
                  "p_any_target": c.p_any_target, "n_targets": c.n_targets,
                  "fdr": r.fdr, "fwer": r.fwer}
                 for r in self.results for cutoff, c in r.by_cutoff.items()]
+
+    def plot(self, ax: "matplotlib.axes.Axes | None" = None, *, power: float | None = 0.8,
+             label: str | None = None, **style: Any) -> "matplotlib.axes.Axes":
+        """Draw the curve. This needs matplotlib.
+
+        The small bars show the luck of the simulation: the 95% interval of the power. The shaded band, for
+        plans from a pilot, shows what the few people of the pilot leave open. Several `cutoffs` get a line
+        each.
+
+        Draw several curves one after the other to compare them in one chart. In a script,
+        `matplotlib.pyplot.figure()` starts a new one.
+
+        Args:
+            ax: The matplotlib chart to draw into, such as one panel of a figure. If left out, the current
+                one, or a new one.
+            power: Height of the dashed line, between 0 and 1. `None` for no line.
+            label: Name of the curve in the legend.
+            **style: Anything else goes to matplotlib's `errorbar`, such as `color="black"`, `marker="s"`,
+                `linestyle=":"`, `linewidth=2` or `capsize=0`.
+
+        Returns:
+            The matplotlib chart, to change it further or save it: `ax.set_title("IL-6")`,
+            `ax.set_xlim(0, 100)`, `ax.figure.savefig("power.pdf")`.
+
+        Raises:
+            ImportError: If matplotlib is not installed.
+
+        Examples:
+            >>> import omnipower as op
+            >>> for fold in (1.5, 2):
+            ...     study = op.plan_comparison(op.Proteomics(cv=0.6), fold_change=fold)
+            ...     curve = study.estimate_power_curve([10, 20, 30, 40], method="formula")
+            ...     ax = curve.plot(label=f"{fold}-fold")
+            >>> ax.get_xlabel()
+            'People per group'
+        """
+        try:
+            import matplotlib.pyplot as plt
+        except ImportError:
+            raise ImportError("plot needs matplotlib: python -m pip install matplotlib") from None
+        require(power is None or 0 < power < 1, "power must be between 0 and 1, e.g. 0.8 for 80%")
+        ax = plt.gca() if ax is None else ax
+        n = [r.n for r in self.results]
+        for cutoff in self.results[0].by_cutoff:
+            points = [r.by_cutoff[cutoff] for r in self.results]
+            height, bars = np.array([p.power for p in points]), None
+            if points[0].power_ci:
+                low, high = np.transpose([p.power_ci for p in points])
+                bars = np.maximum(0, [height - low, high - height])
+            names = [label, None if cutoff is None else f"|rho| >= {cutoff:g}"]
+            # Markers differ too: some people can't tell matplotlib's orange from its green.
+            look = {"marker": "osD^vP"[len(ax.containers) % 6], "capsize": 2} | style
+            line = ax.errorbar(n, height, bars, label=", ".join(filter(None, names)) or None, **look)[0]
+        if all(r.power_range for r in self.results):
+            name = "What the pilot leaves open"
+            ax.fill_between(n, *np.transpose([r.power_range for r in self.results]), color=line.get_color(),
+                            alpha=.2, linewidth=0, label=None if name in ax.get_legend_handles_labels()[1] else name)
+        if power is not None:
+            ax.axhline(power, color="gray", linestyle="--", linewidth=1)
+        counts, before = self._counts(), ax.get_xlabel()
+        if counts.lower() in before.lower():
+            counts = before
+        elif before:
+            counts = f"{before} or {counts[0].lower()}{counts[1:]}"
+        ax.set(xlabel=counts, ylabel="Power (share of real effects found)", ylim=(-.02, 1.02))
+        ax.yaxis.set_major_formatter("{x:.0%}")
+        if ax.get_legend_handles_labels()[1]:
+            ax.legend()
+        return ax
+
+    def _counts(self):
+        """What n counts, for the axis."""
+        last = self.results[-1]
+        if last.n_controls is None:
+            return "Pairs" if last.paired else "People with both measurements"
+        if all(r.n_controls == r.n for r in self.results):
+            return "People per group"
+        fixed = last.design.n_controls
+        controls = f"{fixed} controls" if fixed else f"{last.design.ratio:g} controls each"
+        return f"{'Treated people' if last.paired else 'Cases'} (plus {controls})"

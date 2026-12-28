@@ -30,7 +30,7 @@ def members(name):
 def explained(thing, section):
     """Names in one section of a docstring."""
     text = re.search(rf"^{section}:\n((?:    .*\n?|\n)+)", inspect.getdoc(thing) or "", re.M)
-    return re.findall(r"^    (\w+): \S", text[1], re.M) if text else []
+    return re.findall(r"^    \**(\w+): \S", text[1], re.M) if text else []
 
 
 def functions():
@@ -63,7 +63,8 @@ def test_every_argument_is_explained():
         assert explained(explains, "Args") == names, name
         for k in names:
             assert given.parameters[k].annotation is not inspect.Parameter.empty, f"{name}: {k}"
-            assert given.parameters[k].kind is not inspect.Parameter.VAR_KEYWORD, f"{name}: {k}"
+            assert (given.parameters[k].kind is not inspect.Parameter.VAR_KEYWORD
+                    or name == "PowerCurve.plot"), f"{name}: {k}"      # its style is matplotlib's to explain
         assert given.return_annotation is not inspect.Signature.empty, name
         assert inspect.getdoc(explains).isascii(), name      # or help() fails on some consoles
         assert function.__name__ == "__init__" or "\nReturns:\n" in inspect.getdoc(explains), name

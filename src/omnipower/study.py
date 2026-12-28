@@ -298,7 +298,7 @@ class Study:
                 answer; try another to see how much chance matters.
 
         Returns:
-            A `PowerCurve`, with one `Result` per size.
+            A `PowerCurve`, with one `Result` per size. Draw it with `plot()`.
 
         Raises:
             ValueError: If the plan has no effect, or the formula can't answer.

@@ -81,14 +81,48 @@ text = json.dumps(record, indent=2)      # save this next to your application
 `to_dict(replicates=True)` adds the scores of every simulated study. Of a pilot, a record holds the averages and spread of
 each feature, and no person's values.
 
-## Tables and plots
+## Power curves
 
-A power curve turns into a table with `rows()`:
+Draw a curve with `plot()`. It needs matplotlib:
+
+```python
+curve = study.estimate_power_curve(n=[10, 20, 30, 40, 50], simulations=200)
+curve.plot()
+```
+
+Draw several curves one after the other to compare them, such as three effects. In a script, `plt.figure()` starts a new
+chart. Jupyter does that in every cell.
+
+```python
+import matplotlib.pyplot as plt
+
+plt.figure()
+for fold in (1.3, 1.5, 2):
+    plan = op.plan_comparison(proteins, fold_change=fold, changed_fraction=0.1)
+    several = plan.estimate_power_curve(n=range(10, 101, 10), simulations=200)
+    several.plot(label=f"{fold}-fold")
+```
+
+![Power against people per group for three effects. For 80% power, a 2-fold change needs 16 people per group, 1.5-fold 40 and 1.3-fold about 90.](img/power-curves.svg)
+
+| You want | Write |
+|---|---|
+| A file | `ax = curve.plot()`, then `ax.figure.savefig("power.png", dpi=300)` |
+| A title, other labels or limits | `ax.set_title("Pilot")`, `ax.set_xlabel("Patients per arm")`, `ax.set_xlim(0, 60)` |
+| A name in the legend | `curve.plot(label="blood")` |
+| The dashed line at 90%, or none | `curve.plot(power=0.9)`, `curve.plot(power=None)` |
+| Another look | `curve.plot(color="black", marker="s", linestyle=":", linewidth=2)`, or anything else that matplotlib's `errorbar` takes |
+| A panel of your own figure | `curve.plot(ax=axes[0])` |
+| The size you need as a line | `ax.axvline(study.estimate_sample_size().n)` |
+
+The small bars are the luck of the simulation, and shrink with more `simulations`. A plan from a pilot also gets a shaded
+band: what the pilot's few people [leave open](pilots.md).
+
+For your own analysis, turn the curve into a table with `rows()`:
 
 ```python
 import pandas as pd
 
-curve = study.estimate_power_curve(n=[10, 20, 30, 40, 50], simulations=200)
 table = pd.DataFrame(curve.rows())
 print(table[["n", "power", "fdr"]].round(2).to_string(index=False))
 print(curve.first_crossing(power=0.8))
@@ -104,8 +138,7 @@ print(curve.first_crossing(power=0.8))
 40
 ```
 
-`first_crossing` is the smallest of your sizes that reaches the power. To plot the curve, install matplotlib and use
-`table.plot(x="n", y="power")`.
+`first_crossing` is the smallest of your sizes that reaches the power.
 
 ## Is 80% power enough?
 

@@ -21,7 +21,7 @@ import omnipower as op
 |---|---|
 | [`Study`](api/Study.md) | What the plans return: ask it for a sample size, the power, a curve or the smallest effect |
 | [`Result`](api/Result.md) | The answer: n, power, false discovery rate, notes |
-| [`PowerCurve`](api/PowerCurve.md) | The power at several sizes |
+| [`PowerCurve`](api/PowerCurve.md) | The power at several sizes, to draw with `plot()` or turn into a table |
 | [`CutoffResult`](api/CutoffResult.md) | The power for links of one strength |
 
 ## Describe your data

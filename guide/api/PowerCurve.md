@@ -1,7 +1,7 @@
 ::: omnipower.PowerCurve
     options:
       merge_init_into_class: false      # nobody calls it themselves
-      members: [first_crossing, rows]
+      members: [plot, first_crossing, rows]
 
 ---
 

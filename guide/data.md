@@ -143,6 +143,10 @@ SRP062966 51
 
 With 20,000 genes 10 simulations are plenty, and much faster than the default 1,000.
 
+Their [power curves](results.md#power-curves) show the same:
+
+![Power against people per group for the four studies. They reach 80% power at 25 to 51 people per group.](img/four-labs.svg)
+
 The answers are far apart, and that is what you should know before you choose one number. Take the study whose people and
 methods are most like yours, or the largest answer to be safe. Better, measure ten people of your own and use `from_pilot`.
 
