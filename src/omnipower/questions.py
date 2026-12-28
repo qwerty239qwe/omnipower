@@ -161,7 +161,7 @@ class CorrelationDesign:
         return tuple(f"the {name} pilot's correlations are too close to come with this much assay "
                      "noise, so the strength of neighbours' links is approximate; the links you "
                      "specify are exact" for name in bad) + tuple(
-            layer.note for layer in (self.x, self.y) if layer.note)
+            note for layer in (self.x, self.y) for note in layer.notes)
 
     @property
     def min_n(self):

@@ -1,0 +1,32 @@
+layer,tissue,study,people,n
+RNASeq,blood,SRP071965,74,25
+RNASeq,blood,SRP126583,31,48
+RNASeq,blood,SRP136102,60,34
+RNASeq,blood,SRP062966,117,52
+RNASeq,skin,SRP035988,174,34
+RNASeq,skin,SRP165679,66,27
+RNASeq,liver,SRP197353,78,24
+RNASeq,liver,SRP186450,57,48
+RNASeq,gut (rectum),SRP129004,226,29
+RNASeq,gut (rectum),SRP155976,190,54
+SingleCell,blood (B cells),OneK1K-B,78,31
+SingleCell,blood (B cells),GSE96583-B,8,38
+SingleCell,blood (CD4 T cells),OneK1K-CD4_T,78,23
+SingleCell,blood (CD4 T cells),GSE96583-CD4_T,8,30
+SingleCell,blood (CD8 T cells),OneK1K-CD8_T,77,25
+SingleCell,blood (CD8 T cells),GSE96583-CD8_T,8,77
+SingleCell,blood (NK cells),OneK1K-NK,78,27
+SingleCell,blood (NK cells),GSE96583-NK,8,46
+SingleCell,blood (monocytes),OneK1K-Monocytes,58,61
+SingleCell,blood (monocytes),GSE96583-Monocytes,8,29
+Microbiome,gut (stool),Yachida2019,347,40
+Microbiome,gut (stool),Franzosa2019,220,53
+Microbiome,gut (stool),LloydPrice2019,105,66
+Metabolomics,gut (stool),Yachida2019,347,348
+Metabolomics,gut (stool),Franzosa2019,220,440
+Metabolomics,gut (stool),LloydPrice2019,105,624
+Metabolomics,blood (plasma),GonzalezDominguez2024,145,132
+Metabolomics,blood (plasma),RipollesCampos2026,40,88
+Proteomics,blood (plasma),Filbin2021,384,34
+Proteomics,blood (plasma),Hamlin2024,45,31
+Proteomics,spinal fluid,Bader2020,197,37

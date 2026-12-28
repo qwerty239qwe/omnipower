@@ -1,0 +1,32 @@
+layer,name,tissue,people,who,features,reads,cells,source,license
+RNASeq,SRP071965,blood,74,healthy teenagers,21109,2.7345e+07,,https://www.ncbi.nlm.nih.gov/sra/?term=SRP071965,"public, cite the study"
+RNASeq,SRP126583,blood,31,healthy people exposed to tuberculosis,19554,2.2785e+07,,https://www.ncbi.nlm.nih.gov/sra/?term=SRP126583,"public, cite the study"
+RNASeq,SRP136102,blood,60,lupus patients and healthy people,23669,1.9992e+07,,https://www.ncbi.nlm.nih.gov/sra/?term=SRP136102,"public, cite the study"
+RNASeq,SRP062966,blood,117,lupus patients and healthy people,20924,9.6166e+07,,https://www.ncbi.nlm.nih.gov/sra/?term=SRP062966,"public, cite the study"
+RNASeq,SRP035988,skin,174,psoriasis patients and healthy people,23304,3.3697e+07,,https://www.ncbi.nlm.nih.gov/sra/?term=SRP035988,"public, cite the study"
+RNASeq,SRP165679,skin,66,psoriasis patients and healthy people,23056,1.362e+07,,https://www.ncbi.nlm.nih.gov/sra/?term=SRP165679,"public, cite the study"
+RNASeq,SRP197353,liver,78,fatty liver patients,23236,3.7656e+07,,https://www.ncbi.nlm.nih.gov/sra/?term=SRP197353,"public, cite the study"
+RNASeq,SRP186450,liver,57,"fatty liver patients, obese and healthy people",18210,2.9611e+07,,https://www.ncbi.nlm.nih.gov/sra/?term=SRP186450,"public, cite the study"
+RNASeq,SRP129004,gut (rectum),226,children with ulcerative colitis and without,22430,3.5939e+07,,https://www.ncbi.nlm.nih.gov/sra/?term=SRP129004,"public, cite the study"
+RNASeq,SRP155976,gut (rectum),190,children with bowel disease and without,24126,1.5041e+07,,https://www.ncbi.nlm.nih.gov/sra/?term=SRP155976,"public, cite the study"
+SingleCell,OneK1K-B,blood (B cells),78,adults,4628,3778,104.05,https://zenodo.org/records/18910121,CC BY 4.0
+SingleCell,GSE96583-B,blood (B cells),8,lupus patients,2687,1247.8,82.396,https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583,"public, cite the study"
+SingleCell,OneK1K-CD4_T,blood (CD4 T cells),78,adults,4652,4147.2,296.33,https://zenodo.org/records/18910121,CC BY 4.0
+SingleCell,GSE96583-CD4_T,blood (CD4 T cells),8,lupus patients,2415,1188,374.47,https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583,"public, cite the study"
+SingleCell,OneK1K-CD8_T,blood (CD8 T cells),77,adults,4648,3291.2,135.6,https://zenodo.org/records/18910121,CC BY 4.0
+SingleCell,GSE96583-CD8_T,blood (CD8 T cells),8,lupus patients,2276,988.1,52.79,https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583,"public, cite the study"
+SingleCell,OneK1K-NK,blood (NK cells),78,adults,4883,2854.7,124.31,https://zenodo.org/records/18910121,CC BY 4.0
+SingleCell,GSE96583-NK,blood (NK cells),8,lupus patients,2370,904.95,62.816,https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583,"public, cite the study"
+SingleCell,OneK1K-Monocytes,blood (monocytes),58,adults,5322,4198.7,27.497,https://zenodo.org/records/18910121,CC BY 4.0
+SingleCell,GSE96583-Monocytes,blood (monocytes),8,lupus patients,2991,2223.4,266.41,https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583,"public, cite the study"
+Microbiome,Yachida2019,gut (stool),347,colorectal cancer patients and healthy people,127,3.498e+07,,https://doi.org/10.1038/s41591-019-0458-7,MIT
+Microbiome,Franzosa2019,gut (stool),220,bowel disease patients and healthy people,138,3.2042e+07,,https://doi.org/10.1038/s41564-018-0306-4,MIT
+Microbiome,LloydPrice2019,gut (stool),105,bowel disease patients and people without,89,1.5288e+07,,https://doi.org/10.1038/s41586-019-1237-9,MIT
+Metabolomics,Yachida2019,gut (stool),347,colorectal cancer patients and healthy people,101,,,https://doi.org/10.1038/s41591-019-0458-7,MIT
+Metabolomics,Franzosa2019,gut (stool),220,bowel disease patients and healthy people,354,,,https://doi.org/10.1038/s41564-018-0306-4,MIT
+Metabolomics,LloydPrice2019,gut (stool),105,bowel disease patients and people without,517,,,https://doi.org/10.1038/s41586-019-1237-9,MIT
+Metabolomics,GonzalezDominguez2024,blood (plasma),145,children with obesity and without,4570,,,https://zenodo.org/records/13983276,CC BY 4.0
+Metabolomics,RipollesCampos2026,"blood (plasma), lipids only",40,Wilson's disease patients and healthy people,808,,,https://zenodo.org/records/18797638,CC BY 4.0
+Proteomics,Filbin2021,blood (plasma),384,"emergency patients, most with COVID-19",5284,,,https://zenodo.org/records/4661441,CC BY 4.0
+Proteomics,Hamlin2024,"blood (plasma), immune panel",45,people 3 months after COVID-19,180,,,https://zenodo.org/records/13363117,CC BY 4.0
+Proteomics,Bader2020,spinal fluid,197,Alzheimer's patients and controls,856,,,https://doi.org/10.15252/msb.20199356,Apache 2.0

@@ -12,6 +12,7 @@ from scipy.sparse import sparray, spmatrix
 from scipy.special import ndtr, ndtri, stdtrit
 from scipy.stats import gamma, poisson
 
+from . import references
 from .group_tests import variance_prior
 
 
@@ -59,6 +60,7 @@ class _Layer:
     extra = 0.0     # SingleCell pilots: variance from the cells that a new study samples
     steady = 1.0    # share of the variation that belongs to the person, not to the sample taken
     note = None     # for every result
+    source = None   # the public study behind the numbers, see references.py
     compositional = False
     learned = False         # Binary and Genotype: from a pilot
     baseline_known = True   # False: a pilot mixing cases and controls, unlabelled
@@ -106,6 +108,9 @@ class _Layer:
         if n > 1:
             alike = all(np.ptp(v) == 0 for v in shown.values())
             text += ", all alike" if alike else ", each with its own numbers"
+        if self.source is not None:
+            ref = self.source
+            text += f"\n  source: {ref.name}, {ref.tissue} of {ref.people} people ({ref.who})"
         for name, v in shown.items():
             text += f"\n  {name}: " + (number(v.flat[0]) if np.ptp(v) == 0 else
                                       f"{number(v.min())} to {number(v.max())}, typically {number(np.median(v))}")
@@ -117,7 +122,19 @@ class _Layer:
         names = ("mean", "sd", "cv", "missing", "dispersion", "log_sd", "log_var", "absent", "p", "maf",
                  "cells", "cell_dispersion", "compositional", "between", "within")
         return {"layer": type(self).__name__, "features": self.n_features, "ids": self.ids,
-                "from_pilot": self.pilot is not None or self.learned} | {k: getattr(self, k) for k in names if getattr(self, k, None) is not None}
+                "from_pilot": self.pilot is not None or self.learned,
+                "reference": self.source and self.source.name} | {
+                    k: getattr(self, k) for k in names if getattr(self, k, None) is not None}
+
+    @property
+    def notes(self):
+        """What every result on this layer should say."""
+        notes = () if self.note is None else (self.note,)
+        if self.source is not None:
+            # Measured by validation/references.py.
+            notes += (f"the variation comes from {self.source.name}, another lab's study. Two labs' studies of one "
+                      "tissue gave plans 1.6 times apart: compare several, and measure some of your own people",)
+        return notes
 
     def normals(self, n, rng):
         """Standard normals (samples x features), correlated as in the pilot."""
@@ -414,6 +431,39 @@ class LogNormal(_Layer):
             layer.learn_pairs(logs, pairs, ids, 1)
         return layer
 
+    @classmethod
+    def from_reference(cls, study: str) -> Self:
+        """Take the numbers of every feature from one public study, if you have no data yet.
+
+        Another lab's data can be far off, so compare several studies, and measure some people of your own if
+        you can. Unlike `from_pilot` this does not know which features move together.
+
+        Args:
+            study: Name of the study, from `list_references`.
+
+        Returns:
+            A layer with the study's `cv` and `missing` for every feature. Same as typing them yourself.
+
+        Raises:
+            ValueError: If there is no such study for this layer. The message lists them.
+
+        Examples:
+            >>> import omnipower as op
+            >>> proteins = op.Proteomics.from_reference("Bader2020")
+            >>> print(proteins)
+            Proteomics: 856 features, each with its own numbers
+              source: Bader2020, spinal fluid of 197 people (Alzheimer's patients and controls)
+              cv: 0.14 to 13, typically 0.37
+              missing: 0 to 0.23, typically 0.0092
+            >>> study = op.plan_comparison(proteins, fold_change=1.5)
+            >>> print(f"{study.estimate_power(n=50, simulations=50).power:.0%}")
+            88%
+        """
+        source, numbers = references.load(cls, study)
+        layer = cls(**numbers)
+        layer.source = source
+        return layer
+
     def set_variance(self, variance):
         self.cv = np.sqrt(np.expm1(np.minimum(variance, 100)))     # 100 is beyond absurd
 
@@ -544,6 +594,44 @@ class Counts(_Layer):
         layer.set_variance(layer.pilot[0])
         if pairs:
             layer.learn_pairs(raw, pairs, ids, 1)
+        return layer
+
+    @classmethod
+    def from_reference(cls, study: str, reads: float | None = None) -> Self:
+        """Take the numbers of every feature from one public study, if you have no data yet.
+
+        Another lab's data can be far off, so compare several studies, and measure some people of your own if
+        you can. Unlike `from_pilot` this does not know which features move together.
+
+        Args:
+            study: Name of the study, from `list_references`.
+            reads: Reads per person in the study that you plan, such as `30e6`. If left out, as many as in
+                the public study.
+
+        Returns:
+            A layer with the study's average and variation for every feature. Same as typing them yourself.
+
+        Raises:
+            ValueError: If there is no such study for this layer. The message lists them.
+
+        Examples:
+            >>> import omnipower as op
+            >>> genes = op.RNASeq.from_reference("SRP071965", reads=30e6)
+            >>> print(genes)
+            RNASeq: 21,109 features, each with its own numbers
+              source: SRP071965, blood of 74 people (healthy teenagers)
+              mean: 9.4 to 248,272, typically 306
+              dispersion: 0.005 to 3.6, typically 0.068
+            >>> study = op.plan_comparison(genes, fold_change=1.5)
+            >>> print(f"{study.estimate_power(n=20, simulations=10).power:.0%}")
+            72%
+        """
+        source, numbers = references.load(cls, study)
+        if reads is not None:
+            require(np.ndim(reads) == 0 and 0 < reads < np.inf, "reads must be a number above zero, such as 30e6")
+            numbers["mean"] *= reads / source.reads
+        layer = cls(**numbers)
+        layer.source = source
         return layer
 
     @classmethod
@@ -851,6 +939,43 @@ class SingleCell(Counts):
         layer.extra = phi * uneven / cells
         variance = layer.pilot[0]
         layer.set_variance(variance) if person is None else layer._set_parts(variance)
+        return layer
+
+    @classmethod
+    def from_reference(cls, study: str, cells: float | ArrayLike | None = None) -> Self:
+        """Take the numbers of every gene from one public study, if you have no data yet.
+
+        Another lab's data can be far off, so compare several studies, and measure some people of your own if
+        you can. Unlike `from_pilot` this does not know which features move together.
+
+        Args:
+            study: Name of the study and cell type, from `list_references`.
+            cells: Cells of this type per donor in the study that you plan: one number, or a list of what
+                donors of a similar study had. If left out, as many as in the public study.
+
+        Returns:
+            A layer with the study's average and variation for every gene. Same as typing them yourself.
+
+        Raises:
+            ValueError: If there is no such study for this layer. The message lists them.
+
+        Examples:
+            >>> import omnipower as op
+            >>> cells = op.SingleCell.from_reference("OneK1K-NK", cells=100)
+            >>> print(cells)
+            SingleCell: 4,883 features, each with its own numbers
+              source: OneK1K-NK, blood (NK cells) of 78 people (adults)
+              mean: 0.05 to 246, typically 0.12 per cell
+              dispersion: 0.005 to 1.6, typically 0.014
+              cells: 100
+              cell_dispersion: 0 to 101, typically 0.067
+            >>> study = op.plan_comparison(cells, fold_change=1.5)
+            >>> print(f"{study.estimate_power(n=20, simulations=50).power:.0%}")
+            71%
+        """
+        source, numbers = references.load(cls, study)
+        layer = cls(cells=source.cells if cells is None else cells, **numbers)
+        layer.source = source
         return layer
 
     @classmethod

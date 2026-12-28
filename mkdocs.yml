@@ -95,6 +95,8 @@ nav:
           - PolygenicScore: api/PolygenicScore.md
           - Counts: api/Counts.md
           - LogNormal: api/LogNormal.md
+          - list_references: api/list_references.md
+          - Reference: api/Reference.md
       - Effects and tests:
           - shrink_effects: api/shrink_effects.md
           - spearman_test: api/spearman_test.md

@@ -96,7 +96,7 @@ class ComparisonDesign:
 
     @property
     def notes(self):
-        notes = () if self.data.note is None else (self.data.note,)
+        notes = self.data.notes
         if self.sets is not None:
             notes += self.sets.notes
         if (self.effect is not None and self.effect_name == "fold_change" and self.family_size > 1

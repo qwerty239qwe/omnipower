@@ -14,7 +14,7 @@ from omnipower.comparison import comparison_design
 from omnipower.questions import correlation_design
 
 ROOT = Path(__file__).parents[1]
-MADE_BY_US = ("Study", "Result", "CutoffResult", "PowerCurve")      # nobody calls these themselves
+MADE_BY_US = ("Study", "Result", "CutoffResult", "PowerCurve", "Reference")      # nobody calls these themselves
 
 
 def page(name):

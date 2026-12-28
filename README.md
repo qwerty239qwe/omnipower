@@ -25,11 +25,16 @@ import omnipower as op
 
 op.RNASeq(mean=50, dispersion=0.3)                      # one gene
 op.RNASeq(mean=50, dispersion=0.3, features=1000)       # 1,000 genes that are all alike: a rough idea only
-op.RNASeq.from_pilot(gene_table)                        # real genes, each with its own numbers
+op.RNASeq.from_reference("SRP071965")                   # the genes of a public study that you chose
 ```
 
-You rarely need to calculate these numbers: give `from_pilot` a table of similar data, your own or a public one. In six real
-data sets, plans with one typical number for all features were too small: 1.1 to 2 times as many people were needed
+With a table of similar data, `op.RNASeq.from_pilot(gene_table)` learns the numbers of every gene from it. Without one,
+`op.list_references(op.RNASeq, tissue="blood")` lists public studies that come with the package. There are some for
+`RNASeq`, `SingleCell`, `Microbiome`, `Metabolomics` and `Proteomics`. Plan with several: two labs' studies of one tissue
+gave plans 1.6 times apart, and up to 3 times (`validation/references.py`). `validation/build_references.py` made them.
+
+You rarely need to calculate these numbers. One typical number for all features is only a rough idea: in six real
+data sets, such plans were too small, and 1.1 to 2 times as many people were needed
 (`validation/one_value.py`).
 
 ## One pair
@@ -716,6 +721,7 @@ uv run python validation/other_tools.py FOLDER KIND WORK [R_LIBRARY]   # the sam
 uv run python validation/pilot_range.py FOLDER KIND PEOPLE             # is the range for a small pilot right?
 uv run python validation/accuracy.py                # sums up validation/results, which those scripts fill
 uv run python validation/one_value.py FOLDER [KIND]  # what if all features get the same numbers?
+uv run python validation/references.py              # how far apart are plans from different labs?
 uv run python validation/shrinkage.py
 uv run python validation/check_package.py
 Rscript reference/spearman_bh.R      # only to regenerate the R references

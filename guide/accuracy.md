@@ -251,3 +251,4 @@ one-offs without a script there: the other tools on links, and public studies as
 ??? note "Where the data come from"
     Yachida, Franzosa and iHMP: the curated microbiome-metabolome collection of the Borenstein lab. RNA-seq (SRP035988,
     SRP042228, TCGA KIRC and THCA, GEUVADIS): recount3. Genotypes: 1000 Genomes phase 3. Single cells: GSE96583 and OneK1K.
+    The [studies that come with omnipower](data.md#from-a-public-study-if-you-have-no-data-yet) name theirs in `source`.

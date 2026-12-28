@@ -158,6 +158,7 @@ In the worst case, the liver, the public study asked for 40 people per group whe
 [full table](accuracy.md#public-studies-as-pilots) has all 11.
 
 - **Measure a few of your own people first**, with the same protocol as the real study. Ten told us more than a large public study.
+- **If you have no table at all**, omnipower [comes with some studies](data.md#from-a-public-study-if-you-have-no-data-yet).
 - **If a public study is all you have**, the range is too narrow: it knows how many people were in that study, not how your
   lab differs. Plan from several studies if you can, and see how far apart they are.
 - **Don't add one to your own pilot** to make it look larger. We tried a few ways of mixing

@@ -1,6 +1,6 @@
 ::: omnipower.RNASeq
     options:
-      members: [from_pilot]
+      members: [from_pilot, from_reference]
 
 ---
 

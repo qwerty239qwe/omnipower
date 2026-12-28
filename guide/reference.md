@@ -39,6 +39,8 @@ import omnipower as op
 | [`PolygenicScore`](api/PolygenicScore.md) | One score per person from many variants |
 | [`Counts`](api/Counts.md) | Any other counts |
 | [`LogNormal`](api/LogNormal.md) | Any other positive, skewed values |
+| [`list_references`](api/list_references.md) | Public studies to start from if you have no data yet |
+| [`Reference`](api/Reference.md) | One of those studies |
 
 ## Effects and tests
 

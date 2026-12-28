@@ -22,6 +22,7 @@ person, and how much **people differ** in it. They never mix different genes.
 | `op.RNASeq(mean=50, dispersion=0.3, features=1000)` | 1,000 genes that are all alike: 50 reads on average, and people differ equally in each |
 | `op.RNASeq(mean=[17, 58, 933], dispersion=[0.5, 0.1, 0.02])` | Three genes, each with its own numbers |
 | `op.RNASeq.from_pilot(table)` | All genes of a real table, each with its own numbers, worked out for you |
+| `op.RNASeq.from_reference("SRP071965")` | All genes of a public study that you chose from a list |
 
 You don't say how many people there are. That is the question. Print a layer to see what it stands for:
 
@@ -109,7 +110,64 @@ print(f"{cv:.2f}")
 For counts, `dispersion` comes from edgeR or DESeq2, which work it out for every gene. That needs a table, so `from_pilot` is
 simpler.
 
-### From neither: try a range
+### From a public study: if you have no data yet
+
+omnipower comes with the numbers of public studies of blood, skin, liver, gut and spinal fluid. List those that suit you:
+
+```python
+print(op.list_references(op.RNASeq, tissue="blood"))
+```
+
+```text
+RNASeq  SRP071965  blood  74 people   healthy teenagers                       21,109 features  27.3M reads
+RNASeq  SRP126583  blood  31 people   healthy people exposed to tuberculosis  19,554 features  22.8M reads
+RNASeq  SRP136102  blood  60 people   lupus patients and healthy people       23,669 features  20M reads
+RNASeq  SRP062966  blood  117 people  lupus patients and healthy people       20,924 features  96.2M reads
+```
+
+They are all "blood", but they are different people, measured by different labs. So plan with each of them:
+
+```python
+for study in op.list_references(op.RNASeq, tissue="blood"):
+    genes = op.RNASeq.from_reference(study.name, reads=30e6)
+    plan = op.plan_comparison(genes, fold_change=1.5)
+    print(study.name, plan.estimate_sample_size(simulations=10).n)
+```
+
+```text
+SRP071965 25
+SRP126583 43
+SRP136102 33
+SRP062966 51
+```
+
+With 20,000 genes 10 simulations are plenty, and much faster than the default 1,000.
+
+The answers are far apart, and that is what you should know before you choose one number. Take the study whose people and
+methods are most like yours, or the largest answer to be safe. Better, measure ten people of your own and use `from_pilot`.
+
+| Data | Studies | Two labs' plans for one tissue differ |
+|---|---|---:|
+| `RNASeq` | Blood, skin, liver, rectum | 1.6-fold on average, up to 2.1 |
+| `SingleCell` | Five cell types of blood | 1.8-fold, up to 3.1 |
+| `Microbiome` | Stool | 1.4-fold, up to 1.7 |
+| `Metabolomics` | Stool, blood plasma | 1.5-fold, up to 1.8 |
+| `Proteomics` | Blood plasma, spinal fluid | Only one pair to compare |
+
+**What is in a study's numbers**
+
+- For every feature, just what its layer takes, such as `mean` and `dispersion`. Read them with `genes.mean`, `genes.dispersion`
+  and `genes.ids`.
+- They were worked out from the raw data by `from_pilot`. Averages are those of healthy people, if the study has any. Patients
+  and healthy people are kept apart, so their differences don't count as variation.
+- They don't tell which features move together, as a table of your own does, so there is no range for `n`. The plans hardly
+  suffer: they were 4% apart from plans made with the study's whole table on average, and 28 of 31 were within 10%.
+- They say nothing about the effect to expect. [That is your choice](effects.md).
+- `study.source` links to the raw data, and `study.license` has its terms. Cite the study if you use it.
+
+`Genotype` has no studies here: take `maf` from a database such as gnomAD.
+
+### From none of these: try a range
 
 If you can't find anything, plan with several values and see how much the answer moves:
 
