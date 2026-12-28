@@ -15,6 +15,23 @@ from a pilot table:
 
 All return a study with the same four methods.
 
+## What the objects stand for
+
+`op.RNASeq(...)`, `op.Proteomics(...)` and the like stand for a whole data set, as you expect it in controls. Their numbers
+describe one gene or protein at a time, across people:
+
+```python
+import omnipower as op
+
+op.RNASeq(mean=50, dispersion=0.3)                      # one gene
+op.RNASeq(mean=50, dispersion=0.3, features=1000)       # 1,000 genes that are all alike: a rough idea only
+op.RNASeq.from_pilot(gene_table)                        # real genes, each with its own numbers
+```
+
+You rarely need to calculate these numbers: give `from_pilot` a table of similar data, your own or a public one. In six real
+data sets, plans with one typical number for all features were too small: 1.1 to 2 times as many people were needed
+(`validation/one_value.py`).
+
 ## One pair
 
 A metabolite and a cytokine, with an expected Spearman correlation of 0.4:
@@ -121,7 +138,8 @@ supplies `rho` or `partners`: small pilots exaggerate both.
   detect as NaN there, not zero. See [What the instrument does](#what-the-instrument-does).
 
 **Test your real data with the same p-values:** `rho, p = op.spearman_test(taxa_table, mets_table)`. The usual
-ones find too many false links in small studies of large panels, above all between features with many zeros.
+ones find too many false links in small studies of large panels, above all between features that repeat a value, such as
+zero or yes and no.
 
 **Power counts the links you specify.** With a pilot, a link can also bring weaker real links.
 If IL6 is linked to a metabolite and TNF follows IL6, TNF is weakly linked to it too. Finding
@@ -193,7 +211,8 @@ score.estimate_gwas_size(r2=0.15)                                # GWAS needed f
 op.plan_score(op.PolygenicScore(odds_ratio=1.5), ratio=2)        # a disease; odds per SD of the score
 ```
 
-Or give `r2`, or `odds_ratios` (`betas` for a trait) per variant with their `maf`. For a disease with
+Or give `r2`, or `odds_ratios` (`betas` for a trait) per variant with their `maf`, the frequency of the allele that
+the ratio counts. Such scores are planned as whole copies of each variant, not as a bell curve. For a disease with
 `heritability`, add `prevalence` and `gwas_n=(cases, controls)`. The R2 from a GWAS is a best case: for schizophrenia
 the formula expects 11.5%, and 7.3% was found. Not covered: rare variants, and whether a score adds to age or sex.
 
@@ -278,8 +297,10 @@ study = op.plan_comparison(panel, fold_changes={"IL6": 1.5, "TNF": 2})
 study.estimate_power(n=20, simulations=50)
 ```
 
-- **`fold_change` is about typical values**, not averages: use medians, or log fold changes as limma
-  reports them. In one real cohort, microbes changed 4-fold typically but only 2-fold on average,
+- **`fold_change` is a ratio**, cases divided by controls. From a log2 fold change use `2**logFC`: +0.5 entered as it is
+  would mean halved.
+- **It is about typical values**, not averages: use medians, or limma's log fold changes turned into ratios.
+  In one real cohort, microbes changed 4-fold typically but only 2-fold on average,
   because a few people had very high values. Using the average gave far too low a power. For counts
   it is the change in true abundance: at very low counts a doubling looks smaller, about 1.4-fold at
   0.5 reads.
@@ -309,7 +330,7 @@ study = op.plan_comparison(op.RNASeq.from_pilot(gene_table), gene_sets=pathways,
                            changed_sets=["Interferon"], fold_change=1.3, changed_in_set=0.5)
 ```
 
-Every person gets one score per pathway, the average z-score of its genes, and the scores are compared, much as with GSVA.
+Every person gets one score per pathway, the average z-score of its genes (z over everyone in the study, not within each group), and the scores are compared, much as with GSVA.
 It needs a pilot, because how far genes move together decides the power. We split real
 patients at random, so that nothing differed: simple tests that treat genes as independent still reported a
 pathway in 72% to 100% of the splits, this one in 1%.
@@ -326,7 +347,7 @@ print(study.estimate_sample_size(power=0.8, method="formula"))      # 17 pairs
 `n` is the number of pairs, also in `n_total` and `n_recruited`: if a pair is two matched people,
 recruit twice as many. `within_person` says how alike a person's two measurements are when
 nothing changes: the correlation between them, on logs for all but `Normal`. For counts it is that of
-the true abundances: counting noise hides part of it, so 0.7 looks like 0.4 at 5 reads and 0.64 at 50. It decides how much
+the true abundances: counting noise hides part of it, so with a dispersion of 0.5, 0.7 looks like 0.4 at 5 reads and 0.64 at 50. It decides how much
 pairing helps. The study above needs 31 + 31 separate people, or:
 
 | `within_person` | Pairs |
@@ -490,10 +511,12 @@ There is no formula for layers with `missing` values, and none for `Microbiome`.
 - Simulated samples all have the same depth.
 - With `reliability` below 1 and a pilot, neighbours' links come out somewhat too weak, and a pilot's
   correlations may be too close for that much noise. A note says so. The links you specify are exact.
-- Plans for pathways are rough: typically 13 to 19 points off in real cohorts, even with 50 people in the pilot.
+- A public study is a poor stand-in for a pilot: plans were typically off by a factor of 1.6, against 1.15 with 10 people of
+  the same cohort, and the range doesn't show it.
+- Plans for pathways are rough: typically 13 to 20 points off in real cohorts, even with 50 people in the pilot.
 - Plans for links assume the p-values of `omnipower.spearman_test`. Those of scipy and pandas are too small far
-  out: with 25 people and 268 x 266 unrelated features, 12% of studies reported something false instead of 5%,
-  and all of them when 80% of the values were zero.
+  out: with 25 people and 268 x 266 unrelated features, 11% of studies reported something false instead of 5%,
+  and all of them when 80% of the values were zero. If you test your own tables, their row names must agree.
 - The formula is up to 10 points too optimistic when n is below about 20, the correlation is
   0.8 or more, and the correction is strict. Use simulation there.
 - Large panels take a while to simulate: on a machine with 16 logical cores a sample size search took about
@@ -510,7 +533,7 @@ studies from it, and compares the share of ten real links found with the predict
 
 | 100 people | Yachida 2019 | Franzosa 2019 |
 |---|---:|---:|
-| **Actual power** | **74%** | **81%** |
+| **Actual power** | **74%** | **80%** |
 | One partner each | 39% | 46% |
 | The true number of links | 76% | 84% |
 | Half that number | 68% | 79% |
@@ -592,7 +615,7 @@ So a pilot of 10 pairs can promise somewhat too much, and one of 30 hardly does.
 
 **The range for a small pilot.** `validation/pilot_range.py` draws 540 pilots of 10, 20 or 40 people from these cohorts and checks
 the ranges they give against the truth in the whole cohort. `power_range` held it 86% of the time (76-92% per data set), and
-93% of the time within 3 points. `n_range` held it 87% of the time. Misses were more often too hopeful than too cautious.
+93% of the time within 3 points. `n_range` held it 87% of the time, in the 411 where the n really needed is known. Misses were more often too hopeful than too cautious.
 
 **Other tools.** `validation/other_tools.py` gives ten R packages the same pilots of 20 people and the same true effects. Points
 of power that predictions were off, on average:
@@ -692,6 +715,7 @@ uv run python validation/real_assays.py FOLDER
 uv run python validation/other_tools.py FOLDER KIND WORK [R_LIBRARY]   # the same plans by ten R packages
 uv run python validation/pilot_range.py FOLDER KIND PEOPLE             # is the range for a small pilot right?
 uv run python validation/accuracy.py                # sums up validation/results, which those scripts fill
+uv run python validation/one_value.py FOLDER [KIND]  # what if all features get the same numbers?
 uv run python validation/shrinkage.py
 uv run python validation/check_package.py
 Rscript reference/spearman_bh.R      # only to regenerate the R references

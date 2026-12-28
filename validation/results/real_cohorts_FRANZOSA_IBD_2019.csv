@@ -1,25 +1,25 @@
 script,cohort,study,scenario,kind,split,n,predicted,found,after_shrinking,predicted_false,found_false,studies,simulations
-real_cohorts,FRANZOSA_IBD_2019,links,one each,misinformed,0,50,0.0285,0.256,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,all links,known,0,50,0.2024,0.256,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,half,misinformed,0,50,0.1337,0.256,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,"pilot, one each",misinformed,0,50,0.033,0.256,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,"pilot, all links",misinformed,0,50,0.4088,0.256,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,"pilot, half",misinformed,0,50,0.1918,0.256,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,one each,misinformed,0,75,0.1555,0.578,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,all links,known,0,75,0.5999,0.578,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,half,misinformed,0,75,0.5129,0.578,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,"pilot, one each",misinformed,0,75,0.1995,0.578,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,"pilot, all links",misinformed,0,75,0.8314,0.578,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,"pilot, half",misinformed,0,75,0.6664,0.578,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,one each,misinformed,0,100,0.4645,0.8078,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,all links,known,0,100,0.8403,0.8078,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,half,misinformed,0,100,0.7885,0.8078,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,"pilot, one each",misinformed,0,100,0.4625,0.8078,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,"pilot, all links",misinformed,0,100,0.9635,0.8078,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,"pilot, half",misinformed,0,100,0.8936,0.8078,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,one each,misinformed,0,125,0.7225,0.8995,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,all links,known,0,125,0.9436,0.8995,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,half,misinformed,0,125,0.9182,0.8995,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,"pilot, one each",misinformed,0,125,0.7245,0.8995,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,"pilot, all links",misinformed,0,125,0.9947,0.8995,,,,400,200
-real_cohorts,FRANZOSA_IBD_2019,links,"pilot, half",misinformed,0,125,0.9738,0.8995,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,one each,misinformed,0,50,0.0285,0.2305,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,all links,known,0,50,0.2024,0.2305,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,half,misinformed,0,50,0.1337,0.2305,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,"pilot, one each",misinformed,0,50,0.033,0.2305,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,"pilot, all links",misinformed,0,50,0.4088,0.2305,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,"pilot, half",misinformed,0,50,0.1918,0.2305,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,one each,misinformed,0,75,0.1555,0.5663,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,all links,known,0,75,0.5999,0.5663,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,half,misinformed,0,75,0.5129,0.5663,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,"pilot, one each",misinformed,0,75,0.1995,0.5663,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,"pilot, all links",misinformed,0,75,0.8314,0.5663,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,"pilot, half",misinformed,0,75,0.6664,0.5663,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,one each,misinformed,0,100,0.4645,0.8025,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,all links,known,0,100,0.8403,0.8025,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,half,misinformed,0,100,0.7885,0.8025,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,"pilot, one each",misinformed,0,100,0.4625,0.8025,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,"pilot, all links",misinformed,0,100,0.9635,0.8025,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,"pilot, half",misinformed,0,100,0.8936,0.8025,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,one each,misinformed,0,125,0.7225,0.897,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,all links,known,0,125,0.9436,0.897,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,half,misinformed,0,125,0.9182,0.897,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,"pilot, one each",misinformed,0,125,0.7245,0.897,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,"pilot, all links",misinformed,0,125,0.9947,0.897,,,,400,200
+real_cohorts,FRANZOSA_IBD_2019,links,"pilot, half",misinformed,0,125,0.9738,0.897,,,,400,200

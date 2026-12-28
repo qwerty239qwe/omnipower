@@ -57,7 +57,21 @@ correction.
 ## Analyse your real data the same way
 
 The plan gives every person one score per pathway, and compares the scores between groups. GSVA and ssGSEA work like that too.
-The score here is the average z-score of the genes.
+The score here is the average z-score of the genes:
+
+```python
+depth = counts.sum(axis=1)
+logs = np.log(counts.div(depth / depth.mean(), axis=0) + 0.5)       # 1. same depth for everyone, then logs
+z = (logs - logs.mean()) / logs.std()                               # 2. over everyone in the study
+scores = pd.DataFrame({name: z[members].mean(axis=1) for name, members in pathways.items()})    # 3. people x pathways
+```
+
+1. Give everyone the same depth and take logs. For metabolites and proteins take logs only; `Normal` values stay as they are.
+2. Turn each gene into z-scores **over both groups together**, and all visits. Within each group apart, you would erase the very
+   difference you look for. A gene that never varies counts as 0.
+3. Average over the measured genes of each pathway. For pairs, do this per visit and then take the difference.
+4. Compare the scores between the groups with the test that the plan names (limma's moderated t-test), and correct over all
+   pathways you tested.
 
 !!! warning "Many pathway tests find things that aren't there"
     Genes of a pathway rise and fall together, even when nothing differs between the groups. Tests that treat genes as independent
@@ -78,14 +92,17 @@ gene set.
 ## A pilot is a must
 
 How far genes move together decides the power, and only data can show it. Without a pilot, genes would be independent and power
-would look far too high, so omnipower asks for one. A public study of the same tissue is fine, and is often larger than your own.
+would look far too high, so omnipower asks for one. Use your own people if you can, however few: ten of them beat
+[a larger public study](pilots.md#can-a-public-study-be-the-pilot).
 
 Take the range in the result seriously. A few shared patterns drive most pathways, so when a pilot gets those wrong, all of
 them are off together. We checked this with [real pilots of 20 and 50 people](accuracy.md#pathways).
 
 ## What it can't do
 
-- **Genes that go both ways.** A pathway with some genes up and others down has no higher or lower average. The plan assumes one
-  direction.
+- **Genes that go both ways.** Where some genes of a pathway go up and others down, they partly or fully cancel out in the
+  average. The plan assumes one direction.
+- **Pathways that overlap.** One that shares changed genes with yours truly changes too, so finding it does not count as false.
+  `power` is only about the pathways you named.
 - **Know the effect.** Look at a similar study: which share of the pathway's genes changed, and by how much?
 - **Yes/no data**, such as mutations, and the formula engine.

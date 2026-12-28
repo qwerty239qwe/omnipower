@@ -17,9 +17,13 @@ n = 15 cases and 15 controls
   false discovery rate: 4.4%
   1000 test(s), correction: bh, alpha 0.05; t-test
   method: simulation, 200 simulated studies
+  note: every feature was given the same variation, so this is a rough idea. Real ones differ: six data sets needed 1.1 to 2 times as many people. See from_pilot
 ```
 
 `n` is the number of **cases**. By default there are as many controls.
+
+The note is there because `mean=100, dispersion=0.2` describes 1,000 genes that are all alike. That is fine for a first look.
+For a real plan, let omnipower learn each gene from [a table of similar data](data.md#where-do-i-get-the-numbers).
 
 ## Which effect?
 
@@ -33,8 +37,13 @@ n = 15 cases and 15 controls
 If features clearly differ in how much they vary, as in any pilot, the t-test is limma's version, which shares information
 between features.
 
+!!! warning "`fold_change` is a ratio, not a log"
+    Give cases divided by controls. limma, edgeR and DESeq2 report log2 fold changes: turn those into ratios with
+    `fold_change=2**log2_fold_change`, so +1 becomes 2 and -1 becomes 0.5. A log2 fold change of +0.5 entered as it is means
+    *halved*, and that plan asks for 12 per group where 42 are needed. For a difference between natural logs, use `np.exp`.
+
 !!! warning "Fold changes are about typical values, not averages"
-    Use medians, or log fold changes as limma reports them. In one real cohort microbes changed 4-fold typically but
+    Use the ratio of medians, or one from a log fold change as above. In one real cohort microbes changed 4-fold typically but
     only 2-fold on average, because a few people had very high values.
 
 ## More controls than cases

@@ -21,6 +21,22 @@ theme:
       accent: teal
       toggle: {icon: material/weather-sunny, name: Light mode}
 
+plugins:
+  - search
+  - mkdocstrings:             # the pages in guide/api come from the docstrings
+      handlers:
+        python:
+          paths: [src]
+          options:
+            show_root_heading: true
+            heading_level: 1
+            show_source: false
+            show_bases: false
+            separate_signature: true
+            merge_init_into_class: true
+            inherited_members: true
+            docstring_section_style: list
+
 markdown_extensions:
   - admonition
   - attr_list
@@ -56,4 +72,30 @@ nav:
   - Can I trust it?:
       - Accuracy: accuracy.md
       - Limits: limits.md
-  - Reference: reference.md
+  - Reference:
+      - Overview: reference.md
+      - Plan a study:
+          - plan_comparison: api/plan_comparison.md
+          - plan_correlation: api/plan_correlation.md
+          - plan_score: api/plan_score.md
+      - Ask and read:
+          - Study: api/Study.md
+          - Result: api/Result.md
+          - PowerCurve: api/PowerCurve.md
+          - CutoffResult: api/CutoffResult.md
+      - Describe your data:
+          - RNASeq: api/RNASeq.md
+          - SingleCell: api/SingleCell.md
+          - Microbiome: api/Microbiome.md
+          - Metabolomics: api/Metabolomics.md
+          - Proteomics: api/Proteomics.md
+          - Normal: api/Normal.md
+          - Binary: api/Binary.md
+          - Genotype: api/Genotype.md
+          - PolygenicScore: api/PolygenicScore.md
+          - Counts: api/Counts.md
+          - LogNormal: api/LogNormal.md
+      - Effects and tests:
+          - shrink_effects: api/shrink_effects.md
+          - spearman_test: api/spearman_test.md
+          - spearman_p: api/spearman_p.md

@@ -18,8 +18,9 @@ n = 31 cases and 31 controls
   method: formula
 ```
 
-To see one protein that is 50% higher in patients, with an 80% chance of finding it, you need about 31
-patients and 31 controls.
+Here `op.Proteomics(cv=0.6)` stands for one protein whose level varies by 60% between people. To have an 80% chance of finding that
+it is 50% higher in patients, you need about 31 patients and 31 controls. For all proteins at once, start from
+[a table of similar data](data.md#where-do-i-get-the-numbers).
 
 [Make your first plan](first-plan.md){ .md-button .md-button--primary }
 [See how accurate it is](accuracy.md){ .md-button }

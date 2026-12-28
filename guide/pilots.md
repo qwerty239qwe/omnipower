@@ -29,7 +29,7 @@ n = 20 cases and 20 controls
   method: simulation, 200 simulated studies
 ```
 
-Every layer has `from_pilot`. `groups` has one label per sample, in the same order as the table. Differences between the
+Every kind of [data](data.md) has `from_pilot`. `groups` has one label per sample, in the same order as the table. Differences between the
 groups are removed first, so that they don't count as variation.
 
 !!! warning "A pilot never supplies the effect"
@@ -138,7 +138,27 @@ went from 15 to 46:
 
 **What it can't do**
 
-- It is not a guarantee: the truth was inside for [about six in seven real pilots](accuracy.md#is-the-range-for-a-small-pilot-right).
+- It is not a guarantee: the true power was inside in [about six of seven checks](accuracy.md#is-the-range-for-a-small-pilot-right).
 - It says nothing about the effect you chose.
-- There is none for links, whose test only uses ranks, nor for yes/no data. With `cohens_d` for two groups the effect is already
-  in SDs, so it isn't needed. `result.unavailable` gives the reason.
+- There is none for links, whose test only uses ranks, nor for yes/no data. With `cohens_d` the effect is already
+  in SDs, so it isn't needed, except for pathways and for pilots of pairs. `result.unavailable` gives the reason.
+
+## Can a public study be the pilot?
+
+Only if you have nothing better. Labs differ in how much their samples vary, and nothing in a public study tells you how yours
+compares. We planned 11 real studies twice: from a public study of the same tissue and condition by another lab, with 18 to
+108 people, and from 10 people of the cohort itself.
+
+| Pilot | n typically off by a factor of | Range held the n really needed |
+|---|---:|---:|
+| 10 of your own people | 1.15 | 93% |
+| A public study | 1.6 | 5 of 11 |
+
+In the worst case, the liver, the public study asked for 40 people per group where 9 were enough. The
+[full table](accuracy.md#public-studies-as-pilots) has all 11.
+
+- **Measure a few of your own people first**, with the same protocol as the real study. Ten told us more than a large public study.
+- **If a public study is all you have**, the range is too narrow: it knows how many people were in that study, not how your
+  lab differs. Plan from several studies if you can, and see how far apart they are.
+- **Don't add one to your own pilot** to make it look larger. We tried a few ways of mixing
+  them, and none helped reliably.

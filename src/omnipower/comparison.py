@@ -67,8 +67,9 @@ class ComparisonDesign:
     def at_limit(self, sign):
         """This study if everything varies more (1) or less (-1), see the layer's at_limit."""
         sets = None if self.sets is None else replace(self.sets, settled=True)
-        if sets and self.effect_name == "cohens_d" and not self.paired:
-            # In SDs of a gene, so its spread changes nothing; that of a set's score does.
+        if sets and self.effect_name == "cohens_d":
+            # In SDs of a gene, so its spread changes nothing; that of a set's score, or of its
+            # change in pairs, does.
             return replace(self, sets=sets, effect=self.effect / np.sqrt(self.data.limit(sign)))
         return replace(self, sets=sets, data=self.data.at_limit(sign))
 
@@ -98,6 +99,11 @@ class ComparisonDesign:
         notes = () if self.data.note is None else (self.data.note,)
         if self.sets is not None:
             notes += self.sets.notes
+        if (self.effect is not None and self.effect_name == "fold_change" and self.family_size > 1
+                and self.data.pilot is None and np.ptp(self.data.spread) == 0):
+            # Measured by validation/one_value.py.
+            notes += ("every feature was given the same variation, so this is a rough idea. Real ones differ: "
+                      "six data sets needed 1.1 to 2 times as many people. See from_pilot",)
         if self.given_within is None or not self.data.counts:
             return notes
         return notes + ("within_person is the correlation of true abundances, before counting noise; "
@@ -128,7 +134,7 @@ class ComparisonDesign:
                     changed_features=self.n_changed, ratio=self.ratio, n_controls=self.n_controls,
                     dropout=self.dropout, control_arm=self.control_arm, within_person=self.given_within) | (
             {} if self.sets is None else dict(
-                gene_sets=self.sets.names, changed_in_set=self.sets.part,
+                gene_sets=self.sets.members(self.ids), changed_in_set=self.sets.part,
                 changed_sets=None if self.sets.changed is None else [self.sets.names[i] for i in self.sets.changed]))
 
     def n_targets(self, cutoff=None):

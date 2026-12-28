@@ -5,12 +5,13 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 
 import numpy as np
+from numpy.typing import ArrayLike
 from scipy import stats
 from scipy.special import stdtr, stdtrit
 
 from .comparison import ComparisonDesign
 from .layers import require
-from .link_tests import rank_p
+from .link_tests import ranks_p
 from .population import products
 from .questions import meets, read_p_values, valid_p
 from .results import CutoffResult, Result
@@ -73,24 +74,50 @@ def spearman(x, y, tested, cap=1.0, corrected=False):
     cap: report p-values above this as 1, which saves computing them.
     corrected: do so for all that no correction of ours could accept at alpha = cap.
     """
-    same_x, same_y = (np.maximum((v == v.min(0)).sum(0), (v == v.max(0)).sum(0)) for v in (x, y))
+    x, y = _unit_ranks(x), _unit_ranks(y)
 
     def p_value(r, n, pairs):
         i, j = np.divmod(pairs, y.shape[1]) if tested is None else np.asarray(tested)[:, pairs]
-        return rank_p(r, n, same_x[i], same_y[j])
+        return ranks_p(r, x, y, i, j)
 
-    return _correlation_p(_unit_ranks(x), _unit_ranks(y), tested, cap, corrected, p_value)
+    return _correlation_p(x, y, tested, cap, corrected, p_value)
 
 
-def spearman_test(x, y):
-    """Correlate every feature of x with every feature of y, with p-values you can trust.
+def spearman_test(x: ArrayLike, y: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
+    """Correlate every feature of one table with every feature of another, with p-values you can trust.
 
-    x, y: tables of people x features, the same people in the same order. No missing values.
-    Returns two tables, features of x by features of y: Spearman's rho, and two-sided p-values.
+    The usual p-values (scipy, pandas) are too small far out, where large panels need them, and worse when
+    many people share a value such as zero or one. Plans use the same p-values as this, so test your real
+    data with it too.
 
-    The usual p-values (scipy, pandas) are too small far out, where large panels need them, and
-    worse when many people share a value such as zero. Plans use the same ones as this.
+    Args:
+        x: A table with people in rows and features in columns: a pandas table or numpy array, without
+            missing values. At least 10 people.
+        y: Another one of the same people in the same order. If both are pandas tables, their row names
+            must agree.
+
+    Returns:
+        Two tables, with the features of `x` in rows and those of `y` in columns: Spearman's rho, and the
+        two-sided p-values, not adjusted for testing many pairs.
+
+    Raises:
+        ValueError: If the tables list different people, there are fewer than 10, or values are missing.
+
+    Examples:
+        >>> import numpy as np
+        >>> import omnipower as op
+        >>> rng = np.random.default_rng(0)
+        >>> microbes, metabolites = rng.normal(size=(40, 3)), rng.normal(size=(40, 2))
+        >>> metabolites[:, 1] += 2 * microbes[:, 0]
+        >>> rho, p = op.spearman_test(microbes, metabolites)
+        >>> rho.shape, bool(p[0, 1] < 0.001)
+        ((3, 2), True)
     """
+    names = [list(v.index) for v in (x, y) if hasattr(v, "index") and not callable(v.index)]
+    if len(names) == 2:
+        require(names[0] == names[1], "x and y list different people, or the same people in another order; try "
+                                      "y.loc[x.index], or x.to_numpy() if their row names mean nothing")
+        require(len(set(names[0])) == len(names[0]), "x and y list a person more than once")
     x, y = (np.asarray(v, float) for v in (x, y))
     x, y = (v[:, None] if v.ndim == 1 else v for v in (x, y))
     require(x.ndim == y.ndim == 2 and len(x) == len(y), "x and y must be tables of the same people")

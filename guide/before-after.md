@@ -18,11 +18,12 @@ n = 17 pairs
   method: formula
 ```
 
-`n` now counts **pairs**. If a pair is two matched people, recruit twice as many.
+`n` now counts **pairs**, and so do `n_total` and `n_recruited`. If a pair is two matched people, recruit twice as many.
 
 ## How alike are a person's two measurements?
 
-That is `within_person`: the correlation between them when nothing changes. It decides how much pairing helps.
+That is `within_person`: the correlation between them when nothing changes, on logs for metabolites, proteins and counts. It
+decides how much pairing helps.
 
 ```python
 for within_person in (0.2, 0.5, 0.8):
@@ -75,6 +76,6 @@ need pairs without controls.
 
 - `cohens_d` is in SDs between people, not SDs of the change. Some other tools ask for the second, often written *d*z.
 - For counts, `within_person` is the correlation of the true abundances. Counting noise hides part of it: 0.7 looks like
-  0.4 at 5 reads.
-- For single cells, `within_person` is about the donors. Each visit samples new cells, and omnipower adds that by itself.
+  0.4 at 5 reads, if the dispersion is 0.5.
+- For single cells, `within_person` is about how much donors differ, not their cells. Each visit samples new cells, and omnipower adds that by itself.
 - Yes/no data can't be paired, and more than two visits aren't covered.

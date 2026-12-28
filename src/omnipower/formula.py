@@ -1,7 +1,7 @@
 """Power by formula, one test at a time."""
 
 import numpy as np
-from scipy.stats import binom, nbinom, nct, norm, t
+from scipy.stats import binom, gamma, nbinom, nct, norm, t
 
 from .comparison import FISHER_LIMIT, ComparisonDesign
 from .group_tests import fisher_power
@@ -14,7 +14,8 @@ from .results import CutoffResult, Result
 def spearman_power(rho_s, n, alpha):
     """Power of one two-sided test. Fisher z, with variance (1 + rho**2 / 2) / (n - 3)."""
     rho_s = np.clip(rho_s, -1 + 1e-12, 1 - 1e-12)
-    z = np.arctanh(weakest_rho(alpha, n))
+    with np.errstate(divide="ignore"):      # infinite if n people cannot give so small a p-value
+        z = np.arctanh(weakest_rho(alpha, n))
     se = np.sqrt((1 + rho_s**2 / 2) / (n - 3))
     centre = np.arctanh(rho_s)
     return norm.sf((z - centre) / se) + norm.cdf((-z - centre) / se)
@@ -65,7 +66,7 @@ def _group_power(data, i, effect, n, m, alpha, within, arms):
         return t_power(effect, change, change, n, m, alpha)
     if within is not None:
         return paired_power(effect, np.sqrt(2 * (1 - within[i])), n, alpha)
-    return t_power(effect, 1, 1, n, m, alpha)
+    return t_power(effect, *data.variances(effect), n, m, alpha)
 
 
 def comparison_power(design, n):
@@ -143,13 +144,17 @@ def slope_power(r, maf, n, alpha):
     return np.array(power)[back.ravel()]
 
 
-def regression_power(r, n, alpha):
-    """The same for a predictor that is normal, such as a polygenic score."""
+def score_power(r, copies, n, alpha):
+    """The same for a polygenic score: normal, or made of a few variants, see scores._Copies."""
+    if copies is not None and len(copies.weights) == 1:
+        return slope_power(r, np.minimum(copies.controls, 1 - copies.controls).repeat(len(r)), n, alpha)
     r = np.minimum(np.abs(r), 1 - 1e-12)[..., None]
-    # Its spread among n people varies: three points stand for all.
-    share = (n - 1) / n + np.sqrt(6 * (n - 1)) / n * np.array([-1, 0, 1])
+    # The variance of the score among n people varies like a gamma, here cut into 200 equal parts.
+    # For a normal score that is exact.
+    uneven = 2 / (n - 1) + (0 if copies is None else copies.kurtosis / n)
+    share = gamma.ppf((np.arange(200) + 0.5) / 200, 1 / uneven, scale=uneven) * (n - 1) / n
     critical, size = t.isf(alpha / 2, n - 2), r * np.sqrt(n * share / (1 - r**2))
-    return (nct.sf(critical, n - 2, size) + np.nan_to_num(nct.cdf(-critical, n - 2, size))) @ np.array([1, 4, 1]) / 6
+    return (nct.sf(critical, n - 2, size) + np.nan_to_num(nct.cdf(-critical, n - 2, size))).mean(-1)
 
 
 def _any_finding(design, n, alpha):
@@ -193,7 +198,7 @@ def formula_power(design, n, cutoffs):
     if not groups:
         r = design.observed_r(i, j, rho)
         power = (slope_power(r, design.x.maf[i], n, alpha) if design.genetic
-                 else regression_power(r, n, alpha) if design.linear
+                 else score_power(r, design.x.copies, n, alpha) if design.linear
                  else spearman_power(rank(r), n, alpha))
 
     by_cutoff = {}

@@ -18,13 +18,14 @@ n = 30 cases and 30 controls (recruit 34 cases and 34 controls)
   false discovery rate: 4.2%
   100 test(s), correction: bh, alpha 0.05; t-test
   method: simulation, 200 simulated studies
+  note: every feature was given the same variation, so this is a rough idea. Real ones differ: six data sets needed 1.1 to 2 times as many people. See from_pilot
 ```
 
 ## Line by line
 
 | Line | Meaning |
 |---|---|
-| **n** | People with usable data. "Recruit" adds those you expect to lose through `dropout` |
+| **n** | People with usable data, per group, or pairs. "Recruit" adds those you expect to lose through `dropout`. Controls you already have don't need recruiting |
 | **effect** | The effect you planned for |
 | **power** | The share of the real effects that a study finds, on average |
 | **95% CI** | How exact the simulation is. More simulations make it narrower |

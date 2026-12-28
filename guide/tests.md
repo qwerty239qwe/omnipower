@@ -2,18 +2,21 @@
 
 ## Many tests at once
 
-If you test 1,000 features at p < 0.05, about 50 look significant by luck. A correction prevents that. The default, `"bh"`,
-suits most omics studies.
+If you test 1,000 features that don't differ at p < 0.05, about 50 look significant by luck. A correction limits how often that
+happens, on average over many studies. A single study can still be unlucky. The default, `"bh"`, suits most omics studies.
 
-| `correction` | Keeps `alpha` as a limit on | Use it when |
+| `correction` | Keeps this at or below `alpha` | Use it when |
 |---|---|---|
-| `"bh"` | The share of findings that are false | Exploring many features (default) |
+| `"bh"` | The average share of findings that are false. A study that finds nothing counts as 0 | Exploring many features (default) |
 | `"by"` | The same, under any dependence | You want to be stricter |
 | `"holm"` | The chance of even one false finding | Every finding must stand |
 | `"bonferroni"` | The same, simpler and stricter | You want the [formula](methods.md) |
 | `None` | Nothing | You have one test, or correct elsewhere |
 
-`alpha` is 0.05 unless you change it.
+`alpha` is 0.05 unless you change it. It is what the correction aims for, and it only gets there if the p-values are right. What the
+simulated studies really gave is `result.fdr`, which can be far higher: 36% in
+[this example](assays.md#reads-are-shares-of-a-total) of microbes. If nothing differs at all, every
+finding is false, and `fdr` is the chance of finding anything.
 
 ```python
 import omnipower as op

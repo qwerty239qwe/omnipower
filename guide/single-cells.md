@@ -18,6 +18,7 @@ n = 20 cases and 20 controls
   1000 test(s), correction: bh, alpha 0.05; t-test
   method: simulation, 200 simulated studies
   note: n counts donors, each with 100 cells of this type
+  note: every feature was given the same variation, so this is a rough idea. Real ones differ: six data sets needed 1.1 to 2 times as many people. See from_pilot
 ```
 
 !!! warning "`n` counts donors, not cells"

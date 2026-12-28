@@ -98,13 +98,16 @@ print(op.plan_score(corrected).estimate_sample_size(method="formula").n)
 
 ```text
 383
-568
+551
 ```
 
 The second plan is larger because variants picked for being significant [look stronger than they are](effects.md#dont-copy-effects-from-a-paper-as-they-are).
 
 - List **one variant per block** of variants inherited together, for example after clumping.
-- `odds_ratios` are per copy of the allele. `maf` may be the frequency of either allele.
+- `odds_ratios` are per copy of the allele, and `maf` must be the frequency of that same allele, even if it is above 0.5. For
+  `betas` either allele will do.
+- The plan counts whole copies of each variant. With a few rare ones, most people have the same score, and cases and controls
+  differ in spread. A bell curve would get such plans wrong.
 - omnipower doesn't read whole summary statistics files or estimate heritability. LDSC does that.
 
 ## Good to know
@@ -112,5 +115,6 @@ The second plan is larger because variants picked for being significant [look st
 - **The people must be new.** If they were also in the GWAS, the score looks far better than it is.
 - **Another ancestry:** scores lose much of their R² there. If half is left, use `portability=0.5`.
 - **Age, sex and family history** are not in the plan. It asks whether the score predicts at all, not whether it adds to them.
-- **Whole genomes:** heritability and `variants=60_000` are about common variants. What rare ones add is not covered.
+- **Whole genomes:** heritability and `variants=60_000` are about common variants. What rare ones add is not covered, unless you
+  list them yourself as above. omnipower then draws the 50 strongest variants one by one, and the others as a bell curve.
 - **One score, many proteins?** Use `plan_correlation(score, proteins, rho=0.2)`.

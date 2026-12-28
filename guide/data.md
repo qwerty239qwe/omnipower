@@ -1,6 +1,135 @@
 # Describe your data
 
-Pick the layer named after your data. The name decides how values are spread. You supply how much they vary.
+To plan a study, omnipower makes up data like yours. So it needs to know what your data look like. You tell it with one
+object, called a **layer**, such as `op.RNASeq(...)`.
+
+## One object is a whole data set
+
+Think of the table that you will collect: a row for every person, a column for every gene.
+
+| | *IL6* | *TNF* | *ACTB* |
+|---|---:|---:|---:|
+| Person 1 | 12 | 55 | 910 |
+| Person 2 | 31 | 48 | 1,020 |
+| Person 3 | 8 | 71 | 870 |
+
+The layer stands for that whole table. Its numbers describe **one column at a time**: how high a gene is in the average
+person, and how much **people differ** in it. They never mix different genes.
+
+| You write | It stands for |
+|---|---|
+| `op.RNASeq(mean=50, dispersion=0.3)` | One gene |
+| `op.RNASeq(mean=50, dispersion=0.3, features=1000)` | 1,000 genes that are all alike: 50 reads on average, and people differ equally in each |
+| `op.RNASeq(mean=[17, 58, 933], dispersion=[0.5, 0.1, 0.02])` | Three genes, each with its own numbers |
+| `op.RNASeq.from_pilot(table)` | All genes of a real table, each with its own numbers, worked out for you |
+
+You don't say how many people there are. That is the question. Print a layer to see what it stands for:
+
+```python
+import omnipower as op
+
+print(op.RNASeq(mean=50, dispersion=0.3, features=1000))
+```
+
+```text
+RNASeq: 1,000 features, all alike
+  mean: 50
+  dispersion: 0.3
+```
+
+!!! warning "The same number for 1,000 genes is only a rough idea"
+    Real genes differ a lot, and the variable ones need more people. In six real data sets, plans that gave every
+    feature the same typical number were always too small:
+
+    | Data | People per group, one typical number | From the whole table |
+    |---|---:|---:|
+    | Genes, psoriasis | 9 | 14 |
+    | Genes, childhood Crohn's | 12 | 24 |
+    | Metabolites, two cohorts | 53 and 81 | 68 and 92 |
+    | Microbes, two cohorts | 17 and 27 | 22 and 33 |
+
+    omnipower adds a note to such plans.
+
+## Where do I get the numbers?
+
+### From a table of similar data: best
+
+You don't calculate anything. Give omnipower a table of people like yours, measured the same way, and it works out the numbers for
+every gene:
+
+```python
+import numpy as np
+import pandas as pd
+
+# A made-up table of 20 people and 200 metabolites, so that this page runs.
+# Use a real one instead: table = pd.read_csv("levels.csv", index_col=0)
+rng = np.random.default_rng(1)
+spread = rng.uniform(0.2, 1, 200)
+table = pd.DataFrame(rng.lognormal(sigma=spread, size=(20, 200)))
+
+metabolites = op.Metabolomics.from_pilot(table)
+print(metabolites)
+```
+
+```text
+Metabolomics: 200 features from a pilot, each with its own numbers
+  cv: 0.18 to 1.6, typically 0.61
+```
+
+The table can be:
+
+- **Your own pilot**, even a small one. See [Use a pilot](pilots.md).
+- **A public data set** of the same tissue and method: GEO or recount3 for RNA-seq, CELLxGENE for single cells, MetaboLights or
+  Metabolomics Workbench for metabolites, PRIDE for proteins, curatedMetagenomicData for microbes. It is less reliable than your
+  own pilot, because labs and patients differ: [plans were off by a factor of 1.6](accuracy.md) on average, not 1.15.
+
+### From a paper: if you care about one or a few features
+
+Papers rarely give a `cv`, but often what you need for it:
+
+| The paper gives | `cv` |
+|---|---|
+| Mean and SD | SD / mean |
+| Mean and standard error (SEM) | SEM x √people / mean |
+| Median and quartiles | First s = ln(upper / lower quartile) / 1.35, then √(exp(s²) - 1) |
+| SD of log2 values | First s = 0.69 x SD, then the same |
+
+Use the control group's numbers. For example, IL-6 with a median of 2.0 and quartiles of 1.3 and 3.1 pg/ml:
+
+```python
+s = np.log(3.1 / 1.3) / 1.35
+cv = np.sqrt(np.exp(s**2) - 1)
+print(f"{cv:.2f}")
+```
+
+```text
+0.72
+```
+
+For counts, `dispersion` comes from edgeR or DESeq2, which work it out for every gene. That needs a table, so `from_pilot` is
+simpler.
+
+### From neither: try a range
+
+If you can't find anything, plan with several values and see how much the answer moves:
+
+```python
+for cv in (0.4, 0.7, 1.0):
+    study = op.plan_comparison(op.Proteomics(cv=cv), fold_change=1.5)
+    print(cv, study.estimate_sample_size(method="formula").n)
+```
+
+```text
+0.4 16
+0.7 40
+1.0 68
+```
+
+If the answers are too far apart to decide, a small pilot is worth its cost.
+
+## Which layer?
+
+The name decides how values are spread. You supply how much they vary.
 
 | Your data | Layer | You give |
 |---|---|---|
@@ -14,33 +143,28 @@ Pick the layer named after your data. The name decides how values are spread. Yo
 | Genetic variants: 0, 1 or 2 copies | `Genotype` | `maf` |
 
 Two general layers cover anything similar: `Counts` for other counts and `LogNormal` for other positive, skewed
-values.
-
-```python
-import omnipower as op
-
-genes = op.RNASeq(mean=50, dispersion=0.3, features=1000)
-microbes = op.Microbiome(mean=1000, log_sd=1.5, features=100)
-metabolites = op.Metabolomics(cv=0.6, features=300)
-mutation = op.Binary(p=0.2)
-```
-
-`Binary` works only when [comparing groups](groups.md), and `Genotype` only when
+values. `Binary` works only when [comparing groups](groups.md), and `Genotype` only when
 [looking for links](variants.md). The others work in both.
 
 ## What the numbers mean
 
-| Number | Meaning | Where to find it |
-|---|---|---|
-| `cv` | Standard deviation / mean. 0.6 is 60% | Papers, QC reports, a pilot |
-| `mean` | Average count at your sequencing depth | A similar data set |
-| `dispersion` | How much true abundance varies between people, beyond counting noise | edgeR or DESeq2 on a similar data set |
-| `log_sd` | SD of the natural log of a microbe's abundance. Typical microbes had 1.4 and 1.9 in two gut cohorts | A pilot |
-| `p` | Share of controls with a yes | Papers |
-| `maf` | Frequency of the rarer allele | Public databases |
+All of them describe one feature (a gene, protein, metabolite or microbe) across people of the same group.
 
-omnipower never guesses these for you, because they differ too much between tissues and cohorts. **The best source is a
-[pilot table](pilots.md)**, which gives every feature its own numbers.
+| Number | Meaning |
+|---|---|
+| `mean` | Average count of the feature at your sequencing depth |
+| `dispersion` | How much people differ in it, beyond counting noise |
+| `cv` | How much people differ in it: standard deviation / mean, before taking logs. 0.6 is 60% |
+| `log_sd` | The same for microbes: SD of the natural log. Typical microbes had 1.4 and 1.9 in two gut cohorts |
+| `sd` | The same for `Normal`: standard deviation of the values |
+| `p` | Share of controls with a yes |
+| `maf` | Frequency of the rarer allele, from public databases |
+
+omnipower never guesses these for you, because they differ too much between tissues and cohorts.
+
+!!! warning "Not from QC reports"
+    Repeated runs of one pooled sample show how exact the instrument is, not how much people differ. That `cv` is far too small:
+    with 0.1 a plan for a 1.5-fold change asks for 3 per group, with 0.6 for 31.
 
 ## Naming features
 
@@ -50,11 +174,14 @@ Give a number, or the names:
 panel = op.Proteomics(cv=0.6, features=["IL6", "TNF", "CRP"])
 ```
 
-One `cv` applies to all. Or give one per feature:
+Here all three have the same `cv`. Or give each its own:
 
 ```python
 panel = op.Proteomics(cv=[0.9, 0.7, 0.5], features=["IL6", "TNF", "CRP"])
+study = op.plan_comparison(panel, fold_changes={"IL6": 1.5})
 ```
+
+With so few features, say which ones change, as here. The default, 5% of them, would be none.
 
 !!! warning "Common mix-ups"
     - **Already took logs?** Use `Normal`, not `Metabolomics` or `Proteomics`.

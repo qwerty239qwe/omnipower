@@ -132,8 +132,8 @@ print(f"{study.estimate_power(n=100, simulations=200).power:.0%}")
 ## Test your real data the same way
 
 The usual p-values for Spearman correlations (scipy, pandas) are too small when they are very small, which is where large
-panels need them. It gets much worse when both features have many zeros. omnipower plans with corrected ones, so use them for
-the analysis too:
+panels need them. It gets much worse when both features repeat a value many times, such as zero, or yes and no. omnipower plans
+with corrected ones, so use them for the analysis too:
 
 ```python
 import numpy as np
@@ -154,7 +154,9 @@ for i, j in np.argwhere(found):
 microbe 0, metabolite 0: rho 0.66, p 7e-06
 ```
 
-If you only have correlations, `op.spearman_p(rho, n)` gives p-values, but it can't know about zeros.
+Both tables must list the same people in the same order. pandas tables whose row names disagree are refused.
+
+If you only have correlations, `op.spearman_p(rho, n)` gives p-values, but it can't know about repeated values.
 
 !!! warning "A link is not a cause"
     Diet, age, batch or cell mix can link two layers without a direct connection. More people won't fix that.

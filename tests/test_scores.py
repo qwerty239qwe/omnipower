@@ -95,7 +95,11 @@ def test_effects_per_variant():
     maf, ratios = {"rs1": .3, "rs2": .1}, {"rs1": 1.2, "rs2": .7}
     score = op.PolygenicScore(odds_ratios=ratios, maf=maf)
     want = math.sqrt(.42 * math.log(1.2)**2 + .18 * math.log(.7)**2)
-    assert score.cohens_d == pytest.approx(want)
+    rng, f = RNG(0), np.array([.3, .1])     # per copy, cases have the allele more or less often
+    g = f * [1.2, .7] / (1 - f + f * [1.2, .7])
+    cases, controls = (rng.binomial(2, p, (2_000_000, 2)) @ np.log([1.2, .7]) for p in (g, f))
+    found = (cases.mean() - controls.mean()) / math.sqrt((cases.var() + controls.var()) / 2)
+    assert score.cohens_d == pytest.approx(found, abs=.004) == pytest.approx(want, rel=.05)
     assert op.PolygenicScore(odds_ratio=math.exp(want)).cohens_d == pytest.approx(want)
     assert op.PolygenicScore(betas={"rs1": .2}, maf={"rs1": .3}).r2 == pytest.approx(.42 * .04)
     assert op.PolygenicScore(betas={"rs1": .2}, maf={"rs1": .7}).r2 == pytest.approx(.42 * .04)
@@ -118,6 +122,18 @@ def test_portability():
     assert op.PolygenicScore(r2=.1, portability=.4).r2 == pytest.approx(.04)
     half = op.PolygenicScore(odds_ratio=1.5, portability=.25)
     assert half.cohens_d == pytest.approx(math.log(1.5) / 2)
+    few = dict(odds_ratios={"rs1": 1.3, "rs2": .8}, maf={"rs1": .3, "rs2": .1})
+    assert op.PolygenicScore(**few, portability=.25).cohens_d == pytest.approx(
+        op.PolygenicScore(**few).cohens_d / 2, rel=.03)
+
+
+def test_many_variants_add_up_to_a_normal_score():
+    maf = {f"rs{i}": f for i, f in enumerate(RNG(0).uniform(.05, .95, 400))}
+    score = op.PolygenicScore(betas=dict.fromkeys(maf, .025), maf=maf)
+    for method, room in (("formula", .002), ("simulation", .04)):
+        few, many = (op.plan_score(v).estimate_power(60, method=method).power
+                     for v in (score, op.PolygenicScore(r2=score.r2)))
+        assert few == pytest.approx(many, abs=room)
 
 
 def test_record():

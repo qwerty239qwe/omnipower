@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 from importlib.metadata import PackageNotFoundError, version
 from math import isnan, sqrt
+from typing import Any
 
 import numpy as np
 
@@ -26,47 +27,134 @@ def _plain(value):
 
 @dataclass(frozen=True)
 class CutoffResult:
-    power: float                # mean sensitivity: share of targets found
-    power_ci: tuple | None      # 95%, simulation error only
-    p_any_target: float | None  # chance of finding at least one target
-    n_targets: float            # an average if randomly placed links make it vary
+    """The power for one set of targets, from `Result.at`.
+
+    Attributes:
+        power: Share of the targets that a study finds, on average, from 0 to 1.
+        power_ci: 95% interval of `power`. It covers only the luck of the simulation, not whether the effect
+            you chose is right. `None` from the formula.
+        p_any_target: Chance that a study finds at least one target. `None` if the formula can't tell.
+        n_targets: How many targets there are. An average, if it varies between simulated studies.
+
+    Examples:
+        >>> import omnipower as op
+        >>> study = op.plan_comparison(op.Proteomics(cv=0.6), fold_change=1.5)
+        >>> study.estimate_power(n=31, method="formula").at().n_targets
+        1
+    """
+
+    power: float
+    power_ci: tuple[float, float] | None
+    p_any_target: float | None
+    n_targets: float
 
 
 @dataclass(frozen=True, repr=False)
 class Result:
-    n: int                      # complete pairs of measurements, or cases
+    """The answer to one question about a study. Print it for a summary, or take single fields.
+
+    A field is `None` if it does not apply or could not be worked out; `unavailable` says why.
+
+    Attributes:
+        n: People with usable data: cases, for groups; pairs, if paired; the treated, with a control arm;
+            people with both measurements, for links.
+        n_total: The same with controls added. For pairs still the number of pairs.
+        n_recruited: How many to recruit, to have enough after dropout. For groups a dict,
+            `{"cases": 34, "controls": 34}`, with 0 controls if you gave `n_controls`.
+        effect: The effect planned for, or the smallest one found by `estimate_detectable_effect`. `None` if
+            features or pairs have their own.
+        effect_scale: For links: `"underlying"` or `"observed"`, as planned.
+        family_size: Number of tests that the correction covers.
+        correction: The correction for testing many features.
+        alpha: The error rate that the correction aims for.
+        method: `"simulation"` or `"formula"`.
+        simulations: Number of simulated studies. `None` from the formula.
+        fdr: Share of findings that are false, on average over the simulated studies. A study that finds
+            nothing counts as 0. `None` from the formula.
+        fdr_ci: 95% interval of `fdr`, from the luck of the simulation only.
+        fwer: Chance that a study has any false finding.
+        p_any_rejection: Chance that a study finds anything, true or false.
+        by_cutoff: A `CutoffResult` for every one of the `cutoffs`, or under `None` for what you planned.
+        unavailable: Why fields are `None`: `{field: reason}`.
+        notes: Things to know about this answer. Worth reading.
+        tried: For a sample size: the results for every size tried on the way. Sizes with clearly too little
+            or too much power had fewer simulations.
+        crossing: For a sample size: the result that made the search stop at this `n`.
+        confirmed: For a simulated sample size: did a run on fresh random numbers reach the power too?
+        effect_name: What `effect` is, such as `"fold change"` or `"rho"`.
+        n_controls: Number of controls. `None` for links and for pairs without a control arm.
+        power_range: Lowest and highest power that a pilot leaves open, as its few people may all be more
+            alike than most, or less. For groups and pairs planned from a pilot.
+        n_range: The same for a sample size: `(lowest, highest)`. If the highest is `None`, not even
+            `max_n` may be enough.
+        paired: `True` if everyone was measured twice, or for matched pairs.
+        test: Name of the test, for groups and pairs.
+        seed: Start of the random numbers. Needed to repeat the answer.
+        confirming: `True` if this comes from the confirmation run of a sample size, which uses random
+            numbers of its own.
+        replicates: What every simulated study found: `{score: one value per study}`.
+        design: The checked plan behind this answer. For omnipower's own use.
+
+    Examples:
+        >>> import omnipower as op
+        >>> study = op.plan_comparison(op.Proteomics(cv=0.6), fold_change=1.5, ratio=2)
+        >>> result = study.estimate_power(n=20, method="formula")
+        >>> result.n, result.n_controls, result.n_total, round(result.power, 2)
+        (20, 40, 60, 0.75)
+    """
+
+    n: int
     n_total: int
-    n_recruited: int | dict     # before dropout, on average; by group in a comparison
-    effect: float | None        # None when pairs or features have their own effects
+    n_recruited: int | dict[str, int]
+    effect: float | None
     effect_scale: str | None
     family_size: int
     correction: str
     alpha: float
     method: str
     simulations: int | None
-    fdr: float | None           # expected share of findings that are false
-    fdr_ci: tuple | None
-    fwer: float | None          # chance of any false finding
+    fdr: float | None
+    fdr_ci: tuple[float, float] | None
+    fwer: float | None
     p_any_rejection: float | None
-    by_cutoff: dict             # cutoff -> CutoffResult; None = the links you specified
-    unavailable: dict           # field -> why it is None
-    notes: tuple = ()
-    tried: tuple = ()           # every n searched; those far off had fewer simulations
-    crossing: "Result | None" = None  # the search result that chose this n
-    confirmed: bool | None = None     # did a fresh run reach the target too?
+    by_cutoff: dict[float | None, CutoffResult]
+    unavailable: dict[str, str]
+    notes: tuple[str, ...] = ()
+    tried: "tuple[Result, ...]" = ()
+    crossing: "Result | None" = None
+    confirmed: bool | None = None
     effect_name: str = "rho"
-    n_controls: int | None = None     # None unless comparing groups
-    power_range: tuple | None = None  # what the power could be, given how small the pilot is
-    n_range: tuple | None = None      # the same for a searched n; None at the end: out of reach
-    paired: bool = False              # measured twice: n counts pairs, or the treated people
-    test: str | None = None           # the test used, when comparing groups
+    n_controls: int | None = None
+    power_range: tuple[float, float] | None = None
+    n_range: tuple[int, int | None] | None = None
+    paired: bool = False
+    test: str | None = None
     seed: int | None = None
-    confirming: bool = False          # used the separate random numbers of a confirmation run
-    replicates: dict | None = field(default=None, compare=False)    # score -> one value per simulated study
+    confirming: bool = False
+    replicates: dict[str, np.ndarray] | None = field(default=None, compare=False)
     design: object = field(default=None, compare=False)
 
-    def at(self, cutoff=None):
-        """Results for one cutoff; the only one if there is just one."""
+    def at(self, cutoff: float | None = None) -> CutoffResult:
+        """The power for one of several `cutoffs`, with its interval.
+
+        Args:
+            cutoff: One of the `cutoffs` that you asked for, such as 0.3. Leave it out if there is just one,
+                or none.
+
+        Returns:
+            A `CutoffResult`.
+
+        Raises:
+            ValueError: If you did not ask for this cutoff, or there are several and you give none.
+
+        Examples:
+            >>> import omnipower as op
+            >>> links = {("X1", "Y1"): 0.3, ("X2", "Y2"): 0.6}
+            >>> study = op.plan_correlation(op.Normal(features=5), op.Normal(features=5), pairs=links)
+            >>> result = study.estimate_power(n=60, cutoffs=[0.3, 0.5], simulations=200)
+            >>> result.at(0.3).power < result.at(0.5).power
+            True
+        """
         if cutoff is None and len(self.by_cutoff) == 1:
             return next(iter(self.by_cutoff.values()))
         if cutoff not in self.by_cutoff:
@@ -74,14 +162,30 @@ class Result:
         return self.by_cutoff[cutoff]
 
     @property
-    def power(self):
+    def power(self) -> float:
+        """Share of the real effects that a study finds, on average, from 0 to 1.
+
+        If you asked for several `cutoffs`, use `at(cutoff).power` instead.
+        """
         return self.at().power
 
-    def to_dict(self, replicates=False):
-        """Everything needed to report this plan or check it later, for json.dump.
+    def to_dict(self, replicates: bool = False) -> dict[str, Any]:
+        """Everything needed to report this plan or check it later, ready for `json.dump`.
 
-        Of a pilot it holds only the averages and spreads per feature, no person's values.
-        replicates: also the scores of every simulated study.
+        Of a pilot it holds only the average and variation of each feature, no person's values.
+
+        Args:
+            replicates: Also add what every simulated study found.
+
+        Returns:
+            The result, the plan behind it, and the versions of omnipower and numpy.
+
+        Examples:
+            >>> import omnipower as op
+            >>> study = op.plan_comparison(op.Proteomics(cv=0.6), fold_change=1.5)
+            >>> record = study.estimate_power(n=31, method="formula").to_dict()
+            >>> record["n"], record["design"]["effect"]
+            (31, 1.5)
         """
         try:
             package = version("omnipower")
@@ -157,15 +261,57 @@ class Result:
 
 @dataclass(frozen=True)
 class PowerCurve:
-    results: tuple  # one Result per n, ascending
+    """The power at several sizes, from `Study.estimate_power_curve`.
 
-    def first_crossing(self, power=0.8, cutoff=None):
-        """Smallest n tried that reaches the power, or None."""
+    Attributes:
+        results: One `Result` per size, smallest first.
+
+    Examples:
+        >>> import omnipower as op
+        >>> study = op.plan_comparison(op.Proteomics(cv=0.6), fold_change=1.5)
+        >>> curve = study.estimate_power_curve([20, 30, 40], method="formula")
+        >>> [result.n for result in curve.results]
+        [20, 30, 40]
+    """
+
+    results: tuple[Result, ...]
+
+    def first_crossing(self, power: float = 0.8, cutoff: float | None = None) -> int | None:
+        """The smallest of these sizes that reaches a power.
+
+        `Study.estimate_sample_size` also looks at the sizes in between.
+
+        Args:
+            power: Share of the real effects to find, between 0 and 1.
+            cutoff: One of the `cutoffs` that you asked for, if there are several.
+
+        Returns:
+            The size, counted as `Result.n`, or `None` if none is enough.
+
+        Examples:
+            >>> import omnipower as op
+            >>> study = op.plan_comparison(op.Proteomics(cv=0.6), fold_change=1.5)
+            >>> study.estimate_power_curve([20, 30, 40], method="formula").first_crossing(power=0.8)
+            40
+        """
         require(0 < power < 1, "power must be between 0 and 1, e.g. 0.8 for 80%")
         return next((r.n for r in self.results if r.at(cutoff).power >= power), None)
 
-    def rows(self):
-        """Plain dicts, one per n and cutoff, e.g. for pandas.DataFrame."""
+    def rows(self) -> list[dict[str, Any]]:
+        """The curve as a table, for `pandas.DataFrame(curve.rows())`.
+
+        Returns:
+            One dict per size and cutoff, with the keys `n`, `cutoff`, `power`, `power_low` and `power_high`
+            (95% interval), `pilot_low` and `pilot_high` (what the pilot leaves open), `p_any_target`,
+            `n_targets`, `fdr` and `fwer`.
+
+        Examples:
+            >>> import omnipower as op
+            >>> study = op.plan_comparison(op.Proteomics(cv=0.6), fold_change=1.5)
+            >>> rows = study.estimate_power_curve([20, 40], method="formula").rows()
+            >>> [(row["n"], round(row["power"], 2)) for row in rows]
+            [(20, 0.62), (40, 0.9)]
+        """
         return [{"n": r.n, "cutoff": cutoff, "power": c.power,
                  "power_low": c.power_ci and c.power_ci[0],
                  "power_high": c.power_ci and c.power_ci[1],

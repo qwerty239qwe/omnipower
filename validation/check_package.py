@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 
 root = Path(__file__).parents[1]
-modules = {f"omnipower/{f.name}" for f in (root / "src/omnipower").glob("*.py")}
+modules = {f"omnipower/{f.name}" for f in (root / "src/omnipower").iterdir() if f.is_file()}
 with tempfile.TemporaryDirectory() as folder:
     subprocess.run(["uv", "build", "--out-dir", folder], cwd=root, check=True)
     (wheel,), (source,) = Path(folder).glob("*.whl"), Path(folder).glob("*.tar.gz")

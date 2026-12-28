@@ -13,6 +13,9 @@ Ask: **what is the smallest effect that would still matter?** Plan for that.
 | Links between two layers | `rho` | 0.4 is a moderate correlation |
 | Genetic variants | `beta` | 0.3 SDs per copy of the variant |
 
+A fold change is a ratio, cases divided by controls. **From a log2 fold change, as limma or DESeq2 report it, use `2**logFC`**:
++1 is 2, and -1 is 0.5.
+
 ## See how much it matters
 
 ```python
@@ -36,7 +39,7 @@ Put a small table like this in your application. It is more honest than a single
 Papers report the effects that reached significance, and those are too large on average. A plan built on them is too
 small. In our checks on real data, a plan promised 40% power for microbes that a new study never found again.
 
-`shrink_effects` corrects for this. Give it the effects, their p-values, and the cutoff the paper used:
+`shrink_effects` corrects for this. Give it the effects (ratios again, not logs), their p-values, and the cutoff the paper used:
 
 ```python
 corrected = op.shrink_effects(
@@ -79,4 +82,4 @@ are larger still.
 
 With many features you also say how many are affected: `changed_fraction` for groups, `partner_fraction` and `partners`
 for links. **If unsure, guess low.** Fewer real effects make each one harder to find, so a low guess gives a larger,
-safer study.
+safer study. That holds for corrections that adapt to what is found, like the default. With `"bonferroni"` it makes no difference.

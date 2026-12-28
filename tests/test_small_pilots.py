@@ -95,7 +95,7 @@ def test_warns_when_false_findings_exceed_alpha():
     s = compare(layer, fold_change=4, n_controls=5)
     assert "false" in " ".join(s.estimate_power(50, simulations=300).notes)
     fine = compare(op.LogNormal(.5, features=50), fold_change=2)
-    assert not fine.estimate_power(20, simulations=100).notes
+    assert "false" not in " ".join(fine.estimate_power(20, simulations=100).notes)
 
 
 @pytest.mark.parametrize("call, message", [

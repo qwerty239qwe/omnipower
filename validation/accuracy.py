@@ -114,7 +114,8 @@ print("\nRanges for small pilots: share that hold the truth in the whole cohort,
 
 
 def held(v):
-    return pd.Series({"pilots": v.groupby(["data", "people"]).pilot.nunique().sum(), "whole": v.whole_in.mean(),
+    each = v.groupby(["data", "people", "pilot"]).whole_in.all()
+    return pd.Series({"checks": len(v), "pilots": len(each), "all sizes held": each.mean(), "whole": v.whole_in.mean(),
                       "others": v.others_in.mean(), "too hopeful": v.hopeful.mean(),
                       "off by, if missed": v.outside[~v.whole_in].mean(), "typical truth": v.whole.median(),
                       "low": v.low.median(), "planned": v.planned.median(), "high": v.high.median()})

@@ -1,25 +1,25 @@
 script,cohort,study,scenario,kind,split,n,predicted,found,after_shrinking,predicted_false,found_false,studies,simulations
-real_cohorts,YACHIDA_CRC_2019,links,one each,misinformed,0,50,0.0295,0.1925,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,all links,known,0,50,0.1445,0.1925,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,half,misinformed,0,50,0.0913,0.1925,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,"pilot, one each",misinformed,0,50,0.028,0.1925,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,"pilot, all links",misinformed,0,50,0.1968,0.1925,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,"pilot, half",misinformed,0,50,0.1013,0.1925,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,one each,misinformed,0,75,0.1415,0.4923,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,all links,known,0,75,0.4993,0.4923,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,half,misinformed,0,75,0.4007,0.4923,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,"pilot, one each",misinformed,0,75,0.139,0.4923,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,"pilot, all links",misinformed,0,75,0.6155,0.4923,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,"pilot, half",misinformed,0,75,0.476,0.4923,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,one each,misinformed,0,100,0.3935,0.745,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,all links,known,0,100,0.7601,0.745,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,half,misinformed,0,100,0.6807,0.745,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,"pilot, one each",misinformed,0,100,0.369,0.745,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,"pilot, all links",misinformed,0,100,0.8615,0.745,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,"pilot, half",misinformed,0,100,0.7417,0.745,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,one each,misinformed,0,125,0.628,0.873,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,all links,known,0,125,0.8967,0.873,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,half,misinformed,0,125,0.8562,0.873,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,"pilot, one each",misinformed,0,125,0.6425,0.873,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,"pilot, all links",misinformed,0,125,0.9537,0.873,,,,400,200
-real_cohorts,YACHIDA_CRC_2019,links,"pilot, half",misinformed,0,125,0.8979,0.873,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,one each,misinformed,0,50,0.0295,0.172,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,all links,known,0,50,0.1445,0.172,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,half,misinformed,0,50,0.0913,0.172,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,"pilot, one each",misinformed,0,50,0.028,0.172,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,"pilot, all links",misinformed,0,50,0.1968,0.172,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,"pilot, half",misinformed,0,50,0.1013,0.172,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,one each,misinformed,0,75,0.1415,0.4785,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,all links,known,0,75,0.4993,0.4785,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,half,misinformed,0,75,0.4007,0.4785,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,"pilot, one each",misinformed,0,75,0.139,0.4785,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,"pilot, all links",misinformed,0,75,0.6155,0.4785,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,"pilot, half",misinformed,0,75,0.476,0.4785,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,one each,misinformed,0,100,0.3935,0.738,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,all links,known,0,100,0.7601,0.738,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,half,misinformed,0,100,0.6807,0.738,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,"pilot, one each",misinformed,0,100,0.369,0.738,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,"pilot, all links",misinformed,0,100,0.8615,0.738,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,"pilot, half",misinformed,0,100,0.7417,0.738,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,one each,misinformed,0,125,0.628,0.869,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,all links,known,0,125,0.8967,0.869,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,half,misinformed,0,125,0.8562,0.869,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,"pilot, one each",misinformed,0,125,0.6425,0.869,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,"pilot, all links",misinformed,0,125,0.9537,0.869,,,,400,200
+real_cohorts,YACHIDA_CRC_2019,links,"pilot, half",misinformed,0,125,0.8979,0.869,,,,400,200

@@ -64,7 +64,8 @@ False 5% of findings are false
 True 36% of findings are false
 ```
 
-False findings can become very common this way, and **more people make it worse, not better**. In real gut data, with the
+A finding counts as false here if the microbe's true amount did not change, even though its share of the reads did. Such
+findings can become very common, and **more people make it worse, not better**. In real gut data, with the
 most common microbe growing tenfold, over 90% of findings were false. You can try a remedy by passing
 [your own test](tests.md#your-own-test).
 

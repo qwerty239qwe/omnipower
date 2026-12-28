@@ -23,6 +23,10 @@ class GeneSets:
     notes: tuple
     settled: bool = False   # take the pilot at its word, for the ends of a range
 
+    def members(self, ids):
+        """The measured features of each set."""
+        return {name: [ids[i] for i in self.weights[k].indices] for k, name in enumerate(self.names)}
+
     def pick(self, n_changed, rng):
         """For one simulated study: which sets differ, and which features."""
         sets = rng.choice(len(self.names), n_changed, replace=False) if self.changed is None else self.changed

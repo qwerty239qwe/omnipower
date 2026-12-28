@@ -21,14 +21,14 @@
 <circle cx="385.9" cy="167.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, microbes ranked 1 to 1 grow tenfold, n = 20: predicted 73%, found 81%</title></circle>
 <circle cx="206.0" cy="382.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, microbes ranked 1 to 3 grow tenfold, n = 20: predicted 32%, found 32%</title></circle>
 <circle cx="354.6" cy="262.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, microbes ranked 6 to 8 grow tenfold, n = 20: predicted 66%, found 60%</title></circle>
-<circle cx="153.1" cy="411.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 50: predicted 20%, found 26%</title></circle>
-<circle cx="328.0" cy="269.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 75: predicted 60%, found 58%</title></circle>
-<circle cx="433.7" cy="168.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 100: predicted 84%, found 81%</title></circle>
-<circle cx="479.2" cy="128.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 125: predicted 94%, found 90%</title></circle>
-<circle cx="127.6" cy="439.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 50: predicted 14%, found 19%</title></circle>
-<circle cx="283.7" cy="307.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 75: predicted 50%, found 49%</title></circle>
-<circle cx="398.4" cy="196.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 100: predicted 76%, found 74%</title></circle>
-<circle cx="458.5" cy="139.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 125: predicted 90%, found 87%</title></circle>
+<circle cx="153.1" cy="422.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 50: predicted 20%, found 23%</title></circle>
+<circle cx="328.0" cy="274.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 75: predicted 60%, found 57%</title></circle>
+<circle cx="433.7" cy="170.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 100: predicted 84%, found 80%</title></circle>
+<circle cx="479.2" cy="129.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 125: predicted 94%, found 90%</title></circle>
+<circle cx="127.6" cy="448.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 50: predicted 14%, found 17%</title></circle>
+<circle cx="283.7" cy="313.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 75: predicted 50%, found 48%</title></circle>
+<circle cx="398.4" cy="199.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 100: predicted 76%, found 74%</title></circle>
+<circle cx="458.5" cy="141.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 125: predicted 90%, found 87%</title></circle>
 <circle cx="296.2" cy="315.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, mets, pilot of 10 pairs, 15 pairs, n = 15: predicted 53%, found 47%</title></circle>
 <circle cx="255.8" cy="367.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, mets, pilot of 10 pairs, 20 + 20 with a control arm, n = 20: predicted 44%, found 36%</title></circle>
 <circle cx="262.6" cy="315.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, mets, pilot of 30 pairs, 15 pairs, n = 15: predicted 45%, found 47%</title></circle>

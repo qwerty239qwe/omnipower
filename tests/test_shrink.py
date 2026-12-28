@@ -50,7 +50,7 @@ def test_fits_into_a_plan():
     (dict(betas={"a": .4}, p_values={"b": .01}, cutoff=.05), "same"),
     (dict(betas={"a": .4}, p_values=.01, cutoff=.05), "same"),
     (dict(p_values=.01, cutoff=.05), "one of"),
-    (dict(size=.4, p_values=.01, cutoff=.05), "one of"),
+    (dict(beta=.4, rho=.4, p_values=.01, cutoff=.05), "one of"),
     (dict(fold_change=-2, p_values=.01, cutoff=.05), "above 0"),
     (dict(rho=1.2, p_values=.01, cutoff=.05), "between -1 and 1"),
 ])
