@@ -1,0 +1,47 @@
+# Uploads the package to PyPI when a GitHub release is published.
+# Uses trusted publishing, so no API token is needed. Configure it once on PyPI, with this repository, this file and the
+# environment "pypi": https://pypi.org/manage/account/publishing/
+
+name: Upload Python Package
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    environment:
+      name: pypi
+      url: https://pypi.org/p/omnipower
+
+    permissions:
+      contents: read
+      id-token: write       # required for trusted publishing
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Check that the tag matches the version       # a version can be uploaded only once
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(uv version --short)
+          [[ "$TAG" == *"v$version" ]] || { echo "::error::tag $TAG does not end in v$version, the version in pyproject.toml"; exit 1; }
+
+      - name: Build the package and try it
+        run: uv run --locked python validation/check_package.py
+
+      - name: Build package
+        run: uv build
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
