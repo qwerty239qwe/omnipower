@@ -25,9 +25,9 @@ print(study.estimate_power(n=30, simulations=200))
 n = 30 cases and 30 controls
   effect: fold change = 1.4
   power: 52.5% (95% CI 45.6% to 59.3%), 1 changed gene set(s)
-  doubt from the pilot: power could be 19% to 96%
+  pilot uncertainty: power 19% to 96%
   false discovery rate: 5.5%
-  30 test(s), correction: bh, alpha 0.05; limma's moderated t-test on each person's gene set scores
+  30 test(s), correction: bh, alpha 0.05; limma's moderated t-test on gene set scores
   method: simulation, 200 simulated studies
   note: assumes that 50% of the genes in a changed set change, all in the same direction
 ```

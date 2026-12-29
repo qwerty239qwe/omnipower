@@ -14,13 +14,16 @@ WIDTH = 78
 RATES = {"bh": ("false discovery rate", "Benjamini-Hochberg"), "by": ("false discovery rate", "Benjamini-Yekutieli"),
          "bonferroni": ("family-wise error rate", "Bonferroni"), "holm": ("family-wise error rate", "Holm")}
 LABELS = {"mean": "average (mean)", "sd": "variation (sd)", "cv": "variation (cv)",
-          "dispersion": "variation (dispersion)", "log_sd": "variation (log_sd)", "p": "share of yes (p)",
-          "maf": "allele frequency (maf)", "missing": "share of values missing (missing)",
-          "absent": "share of people without it (absent)", "reads": "reads per person", "cells": "cells per person",
+          "dispersion": "variation (dispersion)", "log_sd": "variation (log_sd)",
+          "p": "proportion with the characteristic (p)",
+          "maf": "allele frequency (maf)", "missing": "proportion of missing values (missing)",
+          "absent": "proportion of non-carriers (absent)", "reads": "reads per participant",
+          "cells": "cells per donor",
           "cell_dispersion": "variation between cells (cell_dispersion)"}
 SCORE = {"heritability": "Heritability", "prevalence": "Prevalence", "odds_ratio": "Odds ratio per SD of the score",
          "odds_ratios": "Odds ratios per copy", "betas": "Effects per copy (betas)", "maf": "Allele frequencies (maf)",
-         "variants": "Independent variants in the genome", "portability": "Share of the r2 that carries over"}
+         "variants": "Independent variants in the genome",
+         "portability": "Proportion of r2 retained (portability)"}
 
 
 def package_version():
@@ -47,7 +50,7 @@ def span(values):
 def typical(v):
     """One number for all features, or what they are like."""
     return number(v.flat[0]) if np.ptp(v) == 0 else (
-        f"typically {number(np.median(v))} ({number(v.min())} to {number(v.max())})")
+        f"median {number(np.median(v))} ({number(v.min())} to {number(v.max())})")
 
 
 def own(function):
@@ -87,12 +90,12 @@ def where_from(layer):
     many = plural(layer)
     if layer.source:
         s = layer.source
-        return (f"The numbers for the {many} come from {s.name}, a public study of {s.tissue} from {s.people} people "
-                f"({s.who}).")
+        return (f"The parameters of the {many} are taken from {s.name}, a public study of {s.tissue} from "
+                f"{s.people} participants ({s.who}).")
     if origin(layer):
         who = "" if layer.residuals is None else (
-            f" of {len(layer.residuals)} {'people' if layer.between is None else 'pairs'}")
-        return f"The numbers for the {many} come from a pilot{who}."
+            f" of {len(layer.residuals)} {'participants' if layer.between is None else 'pairs'}")
+        return f"The parameters of the {many} are estimated from a pilot{who}."
 
 
 def score_rows(score):
@@ -107,7 +110,7 @@ def score_rows(score):
                 "default" if (name, v) == ("variants", 60_000) else "chosen")
     if "gwas_n" in given:
         sizes = np.atleast_1d(given["gwas_n"])
-        yield "GWAS (cases, controls)" if len(sizes) > 1 else "People in the GWAS", (
+        yield "GWAS (cases, controls)" if len(sizes) > 1 else "GWAS participants", (
             ", ".join(f"{v:,.0f}" for v in sizes)), "chosen"
     if score.r2 is not None and score.r2 != given.get("r2"):
         yield explained + (" here" if "r2" in given else ""), f"{100 * score.r2:.2g}%", "calculated"
@@ -116,10 +119,11 @@ def score_rows(score):
 def using(r, tested, test):
     """The analysis, and the last rows of the table."""
     d = r.design
-    test = f"our own test{own(d.test)}" if d.test else f"a {test}" if test.startswith(("t-", "paired t-")) else test
+    test = f"a custom test{own(d.test)}" if d.test else f"a {test}" if test.startswith(("t-", "paired t-")) else test
     size, rate = f"{r.family_size:,} {tested}", level(d.alpha)
     if callable(d.correction):
-        name, text = "error rate", f"an error rate of {rate} (our own correction{own(d.correction)}, {size} tested)"
+        name, text = "error rate", (f"an error rate of {rate} (custom correction{own(d.correction)}, "
+                                    f"{size} tested)")
     elif r.family_size == 1:
         name, text = "significance level", f"a significance level of {rate}"
     elif d.correction is None:
@@ -139,7 +143,7 @@ def group_plan(r):
     noun, score = data.noun, data.noun == "score"
     unit = noun if d.sets is None else "gene set"
     differ, difference = ("change", "change") if d.paired else ("differ", "difference")
-    first = "treated people" if d.control_arm else "cases"
+    first = "treated participants" if d.control_arm else "cases"
     if d.paired and not d.control_arm:
         who, recruit, per = f"{r.n:,} pairs with usable data", f"{r.n_recruited:,} pairs", "pairs"
     else:
@@ -165,13 +169,13 @@ def group_plan(r):
     if score:
         single, several = "showing that cases and controls differ in the score", ""
     elif r.family_size == 1 and d.sets is None:
-        single, several = f"finding {one}{against}", ""
+        single, several = f"detecting {one}{against}", ""
     else:
-        single = f"finding the one {unit} that {differ}s{by}{against}"
+        single = f"detecting the one {unit} that {differ}s{by}{against}"
         several = f"the {unit}s that {differ}{by}{against}"
         if d.sets is not None:
             within = f"in which {d.sets.part:.0%} of the {noun}s {differ}{by}{against}"
-            single, several = f"finding the one gene set {within}", f"the gene sets {within}"
+            single, several = f"detecting the one gene set {within}", f"the gene sets {within}"
     claims = [(r.power, several)] if d.n_changed else []
     text, last = using(r, f"{unit}s", d.test_name)
 
@@ -198,7 +202,7 @@ def group_plan(r):
         rows.append((f"size of the {difference}", short,
                      "calculated" if score or r.solved_for == "effect" else "chosen"))
     return dict(who=who, recruit=recruit, per=per, claims=claims, single=single, using=text, rows=rows + last,
-                nothing="Nothing differs in this plan", smallest=f"smallest {difference}", layers=[data])
+                nothing="No differences are planned", smallest=f"smallest {difference}", layers=[data])
 
 
 def link_plan(r):
@@ -214,14 +218,14 @@ def link_plan(r):
     if score:
         single = "showing that the score predicts the trait"
     elif r.family_size == 1:
-        single = f"finding {'an effect' if d.beta else 'a correlation'} of {size}{scale}"
+        single = f"detecting {'an effect' if d.beta else 'a correlation'} of {size}{scale}"
     else:
-        single = f"finding the one link {of}{between}"
+        single = f"detecting the one link {of}{between}"
     claims = [(c.power, f"the links {of}{between}" if cutoff is None else
                f"the links with |rho| of at least {cutoff:g}{scale}")
               for cutoff, c in r.by_cutoff.items() if not isnan(c.power)]
     if None not in r.by_cutoff and r.family_size > 1 and claims:
-        single = claims[0][1].replace("the links", "finding the one link")
+        single = claims[0][1].replace("the links", "detecting the one link")
     test = ("linear regression on the score" if score else "linear regression on the number of copies" if d.genetic
             else "Spearman's correlation")
     text, last = using(r, "pairs", test)
@@ -252,10 +256,11 @@ def link_plan(r):
     if size and not score:
         rows.append(("strength of a link", size, "calculated" if r.solved_for == "effect" else "chosen"))
     both = "the score and the trait" if score else "measurements"
-    return dict(who=f"{r.n:,} people with both {both}", recruit=f"{r.n_recruited:,} people", per="people",
+    return dict(who=f"{r.n:,} participants with both {both}", recruit=f"{r.n_recruited:,} participants",
+                per="participants",
                 claims=claims, single=single, using=text, rows=rows + last,
-                nothing="Nothing is linked in this plan" if not d.n_links else
-                f"No link in this plan has |rho| of at least {min(r.by_cutoff)}",
+                nothing="No links are planned" if not d.n_links else
+                f"No planned link has |rho| of at least {min(r.by_cutoff)}",
                 smallest="weakest link", layers=layers)
 
 
@@ -275,28 +280,28 @@ def summarize(r):
     recruit = (f"Allowing for {level(r.design.dropout)} dropout, we will recruit {plan['recruit']}."
                if r.design.dropout else "")
     one = sum(c.n_targets for c in r.by_cutoff.values()) == 1
-    chance = f"chance (power) of {plan['single']} is"
+    chance = f"probability (power) of {plan['single']} is"
     found = " and ".join(f"{percent(power)}{' (average power)' * (i == 0)} of {what}"
                          for i, (power, what) in enumerate(claims))
     if not claims:
-        text = [f"This is a study of {who}.", recruit, f"{plan['nothing']}, so there is no power to give.",
-                "" if r.fwer is None else f"The chance of any false finding is {percent(r.fwer)}, {how}."]
+        text = [f"The study includes {who}.", recruit, f"{plan['nothing']}, so power is not defined.",
+                "" if r.fwer is None else f"The probability of any false finding is {percent(r.fwer)}, {how}."]
     elif r.solved_for == "n":
-        text = [f"We need {who}.", recruit,
+        text = [f"The study requires {who}.", recruit,
                 f"The {chance} then {percent(claims[0][0])}, {how}." if one else
-                f"Such a study is expected to find {found}, {how}."]
+                f"Such a study is expected to detect {found}, {how}."]
     else:
         text = [f"In a study of {who}, the {chance} {percent(claims[0][0])}, {how}." if one else
-                f"A study of {who} is expected to find {found}, {how}.", recruit]
+                f"A study of {who} is expected to detect {found}, {how}.", recruit]
     if r.solved_for == "effect":
         text.append(f"This is the {plan['smallest']} that reaches this power.")
     text += map(where_from, plan["layers"])
     assumed = dict.fromkeys(plural(v) for v in plan["layers"] if not origin(v) and numbers(v) and not typed(v))
     if assumed:
-        text.append(f"The numbers for the {' and '.join(assumed)} are assumed, not measured.")
+        text.append(f"The parameters of the {' and '.join(assumed)} are assumed, not measured.")
     if r.power_range:
         low, high = r.n_range or r.power_range
-        text.append("Its people may be more alike than most, or less, so the " + (
+        text.append("Given the size of the pilot, the " + (
             f"power could be {percent(low)} to {percent(high)}." if not r.n_range else
             f"number needed could be {low:,} {f'to {high:,}' if high else 'or more'} {plan['per']}."))
     by = f"omnipower {package_version() or ''}".strip()
@@ -304,7 +309,7 @@ def summarize(r):
                 f"Calculated by formula with {by}.")
     sources = "\n".join(f"Data of {v.source.name}: {v.source.source} ({v.source.license})"
                         for v in plan["layers"] if v.source)
-    notes = [*r.notes, *(f"say where your numbers for the {v.noun}s come from" for v in plan["layers"] if typed(v))]
+    notes = [*r.notes, *(f"state the source of the parameters of the {v.noun}s" for v in plan["layers"] if typed(v))]
     return "\n\n".join(filter(None, [
         wrap(" ".join(filter(None, text))), table(plan["rows"]), sources,
         *(wrap(f"Note: {note.rstrip('.')}.") for note in notes)]))

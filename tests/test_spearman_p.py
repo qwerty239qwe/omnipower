@@ -212,7 +212,7 @@ def test_spearman_test():
     assert np.allclose(op.spearman_test(x, -y)[1], p)
     alone = op.spearman_test(x[:, 0], y[:, 0])
     assert alone[1].shape == (1, 1) and alone[1][0, 0] == pytest.approx(p[0, 0])
-    with pytest.raises(ValueError, match="same people"):
+    with pytest.raises(ValueError, match="same participants"):
         op.spearman_test(x, y[:20])
     with pytest.raises(ValueError, match="missing"):
         op.spearman_test(np.where(x > 1, np.nan, x), y)

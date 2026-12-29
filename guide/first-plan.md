@@ -57,7 +57,7 @@ n = 40 cases and 40 controls
   false discovery rate: 4.6%
   200 test(s), correction: bh, alpha 0.05; t-test
   method: simulation, 200 simulated studies
-  note: every feature was given the same variation, so this is a rough idea. Real ones differ: six data sets needed 1.1 to 2 times as many people. See from_pilot
+  note: all features have identical variation, which underestimates the sample size: in six real datasets, 1.1 to 2 times as many participants were needed. See from_pilot
 ```
 
 omnipower simulated many studies, analysed each one, and counted the detected proteins.

@@ -33,7 +33,7 @@ def test_smallest_n_despite_uneven_power():
     assert r.n == 31
     assert "32" in " ".join(r.notes)
     note = " ".join(s.estimate_sample_size(simulations=100).notes)
-    assert "smallest n found" in note
+    assert "a smaller n may also be sufficient" in note
 
 
 def test_rare_features_in_tiny_groups():
@@ -51,7 +51,7 @@ def test_pilot():
         op.plan_comparison(op.Binary.from_pilot(table, groups=groups), odds_ratio=2)
     with pytest.raises(ValueError, match="0 and 1"):
         op.Binary.from_pilot(table * 2)
-    with pytest.raises(ValueError, match="same answer"):
+    with pytest.raises(ValueError, match="same value"):
         op.Binary.from_pilot(np.ones((5, 1)))
 
 

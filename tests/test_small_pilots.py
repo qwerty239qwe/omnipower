@@ -86,7 +86,7 @@ def test_fisher_search_finds_the_smallest(p, options, n):
 def test_fisher_search_near_max_n():
     s = compare(op.Binary(.9), odds_ratio=20, n_controls=20)
     assert s.estimate_sample_size(.5, method="formula", max_n=120).n == 68
-    with pytest.raises(ValueError, match="more controls"):
+    with pytest.raises(ValueError, match="additional controls"):
         compare(op.Binary(.3), odds_ratio=3, n_controls=10).estimate_sample_size(method="formula")
 
 

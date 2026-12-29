@@ -74,13 +74,13 @@ def comparison_power(design, n):
     data, m, tests = design.data, design.controls(n), design.family_size
     alpha = design.alpha / (tests if design.correction == "bonferroni" else 1)
     if design.exact:
-        require(max(n, m) <= FISHER_LIMIT, f"the exact formula stops at {FISHER_LIMIT} per group; "
-                                           'use method="simulation"')
+        require(max(n, m) <= FISHER_LIMIT, f"the exact formula is limited to {FISHER_LIMIT} per group; use "
+                                           'method="simulation"')
         known = {"p": data.p}
     else:
-        require(not design.moderate, "no formula for limma's moderated t-test, used when features "
-                                     'differ in spread; use method="simulation"')
-        require(data.pilot is None, "no formula from a pilot, whose spread is uncertain; use "
+        require(not design.moderate, "no formula for limma's moderated t-test, used when features differ in "
+                                     'variation; use method="simulation"')
+        require(data.pilot is None, "no formula for pilot data, whose variation is uncertain; use "
                                     'method="simulation"')
         require(not (design.paired and data.counts),
                 'no formula for paired counts; use method="simulation"')
@@ -94,8 +94,8 @@ def comparison_power(design, n):
     if data.counts:
         lowest = min(data.mean[i] * min(1, e) for i, e in features.items())
         require(lowest >= 3 - 1e-9 and data.dispersion.max() <= 1.5 and min(n, m) >= 5,
-                "the formula for counts needs an average count of at least 3 in both groups, "
-                'dispersion up to 1.5 and at least 5 people per group; use method="simulation"')
+                "the formula for counts requires an average count of at least 3 in both groups, dispersion "
+                'up to 1.5 and at least 5 participants per group; use method="simulation"')
     done, power = {}, []
     for i, effect in features.items():      # equal features need computing only once
         key = (*(float(v[i]) for v in known.values()), effect)
@@ -207,14 +207,14 @@ def formula_power(design, n, cutoffs):
         chosen = power[:len(rho)][meets(rho, cutoff)]
         mean = float(chosen.mean()) if k else float("nan")
         by_cutoff[cutoff] = CutoffResult(mean, None, mean if k == 1 else None, k)
-    unavailable = {k: "the formula does not estimate it; use simulation"
+    unavailable = {k: "not available from the formula; use simulation"
                    for k in ("fdr", "fdr_ci", "fwer", "power_ci")}
     if any(c.p_any_target is None for c in by_cutoff.values()):
-        unavailable["p_any_target"] = "the formula gives it only for a single target"
+        unavailable["p_any_target"] = "available from the formula only for a single target"
     p_any = None
     if m == 1:
         p_any = float(power[0]) if len(power) else _any_finding(design, n, alpha)
     else:
-        unavailable["p_any_rejection"] = "the formula gives it only for a single test"
+        unavailable["p_any_rejection"] = "available from the formula only for a single test"
     return Result(**design.summary(n), design=design, method="formula", simulations=None, fdr=None, fdr_ci=None,
                   fwer=None, p_any_rejection=p_any, by_cutoff=by_cutoff, unavailable=unavailable, notes=design.notes)

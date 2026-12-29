@@ -17,8 +17,8 @@ n = 20 cases and 20 controls
   false discovery rate: 4.4%
   1000 test(s), correction: bh, alpha 0.05; t-test
   method: simulation, 200 simulated studies
-  note: n counts donors, each with 100 cells of this type
-  note: every feature was given the same variation, so this is a rough idea. Real ones differ: six data sets needed 1.1 to 2 times as many people. See from_pilot
+  note: n is the number of donors, each with 100 cells of this type
+  note: all features have identical variation, which underestimates the sample size: in six real datasets, 1.1 to 2 times as many participants were needed. See from_pilot
 ```
 
 !!! warning "`n` is the number of donors, not cells"

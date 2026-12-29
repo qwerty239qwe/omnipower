@@ -227,24 +227,24 @@ def weakest_rho(p, n):
 
 
 def spearman_p(rho: float | ArrayLike, n: int | ArrayLike) -> float | np.ndarray:
-    """P-values for Spearman correlations that you already have.
+    """Calculate p-values for given Spearman correlations.
 
-    The usual ones (scipy, pandas, R with exact=FALSE) come from a t-test. They are fine near 0.05, but
-    with 25 people a p of 1 in a million turns up 2.5 times as often as it says, so large panels report too
-    many false links. Plans use the p-values from here.
+    Standard p-values (scipy, pandas, R with exact=FALSE) are based on a t-test. They are accurate near 0.05,
+    but with 25 participants a p-value of 1 in a million occurs 2.5 times as often as it should, so large panels
+    yield too many false links. Plans use the p-values of this function.
 
-    If many people share the same value in both features, such as zero, these are too small as well.
-    `spearman_test` allows for that, but needs the data.
+    If many participants share the same value in both features, such as zero, these p-values are too small as
+    well. `spearman_test` accounts for this, but requires the data.
 
     Args:
-        rho: Spearman correlations between -1 and 1, from any software: one, or an array of them.
-        n: Number of people with both measurements, at least 10: one number, or one per correlation.
+        rho: Spearman correlations between -1 and 1, from any software: one value, or an array.
+        n: Number of participants with both measurements, at least 10: one value, or one per correlation.
 
     Returns:
-        Two-sided p-values, as many as there are correlations.
+        Two-sided p-values, one per correlation.
 
     Raises:
-        ValueError: If a correlation is not between -1 and 1, or there are fewer than 10 people.
+        ValueError: If a correlation is not between -1 and 1, or there are fewer than 10 participants.
 
     Examples:
         >>> import omnipower as op
@@ -253,6 +253,6 @@ def spearman_p(rho: float | ArrayLike, n: int | ArrayLike) -> float | np.ndarray
     """
     rho, n = np.asarray(rho, float), np.asarray(n, float)
     require(not (np.abs(rho) > 1 + 1e-9).any(), "rho must be between -1 and 1")
-    require((n >= 10).all(), "n must be at least 10; for fewer people try every order, "
-                             "with scipy.stats.permutation_test")
+    require((n >= 10).all(), "n must be at least 10; for fewer participants use an exact permutation test, "
+                             "scipy.stats.permutation_test")
     return rank_p(rho, n)[()]

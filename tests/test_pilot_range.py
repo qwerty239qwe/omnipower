@@ -56,7 +56,7 @@ def test_range_holds_the_estimate_and_narrows_with_a_larger_pilot():
     for r in (small, large):
         low, high = r.power_range
         assert 0 <= low <= r.power <= high <= 1
-        assert "doubt from the pilot: power could be" in str(r)
+        assert "pilot uncertainty: power" in str(r)
     width = [np.diff(r.power_range)[0] for r in (small, large)]
     assert width[0] > 2 * width[1] > 0
 
@@ -74,7 +74,7 @@ def test_sample_size_has_a_range_too():
     r = plan(20).estimate_sample_size(**QUICK)
     low, high = r.n_range
     assert low < r.n < high
-    assert f"the n needed, {low} to {high}" in str(r)
+    assert f"n needed {low} to {high}" in str(r)
     assert r.power_range[0] < .8 < r.power_range[1]
     saved = json.loads(json.dumps(r.to_dict(), allow_nan=False))
     assert saved["n_range"] == [low, high] and saved["power_range"] == list(r.power_range)
@@ -84,7 +84,7 @@ def test_upper_end_may_be_out_of_reach():
     study = plan(20)
     n = study.estimate_sample_size(**QUICK).n
     r = study.estimate_sample_size(max_n=n + 1, **QUICK)
-    assert r.n_range[1] is None and f"the n needed, {r.n_range[0]} or more" in str(r)
+    assert r.n_range[1] is None and f"n needed {r.n_range[0]} or more" in str(r)
 
 
 def test_curve_and_detectable_effect():
@@ -127,4 +127,4 @@ def test_none_where_the_spread_does_not_matter():
               op.plan_comparison(yes_no, odds_ratio=9, changed_fraction=.5).estimate_power(10, **QUICK),
               op.plan_correlation(op.Normal(), pilot, rho=.5).estimate_power(30, **QUICK)):
         assert r.power_range is None and r.n_range is None and "power_range" in r.unavailable
-        assert "doubt from the pilot" not in str(r)
+        assert "pilot uncertainty" not in str(r)

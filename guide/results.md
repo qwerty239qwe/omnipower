@@ -18,7 +18,7 @@ n = 30 cases and 30 controls (recruit 34 cases and 34 controls)
   false discovery rate: 4.2%
   100 test(s), correction: bh, alpha 0.05; t-test
   method: simulation, 200 simulated studies
-  note: every feature was given the same variation, so this is a rough idea. Real ones differ: six data sets needed 1.1 to 2 times as many people. See from_pilot
+  note: all features have identical variation, which underestimates the sample size: in six real datasets, 1.1 to 2 times as many participants were needed. See from_pilot
 ```
 
 ## Output
@@ -29,7 +29,7 @@ n = 30 cases and 30 controls (recruit 34 cases and 34 controls)
 | **effect** | The planned effect size |
 | **power** | Average proportion of the real effects that are detected |
 | **95% CI** | Precision of the simulation. More simulations give a narrower interval |
-| **doubt from the pilot** | With pilot data only: range of the power, and of the n needed, given [the size of the pilot](pilots.md#uncertainty-from-small-pilots) |
+| **pilot uncertainty** | With pilot data only: range of the power, and of the n needed, given [the size of the pilot](pilots.md#uncertainty-from-small-pilots) |
 | **false discovery rate** | Average proportion of findings that are false |
 | **note** | Assumptions and warnings that need attention |
 
@@ -73,30 +73,31 @@ print(answer.summarize())
 ```
 
 ```text
-We need 33 cases and 33 controls with usable data. Allowing for 10% dropout,
-we will recruit 37 of each (74 in total). Such a study is expected to find 80%
-(average power) of the proteins that differ 1.5-fold, using limma's moderated
-t-test at a false discovery rate of 5% (Benjamini-Hochberg, 856 proteins
-tested). The numbers for the proteins come from Bader2020, a public study of
-spinal fluid from 197 people (Alzheimer's patients and controls). Estimated
-from 200 simulated studies with omnipower 0.1.0 (seed 0).
+The study requires 33 cases and 33 controls with usable data. Allowing for 10%
+dropout, we will recruit 37 of each (74 in total). Such a study is expected to
+detect 80% (average power) of the proteins that differ 1.5-fold, using limma's
+moderated t-test at a false discovery rate of 5% (Benjamini-Hochberg, 856
+proteins tested). The parameters of the proteins are taken from Bader2020, a
+public study of spinal fluid from 197 participants (Alzheimer's patients and
+controls). Estimated from 200 simulated studies with omnipower 0.1.0 (seed 0).
 
-Assumption                         Value                         Source
-Proteins tested                    856                           Bader2020
-Variation (cv)                     typically 0.37 (0.14 to 13)   Bader2020
-Share of values missing (missing)  typically 0.0092 (0 to 0.23)  Bader2020
-Proteins that differ               86 (10%)                      chosen
-Size of the difference             1.5-fold                      chosen
-False discovery rate               5%                            default
-Dropout                            10%                           chosen
+Assumption                              Value                      Source
+Proteins tested                         856                        Bader2020
+Variation (cv)                          median 0.37 (0.14 to 13)   Bader2020
+Proportion of missing values (missing)  median 0.0092 (0 to 0.23)  Bader2020
+Proteins that differ                    86 (10%)                   chosen
+Size of the difference                  1.5-fold                   chosen
+False discovery rate                    5%                         default
+Dropout                                 10%                        chosen
 
 Data of Bader2020: https://doi.org/10.15252/msb.20199356 (Apache 2.0)
 
-Note: the variation comes from Bader2020, another lab's study. Two labs'
-studies of one tissue gave plans 1.6 times apart: compare several, and measure
-some of your own people.
+Note: the variation is taken from Bader2020, a study by another lab. Plans
+from two labs' studies of the same tissue typically differed 1.6-fold: compare
+several studies, and measure participants of your own if possible.
 
-Note: 80% is within simulation error; more simulations would sharpen n.
+Note: 80% is within simulation error; more simulations would give a more
+precise n.
 ```
 
 The table lists every assumption with its source:
@@ -156,7 +157,7 @@ for fold in (1.3, 1.5, 2):
     several.plot(label=f"{fold}-fold")
 ```
 
-![Power against people per group for three effects. For 80% power, a 2-fold change needs 16 people per group, 1.5-fold 40 and 1.3-fold about 90.](img/power-curves.svg)
+![Power against participants per group for three effects. For 80% power, a 2-fold change requires 16 participants per group, 1.5-fold 40 and 1.3-fold about 90.](img/power-curves.svg)
 
 | Option | Code |
 |---|---|

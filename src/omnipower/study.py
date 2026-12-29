@@ -30,61 +30,62 @@ def plan_correlation(
         correction: Literal["bh", "by", "bonferroni", "holm"] | Callable[[np.ndarray], ArrayLike] | None = "bh",
         dropout: float = 0.0,
         test: Callable[[dict, dict, tuple], Mapping[tuple[str, str], float]] | None = None) -> "Study":
-    """Plan a study that looks for links between two sets of measurements in the same people.
+    """Plan a study of links between two sets of measurements in the same participants.
 
-    Every feature of `x` is tested against every feature of `y`. Say how strong the real links are in one
-    of four ways: `rho` or `beta` if you can't name them, `pairs` or `betas` if you can.
+    Every feature of `x` is tested against every feature of `y`. The strength of the true links is specified in
+    one of four ways: `rho` or `beta` for unspecified pairs, `pairs` or `betas` for specific ones.
 
-    The built-in test is Spearman's correlation, or linear regression on the number of copies if `x` is a
-    `Genotype`. In a plan, `n` counts people with both measurements.
+    The built-in test is Spearman's correlation, or linear regression on the number of allele copies if `x` is a
+    `Genotype`. In a plan, `n` is the number of participants with both measurements.
 
     Args:
-        x: What the first measurements look like: a layer such as `Microbiome(...)`, or one from a pilot,
-            `Microbiome.from_pilot(table)`. Any but `Binary`. Genetic variants go here.
-        y: The same for the second measurements. Any but `Binary` and `Genotype`.
-        rho: Strength of every real link, if you can't name them: a Spearman correlation between -1 and 1,
-            not 0. An ordinary (Pearson) correlation if `x` is a `Genotype`. Which features are linked
-            is drawn anew for every simulated study; `partner_fraction` and `partners` say how many.
-        pairs: The real links by name, with their strength: `{("IL6", "lactate"): 0.5}`. All other pairs
-            are unlinked. `{}` plans a study without any link. Features without names are called X1, X2
-            and so on in `x`, and Y1, Y2 and so on in `y`.
-        beta: Instead of `rho` if `x` is a `Genotype`: how much one copy of the allele changes `y`, in SDs
-            of `y` (of its log, for all but `Normal`).
-        betas: The same by name: `{("rs1", "IL6"): 0.4}`.
-        effect_scale: Which correlation you mean if the measurements are noisy. `"underlying"` is the real
-            link, part of which the noise hides. `"observed"` is what gets measured, such as in a similar
-            published study. Needed if `reliability` is below 1, and for counts or data with `missing`
-            values; those only work with `"underlying"`.
-        partner_fraction: With `rho` or `beta`: share of the features in the smaller layer that have a
-            partner in the other. 0.05 if left out. A layer with one feature always has one.
-        partners: With `rho` or `beta`: how many partners each of those has. Nobody knows this beforehand;
-            a low guess gives a larger, safer study.
-        reliability: Share of the variation that is signal rather than lab noise, as a pair:
-            `(for x, for y)`. Each is above 0 and at most 1: one number, or one per feature. Repeated
-            measurements of the same samples show it.
-        tested_pairs: With `pairs` or `betas`: a list of the pairs to test, if not all:
-            `[("IL6", "lactate"), ("IL6", "citrate")]`. Fewer tests need a milder correction.
-        alpha: Error rate that the correction aims for: 0.05 means 5%.
-        correction: How to correct for testing many pairs. `"bh"` (Benjamini-Hochberg) and `"by"` limit
-            the average share of findings that are false, `"bonferroni"` and `"holm"` the chance of any
-            false finding. `None` corrects nothing. Or your own function, which takes an array of
-            p-values and returns adjusted ones.
-        dropout: Share of the people recruited who end up without usable data: 0.15 means 15%. It changes
-            how many to recruit, not `n`.
-        test: Your own analysis instead of the built-in test: a function `f(x, y, pairs)` that returns
-            `{pair: p-value}`. `x` and `y` are dicts of feature name to an array with one value per
-            person, and `pairs` lists the pairs to test. Works only by simulation.
+        x: Expected data of the first set of measurements: a layer such as `Microbiome(...)`, or one estimated
+            from a pilot, `Microbiome.from_pilot(table)`. Any layer except `Binary`. Genetic variants must be
+            given here.
+        y: The same for the second set of measurements. Any layer except `Binary` and `Genotype`.
+        rho: Strength of every true link, for unspecified pairs: a Spearman correlation between -1 and 1, not 0.
+            A Pearson correlation if `x` is a `Genotype`. The linked features are redrawn for every simulated
+            study; `partner_fraction` and `partners` set their number.
+        pairs: Specific links and their strength: `{("IL6", "lactate"): 0.5}`. All other pairs are unlinked.
+            `{}` plans a study without links. Features without names are called X1, X2 and so on in `x`, and Y1,
+            Y2 and so on in `y`.
+        beta: Instead of `rho` if `x` is a `Genotype`: change in `y` per allele copy, in SDs of `y` (of its log,
+            for all layers except `Normal`).
+        betas: The same for specific pairs: `{("rs1", "IL6"): 0.4}`.
+        effect_scale: Which correlation is specified, if the measurements contain noise. `"underlying"` is the
+            true correlation, before noise weakens it. `"observed"` is the measured correlation, as in a
+            comparable published study. Required if `reliability` is below 1, and for counts or data with
+            `missing` values, which support only `"underlying"`.
+        partner_fraction: With `rho` or `beta`: proportion of the features in the smaller layer that have a
+            partner in the other. Default 0.05. A layer with one feature always has one.
+        partners: With `rho` or `beta`: number of partners of each of these features. It is rarely known in
+            advance; a low value gives a larger, conservative sample size.
+        reliability: Proportion of the variation that is signal rather than assay noise, as a pair: `(for x, for
+            y)`. Each is above 0 and at most 1: one value, or one per feature. It can be estimated from repeated
+            measurements of the same samples.
+        tested_pairs: With `pairs` or `betas`: a list of the pairs to test, if not all: `[("IL6", "lactate"),
+            ("IL6", "citrate")]`. Fewer tests require a milder correction.
+        alpha: Target error rate of the correction: 0.05 means 5%.
+        correction: Correction for multiple testing. `"bh"` (Benjamini-Hochberg) and `"by"` control the false
+            discovery rate, `"bonferroni"` and `"holm"` the probability of any false finding. `None` applies no
+            correction. A custom function takes an array of p-values and returns adjusted ones.
+        dropout: Proportion of recruited participants without usable data: 0.15 means 15%. It affects the number
+            to recruit, not `n`.
+        test: Custom test instead of the built-in one: a function `f(x, y, pairs)` that returns `{pair:
+            p-value}`. `x` and `y` are dicts of feature name to an array with one value per participant, and
+            `pairs` lists the pairs to test. Requires simulation.
 
     Returns:
-        A `Study`. Ask it for a sample size, the power, a power curve or the weakest link it could find.
+        A `Study`, whose methods estimate the sample size, the power, a power curve or the weakest detectable
+        link.
 
     Raises:
-        ValueError: If something is missing, impossible or contradicts the rest. The message says what
-            to change.
+        ValueError: If an argument is missing, impossible or inconsistent with the others. The message states
+            what to change.
 
     Note:
-        Power counts the links that you plan for. In a layer from a pilot, features that move together with
-        a linked one are weakly linked too. Finding those is not counted as false.
+        Power refers to the planned links. In a layer from a pilot, features correlated with a linked feature
+        are weakly linked as well, and detecting those does not count as a false finding.
 
     Examples:
         >>> import omnipower as op
@@ -116,80 +117,82 @@ def plan_comparison(
         dropout: float = 0.0, test: Callable[[dict, dict], Mapping[str, float]] | None = None,
         paired: bool = False, control_arm: bool = False,
         within_person: float | ArrayLike | None = None) -> "Study":
-    """Plan a study that compares cases with controls, or the same people twice, feature by feature.
+    """Plan a study that compares cases with controls, or two measurements of the same participants, feature by
+    feature.
 
-    Say how much the features differ, in the form that suits the data:
+    The effect is specified in the form that suits the data:
 
     - `cohens_d` for `Normal`
     - `fold_change` for counts, metabolites and proteins
     - `odds_ratio` for `Binary`
 
-    One number means that this much changes in features you can't name yet; `changed_fraction` says how
-    many. If you can name them, use `cohens_ds`, `fold_changes` or `odds_ratios` instead.
+    A single value applies to unspecified features, whose number is set by `changed_fraction`. For specific
+    features, use `cohens_ds`, `fold_changes` or `odds_ratios` instead.
 
-    In a plan, `n` counts people **per group**: the cases with usable data. For pairs it counts pairs.
+    In a plan, `n` is the number of participants **per group**: the cases with usable data. For paired studies,
+    it is the number of pairs.
 
-    The built-in test is a t-test on the values, or on their logs for all but `Normal`. If features clearly
-    differ in spread, as in any pilot, it is limma's version, which shares variances between features.
-    `Binary` uses Fisher's exact test.
+    The built-in test is a t-test on the values, or on their logs for all layers except `Normal`. If features
+    clearly differ in variation, as in any pilot, it is limma's moderated t-test, which shares variances between
+    features. `Binary` uses Fisher's exact test.
 
     Args:
-        data: What the controls look like: a layer such as `RNASeq(...)`, or one from a pilot,
-            `RNASeq.from_pilot(table)`. Any but `Genotype`.
-        cohens_d: For `Normal`: how far cases are from controls on average, in SDs between people. 0.5 is
-            half an SD higher, -0.5 half an SD lower.
-        cohens_ds: The same for features that you name: `{"memory": 0.5}`. All others stay the same. `{}`
-            plans a study where nothing differs. Features without names are called F1, F2 and so on.
-        fold_change: For counts, metabolites and proteins: cases divided by controls. 1.5 is 50% higher in
-            cases, 0.5 is halved. It is a ratio, not a log: from a log2 fold change use
-            `2**log2_fold_change`. It is about typical (median) values, not averages, and for counts
-            about the true abundance, of which low counts show only part.
-        fold_changes: The same for features that you name: `{"IL6": 1.5, "TNF": 0.5}`.
-        odds_ratio: For `Binary`: the odds of a yes in cases divided by those in controls. 2 doubles them.
-        odds_ratios: The same for features that you name: `{"TP53": 3}`.
-        changed_fraction: Share of the features that differ, above 0 and at most 1. 0.05 if left out. Which
-            ones is drawn anew for every simulated study. Only with `cohens_d`, `fold_change` or
-            `odds_ratio`; with `gene_sets`, the share of the sets. A single feature always differs.
-        gene_sets: Test pathways instead of single features: `{"Interferon": ["IFIT1", "MX1"]}`, with the
-            feature names of the pilot. Everyone gets one score per set, the average z-score of its
-            genes, and the scores are compared. Needs data from a pilot. The effect stays that of a
-            single gene.
-        changed_sets: With `gene_sets`: names of the sets that differ. `[]` means none. If left out,
-            `changed_fraction` of them, drawn anew for every simulated study.
-        changed_in_set: With `gene_sets`: share of the genes in a changed set that differ, all in the same
-            direction. 0.5 if left out. Other sets with those genes then differ too, so finding them is
-            not counted as false.
-        ratio: Controls per case: 2 means two controls for every case. 1 if left out.
-        n_controls: Or a fixed number of controls that you already have. They don't count as people to
-            recruit.
-        alpha: Error rate that the correction aims for: 0.05 means 5%.
-        correction: How to correct for testing many features. `"bh"` (Benjamini-Hochberg) and `"by"` limit
-            the average share of findings that are false, `"bonferroni"` and `"holm"` the chance of any
-            false finding. `None` corrects nothing. Or your own function, which takes an array of
-            p-values and returns adjusted ones.
-        dropout: Share of the people recruited who end up without usable data: 0.15 means 15%. It changes
-            how many to recruit, not `n`.
-        test: Your own analysis instead of the built-in test: a function `f(cases, controls)` that returns
-            `{feature: p-value}`, or `{set: p-value}` with `gene_sets`. Both arguments are dicts of
-            feature name to an array with one value per person; with `control_arm`, one row per person
-            and the columns before and after. Works only by simulation.
-        paired: `True` if everyone is measured twice, such as before and after or in tumour and normal
-            tissue, or if cases and controls are matched one to one. The cases are then the changed
+        data: Expected data of the controls: a layer such as `RNASeq(...)`, or one estimated from a pilot,
+            `RNASeq.from_pilot(table)`. Any layer except `Genotype`.
+        cohens_d: For `Normal`: average difference between cases and controls, in SDs between participants. 0.5
+            is half an SD higher in cases, -0.5 half an SD lower.
+        cohens_ds: The same for specific features: `{"memory": 0.5}`. All others are unchanged. `{}` plans a
+            study without differences. Features without names are called F1, F2 and so on.
+        fold_change: For counts, metabolites and proteins: ratio of cases to controls. 1.5 is 50% higher in
+            cases, 0.5 is half. It is not a log: convert a log2 fold change with `2**log2_fold_change`. It
+            refers to typical (median) values, not averages, and for counts to the true abundance, which low
+            counts reflect only in part.
+        fold_changes: The same for specific features: `{"IL6": 1.5, "TNF": 0.5}`.
+        odds_ratio: For `Binary`: odds of the characteristic in cases divided by those in controls. 2 doubles
+            the odds.
+        odds_ratios: The same for specific features: `{"TP53": 3}`.
+        changed_fraction: Proportion of the features that differ, above 0 and at most 1. Default 0.05. The
+            features are redrawn for every simulated study. Only with `cohens_d`, `fold_change` or `odds_ratio`;
+            with `gene_sets`, the proportion of the sets. A single feature always differs.
+        gene_sets: Pathways to test instead of single features: `{"Interferon": ["IFIT1", "MX1"]}`, with the
+            feature names of the pilot. Each participant receives one score per set, the average z-score of its
+            genes, and the scores are compared. Requires pilot data. The effect remains that of a single gene.
+        changed_sets: With `gene_sets`: names of the sets that differ. `[]` means none. By default, a
+            `changed_fraction` of the sets, redrawn for every simulated study.
+        changed_in_set: With `gene_sets`: proportion of the genes in a changed set that differ, all in the same
+            direction. Default 0.5. Other sets that contain these genes then differ as well, so detecting them
+            does not count as a false finding.
+        ratio: Controls per case: 2 means two controls for every case. Default 1.
+        n_controls: A fixed number of available controls, instead of `ratio`. They are not included in the
+            number to recruit.
+        alpha: Target error rate of the correction: 0.05 means 5%.
+        correction: Correction for multiple testing. `"bh"` (Benjamini-Hochberg) and `"by"` control the false
+            discovery rate, `"bonferroni"` and `"holm"` the probability of any false finding. `None` applies no
+            correction. A custom function takes an array of p-values and returns adjusted ones.
+        dropout: Proportion of recruited participants without usable data: 0.15 means 15%. It affects the number
+            to recruit, not `n`.
+        test: Custom test instead of the built-in one: a function `f(cases, controls)` that returns `{feature:
+            p-value}`, or `{set: p-value}` with `gene_sets`. Both arguments are dicts of feature name to an
+            array with one value per participant; with `control_arm`, one row per participant and the columns
+            before and after. Requires simulation.
+        paired: `True` if every participant is measured twice, such as before and after treatment or in tumour
+            and normal tissue, or if cases and controls are matched one to one. The cases are then the changed
             half of each pair.
-        control_arm: With `paired`: `True` if there are also untreated people measured twice. The study
-            then compares the change in the `n` treated people with that in the controls, whose number
-            `ratio` or `n_controls` gives. The effect is the change beyond that of the controls.
-        within_person: With `paired`: how alike a person's two measurements are when nothing changes, as a
-            correlation: at least 0 and below 1, one number or one per feature. On logs for all but
-            `Normal`; for counts, that of the true abundances. The higher, the fewer people you need.
-            Leave it out if the data is from `from_pilot(..., person=...)`, which learns it.
+        control_arm: With `paired`: `True` if untreated participants are also measured twice. The study then
+            compares the change in the `n` treated participants with that in the controls, whose number is set
+            by `ratio` or `n_controls`. The effect is the change beyond that of the controls.
+        within_person: With `paired`: correlation between a person's two measurements in the absence of change,
+            at least 0 and below 1: one value, or one per feature. On logs for all layers except `Normal`; for
+            counts, that of the true abundances. The higher the correlation, the smaller the sample size. Omit
+            it for data from `from_pilot(..., person=...)`, which estimates it.
 
     Returns:
-        A `Study`. Ask it for a sample size, the power, a power curve or the smallest effect it could find.
+        A `Study`, whose methods estimate the sample size, the power, a power curve or the smallest detectable
+        effect.
 
     Raises:
-        ValueError: If something is missing, impossible or contradicts the rest. The message says what
-            to change.
+        ValueError: If an argument is missing, impossible or inconsistent with the others. The message states
+            what to change.
 
     Examples:
         One protein, 50% higher in patients:
@@ -223,9 +226,11 @@ def _fraction(value, name, example):
 
 @dataclass(frozen=True, repr=False)
 class Study:
-    """A planned study, from `plan_comparison`, `plan_correlation` or `plan_score`. Ask it questions.
+    """A planned study, created by `plan_comparison`, `plan_correlation` or `plan_score`. Its methods estimate
+    the sample size, power and detectable effect.
 
-    The first three questions need a plan with an effect, `estimate_detectable_effect` one without.
+    `estimate_detectable_effect` requires a plan without an effect; the other methods require one with an
+    effect.
 
     Examples:
         >>> import omnipower as op
@@ -248,26 +253,27 @@ class Study:
     def estimate_power(self, n: int, *, cutoffs: Sequence[float] | None = None,
                        method: Literal["simulation", "formula"] = "simulation",
                        simulations: int = 1000, seed: int = 0) -> Result:
-        """How much of what is really there would a study of this size find?
+        """Estimate the power of a study of a given size: the average proportion of true effects it detects.
 
         Args:
-            n: People with usable data. For groups, **per group**: the number of cases. For pairs, the number
-                of pairs. For links, people with both measurements: at least 10, or 3 with your own test.
-            cutoffs: For links: the power for all real links of at least these strengths, such as
-                `[0.3, 0.5]`, instead of those that you planned for. Not with `beta`.
-            method: `"simulation"` makes up many studies and counts what they find. It works for every plan.
-                `"formula"` calculates the answer, usually at once, but only for simple plans, and tells
-                you if it can't.
-            simulations: How many studies to make up. More are slower and more exact: with 1,000, the power
-                of a single test is good to about 3 points. Ignored by the formula.
-            seed: Start of the random numbers: a whole number, 0 or more. The same seed gives the same
-                answer; try another to see how much chance matters.
+            n: Number of participants with usable data. For groups, the number **per group** (cases). For pairs,
+                the number of pairs. For links, participants with both measurements: at least 10, or 3 with a
+                custom test.
+            cutoffs: For links: calculate the power for all true links of at least these strengths, such as
+                `[0.3, 0.5]`, instead of the planned links. Not available with `beta`.
+            method: `"simulation"` simulates and analyses many studies, and supports every plan. `"formula"`
+                calculates the result, usually immediately, but supports only simple plans; others raise an
+                error.
+            simulations: Number of simulated studies. More are slower but more precise: with 1,000, the power of
+                a single test is accurate to about 3 percentage points. Ignored by the formula.
+            seed: Seed of the random numbers: a whole number, 0 or more. The same seed reproduces the result;
+                different seeds show the simulation error.
 
         Returns:
-            A `Result`. Print it, or take `result.power`.
+            A `Result`. Print it, or access `result.power`.
 
         Raises:
-            ValueError: If the plan has no effect, or the formula can't answer.
+            ValueError: If the plan has no effect, or the formula does not support the plan.
 
         Examples:
             >>> import omnipower as op
@@ -282,26 +288,26 @@ class Study:
     def estimate_power_curve(self, n: Sequence[int], *, cutoffs: Sequence[float] | None = None,
                              method: Literal["simulation", "formula"] = "simulation",
                              simulations: int = 1000, seed: int = 0) -> PowerCurve:
-        """How does the power grow with more people?
+        """Estimate the power at several sample sizes.
 
         Args:
-            n: Several sizes, such as `[10, 20, 30]` or `range(10, 60, 10)`. Counted as in `estimate_power`:
-                per group, or pairs.
-            cutoffs: For links: the power for all real links of at least these strengths, such as
-                `[0.3, 0.5]`, instead of those that you planned for. Not with `beta`.
-            method: `"simulation"` makes up many studies and counts what they find. It works for every plan.
-                `"formula"` calculates the answer, usually at once, but only for simple plans, and tells
-                you if it can't.
-            simulations: How many studies to make up. More are slower and more exact: with 1,000, the power
-                of a single test is good to about 3 points. Ignored by the formula.
-            seed: Start of the random numbers: a whole number, 0 or more. The same seed gives the same
-                answer; try another to see how much chance matters.
+            n: Several sizes, such as `[10, 20, 30]` or `range(10, 60, 10)`, defined as in `estimate_power`: per
+                group, or pairs.
+            cutoffs: For links: calculate the power for all true links of at least these strengths, such as
+                `[0.3, 0.5]`, instead of the planned links. Not available with `beta`.
+            method: `"simulation"` simulates and analyses many studies, and supports every plan. `"formula"`
+                calculates the result, usually immediately, but supports only simple plans; others raise an
+                error.
+            simulations: Number of simulated studies. More are slower but more precise: with 1,000, the power of
+                a single test is accurate to about 3 percentage points. Ignored by the formula.
+            seed: Seed of the random numbers: a whole number, 0 or more. The same seed reproduces the result;
+                different seeds show the simulation error.
 
         Returns:
-            A `PowerCurve`, with one `Result` per size. Draw it with `plot()`.
+            A `PowerCurve`, with one `Result` per size. Plot it with `plot()`.
 
         Raises:
-            ValueError: If the plan has no effect, or the formula can't answer.
+            ValueError: If the plan has no effect, or the formula does not support the plan.
 
         Examples:
             >>> import omnipower as op
@@ -320,30 +326,33 @@ class Study:
     def estimate_sample_size(self, power: float = 0.8, *, cutoff: float | None = None, max_n: int = 10_000,
                              method: Literal["simulation", "formula"] = "simulation",
                              simulations: int = 1000, seed: int = 0) -> Result:
-        """How many people does the study need?
+        """Estimate the number of participants required.
 
-        A simulated answer is run once more on fresh random numbers, because the first size to reach the
-        target tends to be a lucky one. If that run falls short, `notes` says so.
+        A simulated sample size is confirmed in an independent run, because the first size to reach the target
+        tends to do so partly by chance. If the confirmation run falls short, `notes` says so.
 
         Args:
-            power: Share of the real effects that the study should find on average, between 0 and 1.
-            cutoff: For links: count all real links of at least this strength, such as 0.3, instead of
-                those that you planned for. Not with `beta`.
-            max_n: The largest size to consider. If not even that is enough, you get an error.
-            method: `"simulation"` makes up many studies and counts what they find. It works for every plan.
-                `"formula"` calculates the answer, usually at once, but only for simple plans, and tells
-                you if it can't.
-            simulations: How many studies to make up. More are slower and more exact: with 1,000, the power
-                of a single test is good to about 3 points. Ignored by the formula.
-            seed: Start of the random numbers: a whole number, 0 or more. The same seed gives the same
-                answer; try another to see how much chance matters.
+            power: Target power: the average proportion of true effects that the study should detect, between 0
+                and 1.
+            cutoff: For links: calculate the power for all true links of at least this strength, such as 0.3,
+                instead of the planned links. Not available with `beta`.
+            max_n: Largest size to consider. An error is raised if it is not sufficient.
+            method: `"simulation"` simulates and analyses many studies, and supports every plan. `"formula"`
+                calculates the result, usually immediately, but supports only simple plans; others raise an
+                error.
+            simulations: Number of simulated studies. More are slower but more precise: with 1,000, the power of
+                a single test is accurate to about 3 percentage points. Ignored by the formula.
+            seed: Seed of the random numbers: a whole number, 0 or more. The same seed reproduces the result;
+                different seeds show the simulation error.
 
         Returns:
-            A `Result` for the smallest size found. `result.n` counts people **per group**, or pairs, and
-            `result.n_recruited` allows for dropout. `result.summarize()` writes it out for an application.
+            A `Result` for the smallest sufficient size. `result.n` is the number of participants **per group**,
+            or of pairs, and `result.n_recruited` allows for dropout. `result.summarize()` describes the plan
+            for an application.
 
         Raises:
-            ValueError: If the plan has no effect, `max_n` is not enough, or the formula can't answer.
+            ValueError: If the plan has no effect, `max_n` is not sufficient, or the formula does not support
+                the plan.
 
         Examples:
             >>> import omnipower as op
@@ -356,7 +365,7 @@ class Study:
         _fraction(power, "power", "0.8 for 80%")
         cutoffs = self._cutoffs(None if cutoff is None else [cutoff])
         require(self.design.n_targets(cutoffs[0]),
-                "no true association or difference qualifies, so no sample size can find one")
+                "no true association or difference qualifies, so no sample size can detect one")
         start = self.design.search_start(method)
         require(max_n >= start, f"max_n must be at least {start}")
         self._check_n(max_n)
@@ -386,12 +395,12 @@ class Study:
         hi, tried = search(self.design, run, start - 1, start)
         require(hi, f"power is only {tried[-1].power:.0%} at n = {max_n}; {self.design.advice}")
 
-        uneven = ("Fisher's power rises unevenly with n, so this is the smallest n found, not "
-                  'surely the smallest there is; method="formula" gives exact power',
+        uneven = ("the power of Fisher's exact test fluctuates with n, so a smaller n may also be "
+                  'sufficient; method="formula" gives exact power',
                   ) if self.design.exact else ()
         if hi == start > self.design.min_n and isinstance(self.design, ComparisonDesign):
-            uneven += ("the formula cannot judge groups of fewer than 5, which might be enough; "
-                       "try simulation",)
+            uneven += ("the formula does not support groups of fewer than 5, which might be sufficient; use "
+                       "simulation",)
 
         crossing = next(r for r in tried if r.n == hi)
         tried = tuple(sorted(tried, key=lambda r: r.n))
@@ -406,11 +415,10 @@ class Study:
             result = replace(result, n_range=(min(low or hi, hi), high))
         confirmed, notes = result.power >= power, result.notes + uneven
         if not confirmed:
-            notes += (f"the search reached {crossing.power:.1%} here but a fresh confirmation run "
-                      f"gave {result.power:.1%}; the true answer may be slightly larger",)
+            notes += (f"the search reached {crossing.power:.1%} at this n, but the confirmation run gave "
+                      f"{result.power:.1%}; the n needed may be slightly larger",)
         elif result.at().power_ci[0] < power:
-            notes += (f"{power:.0%} is within simulation error; more simulations would "
-                      "sharpen n",)
+            notes += (f"{power:.0%} is within simulation error; more simulations would give a more precise n",)
         notes += self._partners_note(hi, simulations, seed)
         return replace(result, solved_for="n", tried=tried, crossing=crossing, confirmed=confirmed, notes=notes)
 
@@ -418,31 +426,31 @@ class Study:
                                    direction: Literal["up", "down"] = "up",
                                    method: Literal["simulation", "formula"] = "simulation",
                                    simulations: int = 1000, seed: int = 0) -> Result:
-        """What is the smallest effect that a study of this size could find?
+        """Estimate the smallest effect that a study of a given size can detect.
 
-        Plan the study without an effect: leave out `fold_change`, `rho` and the like.
+        Requires a plan without an effect: omit `fold_change`, `rho` and similar arguments.
 
         Args:
-            n: People with usable data. For groups, **per group**: the number of cases. For pairs, the number
-                of pairs. For links, people with both measurements: at least 10, or 3 with your own test.
-            power: Share of the real effects that the study should find on average, between 0 and 1.
-            direction: `"up"` looks for increases and positive links, `"down"` for decreases and negative
-                ones.
-            method: `"simulation"` makes up many studies and counts what they find. It works for every plan.
-                `"formula"` calculates the answer, usually at once, but only for simple plans, and tells
-                you if it can't.
-            simulations: How many studies to make up. More are slower and more exact: with 1,000, the power
-                of a single test is good to about 3 points. Ignored by the formula.
-            seed: Start of the random numbers: a whole number, 0 or more. The same seed gives the same
-                answer; try another to see how much chance matters.
+            n: Number of participants with usable data. For groups, the number **per group** (cases). For pairs,
+                the number of pairs. For links, participants with both measurements: at least 10, or 3 with a
+                custom test.
+            power: Target power: the average proportion of true effects that the study should detect, between 0
+                and 1.
+            direction: `"up"` for increases and positive links, `"down"` for decreases and negative links.
+            method: `"simulation"` simulates and analyses many studies, and supports every plan. `"formula"`
+                calculates the result, usually immediately, but supports only simple plans; others raise an
+                error.
+            simulations: Number of simulated studies. More are slower but more precise: with 1,000, the power of
+                a single test is accurate to about 3 percentage points. Ignored by the formula.
+            seed: Seed of the random numbers: a whole number, 0 or more. The same seed reproduces the result;
+                different seeds show the simulation error.
 
         Returns:
-            A `Result`. `result.effect` is the smallest effect found, and `result.effect_name` says what it
-            is.
+            A `Result`. `result.effect` is the smallest detectable effect, and `result.effect_name` its type.
 
         Raises:
-            ValueError: If the plan has an effect already, not even the largest possible effect is found, or
-                the formula can't answer.
+            ValueError: If the plan already has an effect, even the largest possible effect does not reach the
+                target power, or the formula does not support the plan.
 
         Examples:
             >>> import omnipower as op
@@ -452,7 +460,7 @@ class Study:
             ('fold change', 1.66)
         """
         require(not self.design.has_effect,
-                "plan the study without rho, pairs or another effect to ask what it could detect")
+                "the smallest detectable effect requires a plan without rho, pairs or another effect size")
         _fraction(power, "power", "0.8 for 80%")
         require(direction in ("up", "down"), 'direction must be "up" or "down"')
         sign = 1 if direction == "up" else -1
@@ -468,8 +476,7 @@ class Study:
                 return False
 
         lo, hi = 0.0, self.design.largest_size(sign, method)
-        require(hi > 0, 'the formula cannot judge smaller counts than these; use '
-                        'method="simulation"')
+        require(hi > 0, 'the formula does not support smaller counts than these; use method="simulation"')
         if not possible(hi):        # shared partners limit how strong the links can be
             while hi - lo > 0.002:
                 mid = (lo + hi) / 2
@@ -477,9 +484,9 @@ class Study:
             lo, hi = 0.0, lo
         best = at(hi)
         require(best.power >= power,
-                f"power is only {best.power:.0%} even for a {self.design.effect_label} of "
-                f"{best.effect:.3f}, the largest this method can try"
-                + ("; simulation may go further" if method == "formula" else ""))
+                f"power is only {best.power:.0%} even for a {self.design.effect_label} of {best.effect:.3f}, "
+                "the largest supported by this method"
+                + ("; simulation may support larger ones" if method == "formula" else ""))
         while hi - lo > 0.005:
             mid = (lo + hi) / 2
             result = at(mid)
@@ -497,11 +504,11 @@ class Study:
         groups = isinstance(design, ComparisonDesign)
         why = None
         if not groups or design.data.pilot is None:
-            why = "only for groups or pairs planned from a pilot of amounts or counts"
+            why = "available only for groups or pairs planned from a pilot of continuous data or counts"
         elif not design.n_changed:
-            why = "nothing differs in this study, so there is no power"
+            why = "no feature differs in this study, so power is not defined"
         elif design.effect_name == "cohens_d" and design.sets is None and design.data.between is None:
-            why = "cohens_d is in SDs, so power does not depend on how large those are"
+            why = "cohens_d is in SDs, so power does not depend on the size of the SDs"
         if why:
             return replace(result, unavailable=result.unavailable | {"power_range": why})
         ends = [simulate(design.at_limit(sign), result.n, (None,), min(result.simulations, FOR_RANGE),
@@ -513,8 +520,7 @@ class Study:
         d = self.design
         fits = [n for n in range(start, min(max_n, FISHER_LIMIT) + 1)
                 if d.controls(n) <= FISHER_LIMIT]
-        require(fits, f"the exact formula stops at {FISHER_LIMIT} per group; use "
-                      'method="simulation"')
+        require(fits, f'the exact formula is limited to {FISHER_LIMIT} per group; use method="simulation"')
         tried = []
         for n in fits:
             tried.append(run(d, n))
@@ -523,12 +529,12 @@ class Study:
         else:
             best = max(tried, key=lambda r: r.power)
             advice = d.advice if d.n_controls or fits[-1] == max_n else (
-                "the exact formula goes no further; use method=\"simulation\"")
+                'the exact formula does not support larger groups; use method="simulation"')
             raise ValueError(f"power is at most {best.power:.0%}, at n = {best.n}; {advice}")
         after = [run(d, m) for m in fits if n < m <= min(n * 6 // 5, n + 20)]
         dips = [str(r.n) for r in after if r.power < power]
         return tried + after, tried[-1], ((
-            f"power is uneven: n = {', '.join(dips)} would fall just short of {power:.0%} again",
+            f"power fluctuates with n: n = {', '.join(dips)} would fall slightly below {power:.0%} again",
             ) if dips else ())
 
     def _partners_note(self, n, simulations, seed):
@@ -545,13 +551,13 @@ class Study:
             power = simulate(more, n, (None,), simulations, seed).power
         except Impossible:      # links this strong leave no room for more partners
             return ()
-        return (f"assumes each linked feature has one partner. With {most} each, power at this n "
-                f"would be {power:.0%}, so fewer people could be enough; see partners",)
+        return (f"assumes each linked feature has one partner. With {most} each, power at this n would be "
+                f"{power:.0%}, so fewer participants could be sufficient; see partners",)
 
     def _need_effect(self):
         d = self.design
         how = d.effect_name if isinstance(d, ComparisonDesign) else "rho or pairs"
-        require(d.has_effect, f"this study has no effect; plan it with {how}")
+        require(d.has_effect, f"this plan has no effect size; specify {how}")
 
     def _check_n(self, n):
         low = self.design.min_n

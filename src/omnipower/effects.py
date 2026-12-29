@@ -31,37 +31,38 @@ def shrink_effects(
         rho: float | None = None, pairs: Mapping[tuple[str, str], float] | None = None,
         beta: float | None = None, betas: Mapping[tuple[str, str], float] | None = None,
 ) -> Any:
-    """Correct effects that were reported because they were significant.
+    """Correct published effect sizes for selection by significance.
 
-    Such effects are too large on average, most of all those that only just made it, and a plan built on
-    them is too small. Give the effect under the name that your plan uses, and get the same back.
+    Effects reported because they were significant are overestimated on average, most of all those just below
+    the cutoff, and a plan based on them is too small. Pass the effect under the name used in the plan; the
+    corrected effect is returned in the same form.
 
-    Take it as a second opinion, and plan with the effects as reported as well. It tends to help when the
-    study had little power for the effects it found, and to shrink too much when it had plenty. How many
-    things were significant hints at that but cannot settle it. It corrects for the cutoff only, not for
-    picking the best of several variants, models or time points as well.
+    Use the result as a second estimate alongside the reported effects. The correction tends to help when the
+    original study had low power, and to shrink too much when its power was high. The number of significant
+    findings hints at which applies, but is not conclusive. Only selection by the cutoff is corrected, not the
+    choice of the best of several variants, models or time points.
 
     Args:
-        p_values: P-values of these effects in the study that reported them, not adjusted for multiple
-            testing: one number, or a dict with the same keys as the effects.
-        cutoff: The largest such p-value that it would have reported. With Bonferroni 0.05 / number of
-            tests; with a false discovery rate roughly the largest p-value among its findings.
-        cohens_d: One difference in SDs.
-        cohens_ds: Several: `{"memory": 0.5}`.
-        fold_change: One ratio of cases to controls. From a log2 fold change use `2**log2_fold_change`.
-        fold_changes: Several: `{"IL6": 1.5}`.
+        p_values: P-values of these effects in the original study, not adjusted for multiple testing: one
+            number, or a dict with the same keys as the effects.
+        cutoff: Largest unadjusted p-value that the study would have reported: 0.05 / number of tests for
+            Bonferroni; for a false discovery rate, approximately the largest p-value among its findings.
+        cohens_d: One difference, in SDs.
+        cohens_ds: Several differences: `{"memory": 0.5}`.
+        fold_change: One ratio of cases to controls. Convert a log2 fold change with `2**log2_fold_change`.
+        fold_changes: Several ratios: `{"IL6": 1.5}`.
         odds_ratio: One odds ratio.
-        odds_ratios: Several: `{"TP53": 3}`.
+        odds_ratios: Several odds ratios: `{"TP53": 3}`.
         rho: One correlation.
-        pairs: Several: `{("IL6", "lactate"): 0.5}`.
-        beta: One change per copy of an allele, in SDs.
-        betas: Several: `{("rs1", "IL6"): 0.4}`.
+        pairs: Several correlations: `{("IL6", "lactate"): 0.5}`.
+        beta: One change per allele copy, in SDs.
+        betas: Several changes per allele copy: `{("rs1", "IL6"): 0.4}`.
 
     Returns:
-        The corrected effect as a number, or a dict of them if you gave a dict.
+        The corrected effect as a number, or as a dict if a dict was passed.
 
     Raises:
-        ValueError: If you give no effect or several kinds, or a p-value is above the cutoff.
+        ValueError: If no effect or more than one kind is given, or a p-value is above the cutoff.
 
     Examples:
         >>> import omnipower as op
@@ -87,8 +88,8 @@ def shrink_effects(
 
     def shrink(value, p):
         require(isinstance(p, Real) and 0 <= p <= 1, f"p_values must be from 0 to 1, got {p!r}")
-        require(p <= cutoff, f"a p-value of {p:g} is above the cutoff of {cutoff:g}, so this effect "
-                             "would not have been picked")
+        require(p <= cutoff, f"a p-value of {p:g} is above the cutoff of {cutoff:g}, so this effect would not "
+                             "have been selected")
         require(isinstance(value, Real) and np.isfinite(value), f"{name} must be numbers, got {value!r}")
         there, back = lambda v: v, lambda v: v
         if name in RATIOS:

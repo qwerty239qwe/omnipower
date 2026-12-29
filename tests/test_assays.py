@@ -126,7 +126,7 @@ def test_false_findings_from_shares_are_reported():
     layer = [op.Microbiome([5000, *[500] * 10], .5, compositional=v) for v in (False, True)]
     fair, shares = (compare(v, **options).estimate_power(30, simulations=200) for v in layer)
     assert fair.fdr < .08 and shares.fdr > .5 and "on average" in " ".join(shares.notes)
-    assert "shares" in " ".join(shares.notes)
+    assert "proportions" in " ".join(shares.notes)
 
 
 def test_compositional_pilot_and_messages():

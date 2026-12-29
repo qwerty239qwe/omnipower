@@ -33,7 +33,7 @@ print(op.RNASeq(mean=50, dispersion=0.3, features=1000))
 ```
 
 ```text
-RNASeq: 1,000 features, all alike
+RNASeq: 1,000 features, identical parameters
   mean: 50
   dispersion: 0.3
 ```
@@ -72,8 +72,8 @@ print(metabolites)
 ```
 
 ```text
-Metabolomics: 200 features from a pilot, each with its own numbers
-  cv: 0.18 to 1.6, typically 0.61
+Metabolomics: 200 features from a pilot, individual parameters
+  cv: 0.18 to 1.6, median 0.61
 ```
 
 Suitable tables are:
@@ -119,10 +119,10 @@ print(op.list_references(op.RNASeq, tissue="blood"))
 ```
 
 ```text
-RNASeq  SRP071965  blood  74 people   healthy teenagers                       21,109 features  27.3M reads
-RNASeq  SRP126583  blood  31 people   healthy people exposed to tuberculosis  19,554 features  22.8M reads
-RNASeq  SRP136102  blood  60 people   lupus patients and healthy people       23,669 features  20M reads
-RNASeq  SRP062966  blood  117 people  lupus patients and healthy people       20,924 features  96.2M reads
+RNASeq  SRP071965  blood  74 participants   healthy teenagers                       21,109 features  27.3M reads
+RNASeq  SRP126583  blood  31 participants   healthy people exposed to tuberculosis  19,554 features  22.8M reads
+RNASeq  SRP136102  blood  60 participants   lupus patients and healthy people       23,669 features  20M reads
+RNASeq  SRP062966  blood  117 participants  lupus patients and healthy people       20,924 features  96.2M reads
 ```
 
 These studies all sampled blood, but from different populations and in different labs. Compare the plans from each:
@@ -145,7 +145,7 @@ With 20,000 genes, 10 simulations are sufficient and much faster than the defaul
 
 The [power curves](results.md#power-curves) show the same differences:
 
-![Power against people per group for the four studies. They reach 80% power at 25 to 51 people per group.](img/four-labs.svg)
+![Power against participants per group for the four studies. They reach 80% power at 25 to 51 participants per group.](img/four-labs.svg)
 
 The estimates vary widely, so compare them before choosing one. Use the study closest to yours in population and
 methods, or the largest estimate to be conservative. Pilot data from ten of your own participants are preferable.

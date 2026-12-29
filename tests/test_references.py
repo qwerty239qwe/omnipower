@@ -16,7 +16,7 @@ def test_lists_studies_and_filters_them():
     assert blood == op.list_references("RNASeq", "blood")
     lines = repr(blood).splitlines()
     assert len(lines) == len(blood)
-    assert all(r.name in line and r.who in line and f"{r.people} people" in line for r, line in zip(blood, lines))
+    assert all(r.name in line and r.who in line and f"{r.people} participants" in line for r, line in zip(blood, lines))
 
 
 def test_nothing_found_says_what_there_is():
@@ -35,7 +35,7 @@ def test_every_study_loads_and_matches_its_entry(ref):
     layer = getattr(op, ref.layer).from_reference(ref.name)
     assert layer.n_features == ref.features == len(set(layer.ids))
     assert ref.people >= 8 and ref.source.startswith("https://") and ref.license
-    assert ref.name in repr(layer) and ref.who in repr(layer) and "each with its own numbers" in repr(layer)
+    assert ref.name in repr(layer) and ref.who in repr(layer) and "individual parameters" in repr(layer)
     assert layer.describe()["reference"] == ref.name
 
 

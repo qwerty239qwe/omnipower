@@ -23,7 +23,7 @@ print(study.estimate_power(n=20, simulations=200))
 n = 20 cases and 20 controls
   effect: fold change = 2
   power: 72.5% (95% CI 69.3% to 75.7%), 5 changed feature(s)
-  doubt from the pilot: power could be 65% to 77%
+  pilot uncertainty: power 65% to 77%
   false discovery rate: 5.3%
   50 test(s), correction: bh, alpha 0.05; limma's moderated t-test
   method: simulation, 200 simulated studies
@@ -125,7 +125,7 @@ print(f"{result.power_range[0]:.0%} to {result.power_range[1]:.0%}")
 As an example, 40 pilots of 20 participants were drawn from one real cohort, in which 25 per group were needed. The plans ranged
 from 15 to 46:
 
-![Ranges of n from 40 pilots of 20 people. 31 hold the 25 that were really needed; the other 9 end just below it.](img/pilot-range.svg)
+![Ranges of n from 40 pilots of 20 participants. 31 contain the true n of 25; the other 9 end just below it.](img/pilot-range.svg)
 
 **Recommendations**
 

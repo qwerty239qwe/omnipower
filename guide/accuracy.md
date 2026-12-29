@@ -3,7 +3,7 @@
 Real datasets served as the population. Small studies were drawn from them, and their results were compared with the predictions of
 omnipower.
 
-![Predicted power against the share really found. Most points lie close to the diagonal; five discoveries lie far below it.](img/accuracy.svg)
+![Predicted against observed power. Most points lie close to the diagonal; five discoveries lie far below it.](img/accuracy.svg)
 
 - **Known effects:** predictions are close to the observed power. Over 98 comparisons, the average error was 3.1 percentage points. 80% were within 5
   points and 97% within 10. The largest error was 19 points.

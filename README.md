@@ -37,10 +37,10 @@ print(result.summarize())
 ```
 
 ```text
-We need 33 cases and 33 controls with usable data. Such a study is expected to
-find 80% (average power) of the proteins that differ 1.5-fold, using limma's
-moderated t-test at a false discovery rate of 5% (Benjamini-Hochberg, 856
-proteins tested). ...
+The study requires 33 cases and 33 controls with usable data. Such a study is
+expected to detect 80% (average power) of the proteins that differ 1.5-fold,
+using limma's moderated t-test at a false discovery rate of 5%
+(Benjamini-Hochberg, 856 proteins tested). ...
 ```
 
 `op.list_references()` lists all included datasets.
@@ -70,7 +70,7 @@ for fold in (1.3, 1.5, 2):
 ax.figure.savefig("power.png")
 ```
 
-![Power against people per group for three effects. For 80% power, a 2-fold change needs 16 people per group, 1.5-fold 40 and 1.3-fold about 90.](guide/img/power-curves.svg)
+![Power against participants per group for three effects. For 80% power, a 2-fold change requires 16 participants per group, 1.5-fold 40 and 1.3-fold about 90.](guide/img/power-curves.svg)
 
 ### Other designs
 

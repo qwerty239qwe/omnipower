@@ -36,7 +36,7 @@ def test_yes_no_features_have_exact_p_values(ones, others):
 def test_people_in_another_order_are_refused(take):
     x = pd.DataFrame({"x": np.arange(25.)}, index=[f"P{i}" for i in range(25)])
     y = pd.DataFrame({"y": np.arange(25.)}, index=RNG(5).permutation(x.index))
-    with pytest.raises(ValueError, match="another order"):
+    with pytest.raises(ValueError, match="different order"):
         op.spearman_test(take(x), take(y))
     assert op.spearman_test(take(x), take(y.loc[x.index]))[0].item() == pytest.approx(-.109, abs=.3)
     assert op.spearman_test(take(x), take(y).to_numpy())[0].item() == pytest.approx(1)
@@ -114,7 +114,7 @@ def test_no_range_where_nothing_is_in_doubt():
 @pytest.mark.parametrize("options", [dict(gene_sets=SET, changed_sets=[]), dict(cohens_ds={})])
 def test_nothing_differs_in_a_plan_from_a_pilot(options):
     r = op.plan_comparison(normal_pilot(), **options).estimate_power(12, simulations=50)
-    assert r.power_range is None and "nothing differs" in r.unavailable["power_range"]
+    assert r.power_range is None and "no feature differs" in r.unavailable["power_range"]
     assert r.fdr is not None and r.p_any_rejection is not None and "nan" not in str(r)
 
 

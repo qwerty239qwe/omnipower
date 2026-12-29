@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="600" viewBox="0 0 640 600" font-family="system-ui,Segoe UI,sans-serif" font-size="13" fill="#666666">
-<title>Predicted against found power</title><rect width="640" height="600" fill="#ffffff"/>
-<text x="24" y="28" font-size="17" font-weight="600" fill="#191919">Predicted and found power agree when the effect is known</text>
+<title>Predicted against observed power</title><rect width="640" height="600" fill="#ffffff"/>
+<text x="24" y="28" font-size="17" font-weight="600" fill="#191919">Predicted and observed power agree when the effect is known</text>
 <circle cx="30" cy="52" r="5" fill="#257de0"/><text x="42" y="56">True effect known</text><circle cx="190" cy="52" r="5" fill="#f47230"/><text x="202" y="56">Real discoveries, effects taken as reported</text>
 <path d="M64 524H504" stroke="#e7e7e7"/><text x="54" y="528" text-anchor="end">0%</text><text x="64" y="544" text-anchor="middle">0%</text>
 <path d="M64 436H504" stroke="#e7e7e7"/><text x="54" y="440" text-anchor="end">20%</text><text x="152" y="544" text-anchor="middle">20%</text>
@@ -9,112 +9,112 @@
 <path d="M64 172H504" stroke="#e7e7e7"/><text x="54" y="176" text-anchor="end">80%</text><text x="416" y="544" text-anchor="middle">80%</text>
 <path d="M64 84H504" stroke="#e7e7e7"/><text x="54" y="88" text-anchor="end">100%</text><text x="504" y="544" text-anchor="middle">100%</text>
 <path d="M64 524L504 84" stroke="#666666"/><text x="512" y="89">exact</text>
-<circle cx="394.6" cy="172.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, metabolites, 30% too low to detect, n = 18: predicted 75%, found 80%</title></circle>
-<circle cx="360.3" cy="309.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, microbes absent in many, to 0.01, n = 28: predicted 67%, found 49%</title></circle>
-<circle cx="162.3" cy="449.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, microbes absent in many, to 0.1, n = 28: predicted 22%, found 17%</title></circle>
-<circle cx="503.6" cy="84.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, microbes ranked 1 to 1 grow tenfold, n = 18: predicted 100%, found 100%</title></circle>
-<circle cx="424.6" cy="160.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, microbes ranked 1 to 3 grow tenfold, n = 18: predicted 82%, found 83%</title></circle>
-<circle cx="312.5" cy="334.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, microbes ranked 6 to 8 grow tenfold, n = 18: predicted 56%, found 43%</title></circle>
-<circle cx="364.7" cy="253.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, metabolites, 30% too low to detect, n = 20: predicted 68%, found 62%</title></circle>
-<circle cx="410.9" cy="211.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, microbes absent in many, to 0.01, n = 63: predicted 79%, found 71%</title></circle>
-<circle cx="229.0" cy="339.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, microbes absent in many, to 0.1, n = 63: predicted 38%, found 42%</title></circle>
-<circle cx="385.9" cy="167.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, microbes ranked 1 to 1 grow tenfold, n = 20: predicted 73%, found 81%</title></circle>
-<circle cx="206.0" cy="382.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, microbes ranked 1 to 3 grow tenfold, n = 20: predicted 32%, found 32%</title></circle>
-<circle cx="354.6" cy="262.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, microbes ranked 6 to 8 grow tenfold, n = 20: predicted 66%, found 60%</title></circle>
-<circle cx="153.1" cy="422.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 50: predicted 20%, found 23%</title></circle>
-<circle cx="328.0" cy="274.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 75: predicted 60%, found 57%</title></circle>
-<circle cx="433.7" cy="170.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 100: predicted 84%, found 80%</title></circle>
-<circle cx="479.2" cy="129.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 125: predicted 94%, found 90%</title></circle>
-<circle cx="127.6" cy="448.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 50: predicted 14%, found 17%</title></circle>
-<circle cx="283.7" cy="313.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 75: predicted 50%, found 48%</title></circle>
-<circle cx="398.4" cy="199.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 100: predicted 76%, found 74%</title></circle>
-<circle cx="458.5" cy="141.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 125: predicted 90%, found 87%</title></circle>
-<circle cx="296.2" cy="315.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, mets, pilot of 10 pairs, 15 pairs, n = 15: predicted 53%, found 47%</title></circle>
-<circle cx="255.8" cy="367.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, mets, pilot of 10 pairs, 20 + 20 with a control arm, n = 20: predicted 44%, found 36%</title></circle>
-<circle cx="262.6" cy="315.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, mets, pilot of 30 pairs, 15 pairs, n = 15: predicted 45%, found 47%</title></circle>
-<circle cx="229.6" cy="369.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, mets, pilot of 30 pairs, 20 + 20 with a control arm, n = 20: predicted 38%, found 35%</title></circle>
-<circle cx="397.3" cy="164.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, taxa, pilot of 10 pairs, 15 pairs, n = 15: predicted 76%, found 82%</title></circle>
-<circle cx="350.0" cy="256.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, taxa, pilot of 10 pairs, 20 + 20 with a control arm, n = 20: predicted 65%, found 61%</title></circle>
-<circle cx="396.5" cy="162.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, taxa, pilot of 30 pairs, 15 pairs, n = 15: predicted 76%, found 82%</title></circle>
-<circle cx="320.1" cy="251.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, taxa, pilot of 30 pairs, 20 + 20 with a control arm, n = 20: predicted 58%, found 62%</title></circle>
-<circle cx="394.8" cy="217.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, all cells, from a list of numbers, n = 10: predicted 75%, found 70%</title></circle>
-<circle cx="485.7" cy="120.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, all cells, from a list of numbers, n = 20: predicted 96%, found 92%</title></circle>
-<circle cx="385.8" cy="217.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, all cells, from a pilot as uneven, n = 10: predicted 73%, found 70%</title></circle>
-<circle cx="470.8" cy="120.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, all cells, from a pilot as uneven, n = 20: predicted 92%, found 92%</title></circle>
-<circle cx="459.5" cy="126.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 10 donors x 100 cells, study x 100 cells, n = 10: predicted 90%, found 90%</title></circle>
-<circle cx="494.7" cy="90.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 10 donors x 100 cells, study x 100 cells, n = 20: predicted 98%, found 99%</title></circle>
-<circle cx="225.1" cy="380.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 10 donors x 100 cells, study x 20 cells, n = 10: predicted 37%, found 33%</title></circle>
-<circle cx="387.6" cy="220.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 10 donors x 100 cells, study x 20 cells, n = 20: predicted 74%, found 69%</title></circle>
-<circle cx="464.4" cy="125.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 100 cells, study x 100 cells, n = 10: predicted 91%, found 91%</title></circle>
-<circle cx="497.0" cy="90.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 100 cells, study x 100 cells, n = 20: predicted 98%, found 99%</title></circle>
-<circle cx="224.2" cy="380.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 100 cells, study x 20 cells, n = 10: predicted 36%, found 33%</title></circle>
-<circle cx="384.4" cy="220.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 100 cells, study x 20 cells, n = 20: predicted 73%, found 69%</title></circle>
-<circle cx="422.1" cy="125.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 20 cells, study x 100 cells, n = 10: predicted 81%, found 91%</title></circle>
-<circle cx="471.3" cy="90.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 20 cells, study x 100 cells, n = 20: predicted 93%, found 99%</title></circle>
-<circle cx="214.0" cy="380.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 20 cells, study x 20 cells, n = 10: predicted 34%, found 33%</title></circle>
-<circle cx="366.9" cy="220.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 20 cells, study x 20 cells, n = 20: predicted 69%, found 69%</title></circle>
-<circle cx="491.4" cy="92.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, all cells, from a list of numbers, n = 10: predicted 97%, found 98%</title></circle>
-<circle cx="501.2" cy="86.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, all cells, from a list of numbers, n = 20: predicted 99%, found 99%</title></circle>
-<circle cx="477.1" cy="92.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, all cells, from a pilot as uneven, n = 10: predicted 94%, found 98%</title></circle>
-<circle cx="500.0" cy="86.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, all cells, from a pilot as uneven, n = 20: predicted 99%, found 99%</title></circle>
-<circle cx="469.0" cy="115.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 10 donors x 100 cells, study x 100 cells, n = 10: predicted 92%, found 93%</title></circle>
-<circle cx="497.6" cy="87.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 10 donors x 100 cells, study x 100 cells, n = 20: predicted 99%, found 99%</title></circle>
-<circle cx="228.9" cy="362.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 10 donors x 100 cells, study x 20 cells, n = 10: predicted 37%, found 37%</title></circle>
-<circle cx="394.3" cy="207.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 10 donors x 100 cells, study x 20 cells, n = 20: predicted 75%, found 72%</title></circle>
-<circle cx="472.1" cy="114.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 100 cells, study x 100 cells, n = 10: predicted 93%, found 93%</title></circle>
-<circle cx="499.8" cy="87.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 100 cells, study x 100 cells, n = 20: predicted 99%, found 99%</title></circle>
-<circle cx="229.6" cy="363.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 100 cells, study x 20 cells, n = 10: predicted 38%, found 37%</title></circle>
-<circle cx="396.1" cy="207.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 100 cells, study x 20 cells, n = 20: predicted 75%, found 72%</title></circle>
-<circle cx="425.7" cy="114.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 20 cells, study x 100 cells, n = 10: predicted 82%, found 93%</title></circle>
-<circle cx="474.1" cy="87.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 20 cells, study x 100 cells, n = 20: predicted 93%, found 99%</title></circle>
-<circle cx="221.0" cy="363.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 20 cells, study x 20 cells, n = 10: predicted 36%, found 37%</title></circle>
-<circle cx="373.8" cy="207.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 20 cells, study x 20 cells, n = 20: predicted 70%, found 72%</title></circle>
-<circle cx="481.9" cy="121.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, all cells, from a list of numbers, n = 10: predicted 95%, found 92%</title></circle>
-<circle cx="497.6" cy="93.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, all cells, from a list of numbers, n = 20: predicted 99%, found 98%</title></circle>
-<circle cx="466.0" cy="121.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, all cells, from a pilot as uneven, n = 10: predicted 91%, found 92%</title></circle>
-<circle cx="494.4" cy="93.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, all cells, from a pilot as uneven, n = 20: predicted 98%, found 98%</title></circle>
-<circle cx="474.9" cy="113.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 10 donors x 100 cells, study x 100 cells, n = 10: predicted 93%, found 93%</title></circle>
-<circle cx="496.3" cy="89.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 10 donors x 100 cells, study x 100 cells, n = 20: predicted 98%, found 99%</title></circle>
-<circle cx="244.9" cy="352.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 10 donors x 100 cells, study x 20 cells, n = 10: predicted 41%, found 39%</title></circle>
-<circle cx="409.1" cy="196.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 10 donors x 100 cells, study x 20 cells, n = 20: predicted 78%, found 74%</title></circle>
-<circle cx="477.8" cy="113.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 100 cells, study x 100 cells, n = 10: predicted 94%, found 93%</title></circle>
-<circle cx="496.6" cy="90.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 100 cells, study x 100 cells, n = 20: predicted 98%, found 99%</title></circle>
-<circle cx="250.3" cy="356.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 100 cells, study x 20 cells, n = 10: predicted 42%, found 38%</title></circle>
-<circle cx="409.9" cy="194.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 100 cells, study x 20 cells, n = 20: predicted 79%, found 75%</title></circle>
-<circle cx="441.4" cy="113.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 20 cells, study x 100 cells, n = 10: predicted 86%, found 93%</title></circle>
-<circle cx="477.8" cy="90.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 20 cells, study x 100 cells, n = 20: predicted 94%, found 99%</title></circle>
-<circle cx="237.1" cy="356.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 20 cells, study x 20 cells, n = 10: predicted 39%, found 38%</title></circle>
-<circle cx="393.6" cy="194.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 20 cells, study x 20 cells, n = 20: predicted 75%, found 75%</title></circle>
-<circle cx="64.7" cy="523.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, metabolites x 1.5, n = 10: predicted 0%, found 0%</title></circle>
-<circle cx="99.8" cy="489.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, metabolites x 3, n = 10: predicted 8%, found 8%</title></circle>
-<circle cx="64.4" cy="522.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, metabolites x 1.5, n = 10: predicted 0%, found 0%</title></circle>
-<circle cx="77.8" cy="514.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, metabolites x 1.5, n = 25: predicted 3%, found 2%</title></circle>
-<circle cx="115.8" cy="477.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, metabolites x 1.5, n = 50: predicted 12%, found 11%</title></circle>
-<circle cx="113.0" cy="468.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, metabolites x 3, n = 10: predicted 11%, found 13%</title></circle>
-<circle cx="316.3" cy="277.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, metabolites x 3, n = 25: predicted 57%, found 56%</title></circle>
-<circle cx="449.4" cy="148.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, metabolites x 3, n = 50: predicted 88%, found 85%</title></circle>
-<circle cx="213.1" cy="374.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, carried, odds_ratio 0.05, n = 34: predicted 34%, found 34%</title></circle>
-<circle cx="390.9" cy="203.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, mets, fold_change 0.25, n = 34: predicted 74%, found 73%</title></circle>
-<circle cx="424.4" cy="193.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, taxa, fold_change 0.1, n = 24: predicted 82%, found 75%</title></circle>
-<circle cx="419.3" cy="170.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>SRP035988, genes, fold_change 0.5, n = 16: predicted 81%, found 80%</title></circle>
-<circle cx="418.8" cy="200.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>SRP042228, genes, fold_change 0.5, n = 22: predicted 81%, found 74%</title></circle>
-<circle cx="359.2" cy="207.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, carried, odds_ratio 0.05, n = 65: predicted 67%, found 72%</title></circle>
-<circle cx="430.1" cy="165.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, mets, fold_change 0.25, n = 32: predicted 83%, found 81%</title></circle>
-<circle cx="425.5" cy="192.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, taxa, fold_change 0.1, n = 14: predicted 82%, found 75%</title></circle>
-<circle cx="81.5" cy="500.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>GEUVADIS, beta 0.5, n = 50: predicted 4%, found 5%</title></circle>
-<circle cx="189.8" cy="385.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>GEUVADIS, beta 0.5, n = 100: predicted 29%, found 31%</title></circle>
-<circle cx="378.0" cy="207.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>GEUVADIS, beta 0.5, n = 200: predicted 71%, found 72%</title></circle>
-<circle cx="235.7" cy="339.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>GEUVADIS, beta 0.8, n = 50: predicted 39%, found 42%</title></circle>
-<circle cx="411.5" cy="170.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>GEUVADIS, beta 0.8, n = 100: predicted 79%, found 80%</title></circle>
-<circle cx="486.7" cy="101.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>GEUVADIS, beta 0.8, n = 200: predicted 96%, found 96%</title></circle>
-<circle cx="411.4" cy="191.0" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>TCGA_KIRC, genes, n = 20: predicted 79%, found 76%</title></circle>
-<circle cx="413.0" cy="195.5" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>TCGA_THCA, genes, n = 20: predicted 79%, found 75%</title></circle>
-<circle cx="237.9" cy="431.4" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, carried, n = 23: predicted 40%, found 21%</title></circle>
-<circle cx="388.6" cy="206.1" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, mets, n = 23: predicted 74%, found 72%</title></circle>
-<circle cx="411.1" cy="168.1" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, taxa, n = 23: predicted 79%, found 81%</title></circle>
-<circle cx="465.1" cy="146.8" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>SRP035988, genes, n = 36: predicted 91%, found 86%</title></circle>
-<circle cx="255.6" cy="423.4" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>SRP042228, genes, n = 16: predicted 44%, found 23%</title></circle>
-<circle cx="199.1" cy="518.3" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, mets, n = 40: predicted 31%, found 1%</title></circle>
-<circle cx="244.3" cy="523.8" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, taxa, n = 40: predicted 41%, found 0%</title></circle>
-<circle cx="422.1" cy="241.1" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>GEUVADIS, best variant per gene, n = 60: predicted 81%, found 64%</title></circle>
-<text x="284.0" y="570" text-anchor="middle">Power predicted by omnipower</text><text transform="translate(18 304.0) rotate(-90)" text-anchor="middle">Share really found</text></svg>
+<circle cx="394.6" cy="172.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, metabolites, 30% too low to detect, n = 18: predicted 75%, observed 80%</title></circle>
+<circle cx="360.3" cy="309.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, microbes absent in many, to 0.01, n = 28: predicted 67%, observed 49%</title></circle>
+<circle cx="162.3" cy="449.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, microbes absent in many, to 0.1, n = 28: predicted 22%, observed 17%</title></circle>
+<circle cx="503.6" cy="84.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, microbes ranked 1 to 1 grow tenfold, n = 18: predicted 100%, observed 100%</title></circle>
+<circle cx="424.6" cy="160.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, microbes ranked 1 to 3 grow tenfold, n = 18: predicted 82%, observed 83%</title></circle>
+<circle cx="312.5" cy="334.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, microbes ranked 6 to 8 grow tenfold, n = 18: predicted 56%, observed 43%</title></circle>
+<circle cx="364.7" cy="253.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, metabolites, 30% too low to detect, n = 20: predicted 68%, observed 62%</title></circle>
+<circle cx="410.9" cy="211.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, microbes absent in many, to 0.01, n = 63: predicted 79%, observed 71%</title></circle>
+<circle cx="229.0" cy="339.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, microbes absent in many, to 0.1, n = 63: predicted 38%, observed 42%</title></circle>
+<circle cx="385.9" cy="167.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, microbes ranked 1 to 1 grow tenfold, n = 20: predicted 73%, observed 81%</title></circle>
+<circle cx="206.0" cy="382.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, microbes ranked 1 to 3 grow tenfold, n = 20: predicted 32%, observed 32%</title></circle>
+<circle cx="354.6" cy="262.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, microbes ranked 6 to 8 grow tenfold, n = 20: predicted 66%, observed 60%</title></circle>
+<circle cx="153.1" cy="422.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 50: predicted 20%, observed 23%</title></circle>
+<circle cx="328.0" cy="274.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 75: predicted 60%, observed 57%</title></circle>
+<circle cx="433.7" cy="170.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 100: predicted 84%, observed 80%</title></circle>
+<circle cx="479.2" cy="129.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, all links, n = 125: predicted 94%, observed 90%</title></circle>
+<circle cx="127.6" cy="448.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 50: predicted 14%, observed 17%</title></circle>
+<circle cx="283.7" cy="313.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 75: predicted 50%, observed 48%</title></circle>
+<circle cx="398.4" cy="199.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 100: predicted 76%, observed 74%</title></circle>
+<circle cx="458.5" cy="141.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, all links, n = 125: predicted 90%, observed 87%</title></circle>
+<circle cx="296.2" cy="315.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, mets, pilot of 10 pairs, 15 pairs, n = 15: predicted 53%, observed 47%</title></circle>
+<circle cx="255.8" cy="367.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, mets, pilot of 10 pairs, 20 + 20 with a control arm, n = 20: predicted 44%, observed 36%</title></circle>
+<circle cx="262.6" cy="315.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, mets, pilot of 30 pairs, 15 pairs, n = 15: predicted 45%, observed 47%</title></circle>
+<circle cx="229.6" cy="369.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, mets, pilot of 30 pairs, 20 + 20 with a control arm, n = 20: predicted 38%, observed 35%</title></circle>
+<circle cx="397.3" cy="164.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, taxa, pilot of 10 pairs, 15 pairs, n = 15: predicted 76%, observed 82%</title></circle>
+<circle cx="350.0" cy="256.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, taxa, pilot of 10 pairs, 20 + 20 with a control arm, n = 20: predicted 65%, observed 61%</title></circle>
+<circle cx="396.5" cy="162.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, taxa, pilot of 30 pairs, 15 pairs, n = 15: predicted 76%, observed 82%</title></circle>
+<circle cx="320.1" cy="251.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>iHMP_IBDMDB_2019, taxa, pilot of 30 pairs, 20 + 20 with a control arm, n = 20: predicted 58%, observed 62%</title></circle>
+<circle cx="394.8" cy="217.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, all cells, from a list of numbers, n = 10: predicted 75%, observed 70%</title></circle>
+<circle cx="485.7" cy="120.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, all cells, from a list of numbers, n = 20: predicted 96%, observed 92%</title></circle>
+<circle cx="385.8" cy="217.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, all cells, from a pilot as uneven, n = 10: predicted 73%, observed 70%</title></circle>
+<circle cx="470.8" cy="120.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, all cells, from a pilot as uneven, n = 20: predicted 92%, observed 92%</title></circle>
+<circle cx="459.5" cy="126.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 10 donors x 100 cells, study x 100 cells, n = 10: predicted 90%, observed 90%</title></circle>
+<circle cx="494.7" cy="90.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 10 donors x 100 cells, study x 100 cells, n = 20: predicted 98%, observed 99%</title></circle>
+<circle cx="225.1" cy="380.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 10 donors x 100 cells, study x 20 cells, n = 10: predicted 37%, observed 33%</title></circle>
+<circle cx="387.6" cy="220.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 10 donors x 100 cells, study x 20 cells, n = 20: predicted 74%, observed 69%</title></circle>
+<circle cx="464.4" cy="125.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 100 cells, study x 100 cells, n = 10: predicted 91%, observed 91%</title></circle>
+<circle cx="497.0" cy="90.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 100 cells, study x 100 cells, n = 20: predicted 98%, observed 99%</title></circle>
+<circle cx="224.2" cy="380.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 100 cells, study x 20 cells, n = 10: predicted 36%, observed 33%</title></circle>
+<circle cx="384.4" cy="220.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 100 cells, study x 20 cells, n = 20: predicted 73%, observed 69%</title></circle>
+<circle cx="422.1" cy="125.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 20 cells, study x 100 cells, n = 10: predicted 81%, observed 91%</title></circle>
+<circle cx="471.3" cy="90.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 20 cells, study x 100 cells, n = 20: predicted 93%, observed 99%</title></circle>
+<circle cx="214.0" cy="380.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 20 cells, study x 20 cells, n = 10: predicted 34%, observed 33%</title></circle>
+<circle cx="366.9" cy="220.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, B IN, pilot 20 donors x 20 cells, study x 20 cells, n = 20: predicted 69%, observed 69%</title></circle>
+<circle cx="491.4" cy="92.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, all cells, from a list of numbers, n = 10: predicted 97%, observed 98%</title></circle>
+<circle cx="501.2" cy="86.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, all cells, from a list of numbers, n = 20: predicted 99%, observed 99%</title></circle>
+<circle cx="477.1" cy="92.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, all cells, from a pilot as uneven, n = 10: predicted 94%, observed 98%</title></circle>
+<circle cx="500.0" cy="86.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, all cells, from a pilot as uneven, n = 20: predicted 99%, observed 99%</title></circle>
+<circle cx="469.0" cy="115.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 10 donors x 100 cells, study x 100 cells, n = 10: predicted 92%, observed 93%</title></circle>
+<circle cx="497.6" cy="87.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 10 donors x 100 cells, study x 100 cells, n = 20: predicted 99%, observed 99%</title></circle>
+<circle cx="228.9" cy="362.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 10 donors x 100 cells, study x 20 cells, n = 10: predicted 37%, observed 37%</title></circle>
+<circle cx="394.3" cy="207.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 10 donors x 100 cells, study x 20 cells, n = 20: predicted 75%, observed 72%</title></circle>
+<circle cx="472.1" cy="114.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 100 cells, study x 100 cells, n = 10: predicted 93%, observed 93%</title></circle>
+<circle cx="499.8" cy="87.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 100 cells, study x 100 cells, n = 20: predicted 99%, observed 99%</title></circle>
+<circle cx="229.6" cy="363.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 100 cells, study x 20 cells, n = 10: predicted 38%, observed 37%</title></circle>
+<circle cx="396.1" cy="207.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 100 cells, study x 20 cells, n = 20: predicted 75%, observed 72%</title></circle>
+<circle cx="425.7" cy="114.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 20 cells, study x 100 cells, n = 10: predicted 82%, observed 93%</title></circle>
+<circle cx="474.1" cy="87.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 20 cells, study x 100 cells, n = 20: predicted 93%, observed 99%</title></circle>
+<circle cx="221.0" cy="363.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 20 cells, study x 20 cells, n = 10: predicted 36%, observed 37%</title></circle>
+<circle cx="373.8" cy="207.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, CD4 NC, pilot 20 donors x 20 cells, study x 20 cells, n = 20: predicted 70%, observed 72%</title></circle>
+<circle cx="481.9" cy="121.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, all cells, from a list of numbers, n = 10: predicted 95%, observed 92%</title></circle>
+<circle cx="497.6" cy="93.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, all cells, from a list of numbers, n = 20: predicted 99%, observed 98%</title></circle>
+<circle cx="466.0" cy="121.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, all cells, from a pilot as uneven, n = 10: predicted 91%, observed 92%</title></circle>
+<circle cx="494.4" cy="93.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, all cells, from a pilot as uneven, n = 20: predicted 98%, observed 98%</title></circle>
+<circle cx="474.9" cy="113.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 10 donors x 100 cells, study x 100 cells, n = 10: predicted 93%, observed 93%</title></circle>
+<circle cx="496.3" cy="89.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 10 donors x 100 cells, study x 100 cells, n = 20: predicted 98%, observed 99%</title></circle>
+<circle cx="244.9" cy="352.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 10 donors x 100 cells, study x 20 cells, n = 10: predicted 41%, observed 39%</title></circle>
+<circle cx="409.1" cy="196.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 10 donors x 100 cells, study x 20 cells, n = 20: predicted 78%, observed 74%</title></circle>
+<circle cx="477.8" cy="113.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 100 cells, study x 100 cells, n = 10: predicted 94%, observed 93%</title></circle>
+<circle cx="496.6" cy="90.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 100 cells, study x 100 cells, n = 20: predicted 98%, observed 99%</title></circle>
+<circle cx="250.3" cy="356.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 100 cells, study x 20 cells, n = 10: predicted 42%, observed 38%</title></circle>
+<circle cx="409.9" cy="194.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 100 cells, study x 20 cells, n = 20: predicted 79%, observed 75%</title></circle>
+<circle cx="441.4" cy="113.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 20 cells, study x 100 cells, n = 10: predicted 86%, observed 93%</title></circle>
+<circle cx="477.8" cy="90.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 20 cells, study x 100 cells, n = 20: predicted 94%, observed 99%</title></circle>
+<circle cx="237.1" cy="356.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 20 cells, study x 20 cells, n = 10: predicted 39%, observed 38%</title></circle>
+<circle cx="393.6" cy="194.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>OneK1K, NK, pilot 20 donors x 20 cells, study x 20 cells, n = 20: predicted 75%, observed 75%</title></circle>
+<circle cx="64.7" cy="523.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, metabolites x 1.5, n = 10: predicted 0%, observed 0%</title></circle>
+<circle cx="99.8" cy="489.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, metabolites x 3, n = 10: predicted 8%, observed 8%</title></circle>
+<circle cx="64.4" cy="522.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, metabolites x 1.5, n = 10: predicted 0%, observed 0%</title></circle>
+<circle cx="77.8" cy="514.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, metabolites x 1.5, n = 25: predicted 3%, observed 2%</title></circle>
+<circle cx="115.8" cy="477.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, metabolites x 1.5, n = 50: predicted 12%, observed 11%</title></circle>
+<circle cx="113.0" cy="468.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, metabolites x 3, n = 10: predicted 11%, observed 13%</title></circle>
+<circle cx="316.3" cy="277.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, metabolites x 3, n = 25: predicted 57%, observed 56%</title></circle>
+<circle cx="449.4" cy="148.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, metabolites x 3, n = 50: predicted 88%, observed 85%</title></circle>
+<circle cx="213.1" cy="374.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, carried, odds_ratio 0.05, n = 34: predicted 34%, observed 34%</title></circle>
+<circle cx="390.9" cy="203.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, mets, fold_change 0.25, n = 34: predicted 74%, observed 73%</title></circle>
+<circle cx="424.4" cy="193.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, taxa, fold_change 0.1, n = 24: predicted 82%, observed 75%</title></circle>
+<circle cx="419.3" cy="170.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>SRP035988, genes, fold_change 0.5, n = 16: predicted 81%, observed 80%</title></circle>
+<circle cx="418.8" cy="200.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>SRP042228, genes, fold_change 0.5, n = 22: predicted 81%, observed 74%</title></circle>
+<circle cx="359.2" cy="207.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, carried, odds_ratio 0.05, n = 65: predicted 67%, observed 72%</title></circle>
+<circle cx="430.1" cy="165.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, mets, fold_change 0.25, n = 32: predicted 83%, observed 81%</title></circle>
+<circle cx="425.5" cy="192.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, taxa, fold_change 0.1, n = 14: predicted 82%, observed 75%</title></circle>
+<circle cx="81.5" cy="500.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>GEUVADIS, beta 0.5, n = 50: predicted 4%, observed 5%</title></circle>
+<circle cx="189.8" cy="385.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>GEUVADIS, beta 0.5, n = 100: predicted 29%, observed 31%</title></circle>
+<circle cx="378.0" cy="207.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>GEUVADIS, beta 0.5, n = 200: predicted 71%, observed 72%</title></circle>
+<circle cx="235.7" cy="339.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>GEUVADIS, beta 0.8, n = 50: predicted 39%, observed 42%</title></circle>
+<circle cx="411.5" cy="170.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>GEUVADIS, beta 0.8, n = 100: predicted 79%, observed 80%</title></circle>
+<circle cx="486.7" cy="101.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>GEUVADIS, beta 0.8, n = 200: predicted 96%, observed 96%</title></circle>
+<circle cx="411.4" cy="191.0" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>TCGA_KIRC, genes, n = 20: predicted 79%, observed 76%</title></circle>
+<circle cx="413.0" cy="195.5" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>TCGA_THCA, genes, n = 20: predicted 79%, observed 75%</title></circle>
+<circle cx="237.9" cy="431.4" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, carried, n = 23: predicted 40%, observed 21%</title></circle>
+<circle cx="388.6" cy="206.1" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, mets, n = 23: predicted 74%, observed 72%</title></circle>
+<circle cx="411.1" cy="168.1" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>FRANZOSA_IBD_2019, taxa, n = 23: predicted 79%, observed 81%</title></circle>
+<circle cx="465.1" cy="146.8" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>SRP035988, genes, n = 36: predicted 91%, observed 86%</title></circle>
+<circle cx="255.6" cy="423.4" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>SRP042228, genes, n = 16: predicted 44%, observed 23%</title></circle>
+<circle cx="199.1" cy="518.3" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, mets, n = 40: predicted 31%, observed 1%</title></circle>
+<circle cx="244.3" cy="523.8" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>YACHIDA_CRC_2019, taxa, n = 40: predicted 41%, observed 0%</title></circle>
+<circle cx="422.1" cy="241.1" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>GEUVADIS, best variant per gene, n = 60: predicted 81%, observed 64%</title></circle>
+<text x="284.0" y="570" text-anchor="middle">Power predicted by omnipower</text><text transform="translate(18 304.0) rotate(-90)" text-anchor="middle">Observed power</text></svg>

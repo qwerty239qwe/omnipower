@@ -24,8 +24,8 @@ class Impossible(ValueError):
     """These links cannot all exist together."""
 
 
-TOO_MUCH = ("these links cannot all exist together: some feature would be more than fully explained "
-            "by its partners; use a weaker rho or fewer shared partners")
+TOO_MUCH = ("these links are not jointly possible: some features would be more than fully explained by their "
+            "partners; use a weaker rho or fewer shared partners")
 
 
 def _weights(among, wanted):

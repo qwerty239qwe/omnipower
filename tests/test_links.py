@@ -68,9 +68,9 @@ def test_swapping_layers_changes_nothing():
 def test_impossible_links():
     a = Normal(features=5)
     pairs = {(f"X{i}", f"Y{j}"): .8 for i in range(1, 6) for j in range(1, 6)}
-    with pytest.raises(ValueError, match="cannot all exist together"):
+    with pytest.raises(ValueError, match="not jointly possible"):
         plan_correlation(a, a, pairs=pairs)
-    with pytest.raises(ValueError, match="cannot all exist together"):
+    with pytest.raises(ValueError, match="not jointly possible"):
         plan_correlation(a, a, rho=.8, partner_fraction=1, partners=5)
 
 

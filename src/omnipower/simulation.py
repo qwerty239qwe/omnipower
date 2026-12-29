@@ -84,24 +84,24 @@ def spearman(x, y, tested, cap=1.0, corrected=False):
 
 
 def spearman_test(x: ArrayLike, y: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
-    """Correlate every feature of one table with every feature of another, with p-values you can trust.
+    """Correlate every feature of one table with every feature of another, with accurate p-values.
 
-    The usual p-values (scipy, pandas) are too small far out, where large panels need them, and worse when
-    many people share a value such as zero or one. Plans use the same p-values as this, so test your real
-    data with it too.
+    Standard p-values (scipy, pandas) are too small in the extreme range that large panels require, and more so
+    when many participants share a value such as zero or one. Plans use the same p-values as this function, so
+    use it for the analysis of the real data as well.
 
     Args:
-        x: A table with people in rows and features in columns: a pandas table or numpy array, without
-            missing values. At least 10 people.
-        y: Another one of the same people in the same order. If both are pandas tables, their row names
-            must agree.
+        x: Table with participants in rows and features in columns: a pandas table or numpy array, without
+            missing values. At least 10 participants.
+        y: Table of the same participants in the same order. If both are pandas tables, their row names must
+            match.
 
     Returns:
         Two tables, with the features of `x` in rows and those of `y` in columns: Spearman's rho, and the
-        two-sided p-values, not adjusted for testing many pairs.
+        two-sided p-values, not adjusted for multiple testing.
 
     Raises:
-        ValueError: If the tables list different people, there are fewer than 10, or values are missing.
+        ValueError: If the tables list different participants, there are fewer than 10, or values are missing.
 
     Examples:
         >>> import numpy as np
@@ -115,14 +115,15 @@ def spearman_test(x: ArrayLike, y: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
     """
     names = [list(v.index) for v in (x, y) if hasattr(v, "index") and not callable(v.index)]
     if len(names) == 2:
-        require(names[0] == names[1], "x and y list different people, or the same people in another order; try "
-                                      "y.loc[x.index], or x.to_numpy() if their row names mean nothing")
-        require(len(set(names[0])) == len(names[0]), "x and y list a person more than once")
+        require(names[0] == names[1], "x and y list different participants, or the same ones in a different "
+                                      "order; use y.loc[x.index], or x.to_numpy() if the row names are not "
+                                      "IDs")
+        require(len(set(names[0])) == len(names[0]), "x and y list a participant more than once")
     x, y = (np.asarray(v, float) for v in (x, y))
     x, y = (v[:, None] if v.ndim == 1 else v for v in (x, y))
-    require(x.ndim == y.ndim == 2 and len(x) == len(y), "x and y must be tables of the same people")
-    require(len(x) >= 10, "spearman_test needs at least 10 people; for fewer try every order, with "
-                          "scipy.stats.permutation_test")
+    require(x.ndim == y.ndim == 2 and len(x) == len(y), "x and y must be tables of the same participants")
+    require(len(x) >= 10, "spearman_test requires at least 10 participants; for fewer use an exact "
+                          "permutation test, scipy.stats.permutation_test")
     require(np.isfinite(x).all() and np.isfinite(y).all(), "x and y must have no missing values")
     shape = x.shape[1], y.shape[1]
     return _unit_ranks(x).T @ _unit_ranks(y), spearman(x, y, None).reshape(shape)
@@ -289,8 +290,8 @@ def simulate(design, n, cutoffs, simulations, seed, confirm=False, target=None):
     if fdr_ci and design.correction in ("bh", "by") and fdr_ci[0] > design.alpha:
         what = (f"{fdr:.0%} of studies would report a false finding" if all_null else
                 f"on average {fdr:.0%} of a study's findings would be false")
-        notes += (f"{what}, more than the {design.alpha:.0%} aimed for: the test is too lenient "
-                  "for a study like this, whatever its power",)
+        notes += (f"{what}, more than the target of {design.alpha:.0%}: the test is too lenient for this "
+                  "study, regardless of its power",)
     replicates = {f"power {c}": [s["targets"][c][1] for s in scores] for c in cutoffs} | {
         k: [s[k] for s in scores] for k in ("fdp", "any_false", "any_rejection")}
     return Result(**design.summary(n), method="simulation", simulations=simulations, fdr=fdr,

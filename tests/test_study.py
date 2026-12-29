@@ -30,7 +30,7 @@ def test_seed():
 
 def test_power_shortcut():
     assert study.estimate_power(50, simulations=20).power >= 0
-    with pytest.raises(ValueError, match="by_cutoff"):
+    with pytest.raises(ValueError, match="one of the cutoffs"):
         study.estimate_power(50, cutoffs=[.3, .4], simulations=20).power
 
 

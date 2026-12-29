@@ -54,7 +54,7 @@ def test_impossible_partners_do_not_lose_the_answer():
 
 def test_missing_low_values_need_a_scale():
     x = op.Proteomics(.5, missing=.5)
-    for options, message in (({}, "say what"), ({"effect_scale": "observed"}, "not supported")):
+    for options, message in (({}, "specify the effect scale"), ({"effect_scale": "observed"}, "not supported")):
         with pytest.raises(ValueError, match=message):
             op.plan_correlation(x, op.Normal(), rho=.6, **options)
         with pytest.raises(ValueError, match=message):

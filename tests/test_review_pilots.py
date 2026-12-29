@@ -40,7 +40,7 @@ def test_the_workable_direction_is_used():
     opposed = Normal.from_pilot(z)      # its two features cannot drive the same partner
     plan_correlation(opposed, Normal(features=2), pairs=pairs)
     plan_correlation(Normal(features=2), opposed, pairs=pairs)
-    with pytest.raises(ValueError, match="cannot all exist"):
+    with pytest.raises(ValueError, match="not jointly possible"):
         plan_correlation(opposed, opposed, pairs={k: .6 for k in pairs})
     plan_correlation(pilot, pilot, pairs=pairs)
 
@@ -53,7 +53,7 @@ def test_mostly_impossible_placements_are_refused_when_planning():
             study = plan_correlation(pilot, factor_pilot(seed=5), rho=rho, partner_fraction=.5,
                                      partners=4)
         except ValueError as error:
-            assert "cannot all exist" in str(error)
+            assert "not jointly possible" in str(error)
             refused += 1
         else:
             study.estimate_power(30, simulations=100)       # never crashes later
@@ -63,7 +63,7 @@ def test_mostly_impossible_placements_are_refused_when_planning():
 def test_noise_does_not_make_impossible_links_possible():
     pairs = {(f"X{i}", f"Y{j}"): .6 for i in range(1, 5) for j in range(1, 5)}
     for scale, rho in (("underlying", .6), ("observed", .3)):
-        with pytest.raises(ValueError, match="cannot all exist"):
+        with pytest.raises(ValueError, match="not jointly possible"):
             plan_correlation(Normal(features=4), Normal(features=4), effect_scale=scale,
                              pairs=dict.fromkeys(pairs, rho), reliability=(.5, .5))
 

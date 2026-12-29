@@ -34,12 +34,12 @@ def read_table(table, groups, missing=False):
     try:
         values = np.asarray(table, float)
     except (TypeError, ValueError):
-        raise ValueError("the pilot must hold only numbers, samples in rows and features in "
-                         "columns; move sample IDs and metadata out of it") from None
+        raise ValueError("the pilot must contain only numbers, with samples in rows and features in columns; "
+                         "remove sample IDs and metadata") from None
     require(values.ndim == 2 and values.shape[1], "the pilot must be a table: samples x features")
-    require(len(values) >= 4, f"the pilot needs at least 4 samples, got {len(values)}")
+    require(len(values) >= 4, f"the pilot requires at least 4 samples, got {len(values)}")
     check_columns(~(np.isfinite(values) | (missing & np.isnan(values))).all(0), ids,
-                  "the pilot has missing or infinite values; fill them in or drop the features")
+                  "the pilot has missing or infinite values; impute them or drop the features")
     if groups is None:
         return values, ids, np.zeros(len(values), int)
     check_order(table, groups, "groups")
@@ -77,11 +77,11 @@ def read_cells(table, donor, groups, depth, features):
     try:
         y = csr_array(table if issparse(table) else np.asarray(table, float), dtype=float)
     except (TypeError, ValueError):
-        raise ValueError("the pilot must hold only numbers, cells in rows and genes in columns") from None
+        raise ValueError("the pilot must contain only numbers, with cells in rows and genes in columns") from None
     require(ids is None or len(ids) == y.shape[1],
             f"features must have one name per column ({y.shape[1]})")
     require(np.isfinite(y.data).all() and (y.data >= 0).all() and (y.data == np.round(y.data)).all(),
-            "SingleCell needs raw whole numbers, not normalised values")
+            "SingleCell requires raw counts (whole numbers), not normalised values")
     labels = []
     for v, name in ((donor, "donor"), (["all"] * y.shape[0] if groups is None else groups, "groups")):
         v = np.asarray(v, object)
@@ -89,15 +89,15 @@ def read_cells(table, donor, groups, depth, features):
         require(not _any_missing(v), f"{name} has missing labels")
         labels.append(v.astype(str))
     require(depth is not None or y.shape[1] >= 10,
-            "with fewer than 10 genes give depth, the total reads per cell")
+            "with fewer than 10 genes, specify depth, the total reads per cell")
     depth = np.asarray(y.sum(1) if depth is None else depth, float).ravel()
     require(depth.shape == (y.shape[0],) and np.isfinite(depth).all() and (depth > 0).all(),
-            "every cell needs a depth above zero; drop empty cells")
+            "every cell requires a depth above zero; drop empty cells")
     names, first, sample = np.unique(np.array(labels), axis=1, return_index=True,
                                      return_inverse=True)
     sample = sample.ravel()
     few = np.bincount(sample) < 2
-    require(not few.any(), "every donor needs at least 2 cells (in each group); not so for "
+    require(not few.any(), "every donor requires at least 2 cells (in each group); fewer for "
                            + ", ".join(names[0, few][:5]))
     who = names[0]
     group = np.asarray(["all"] * y.shape[0] if groups is None else groups, object)[first]
@@ -106,9 +106,9 @@ def read_cells(table, donor, groups, depth, features):
         return y, sample, None if groups is None else group, None, depth, ids
     kinds = len(np.unique(names[1]))
     odd = np.unique(who)[seen != kinds]
-    require(kinds == 2, "donors in several groups need exactly two groups: before and after")
-    require(not len(odd), "either every donor or none must have cells in both groups; only one "
-                          "for " + ", ".join(odd[:5]))
+    require(kinds == 2, "donors in several groups require exactly two groups: before and after")
+    require(not len(odd), "either all donors or none must have cells in both groups; only one group for "
+                          + ", ".join(odd[:5]))
     return y, sample, group, who, depth, ids
 
 
@@ -153,7 +153,7 @@ def control_rows(groups, control, n):
     """Which samples are the controls; all of them if no control label is given."""
     if control is None:
         return np.ones(n, bool)
-    require(groups is not None, "control names one of the groups, so give groups too")
+    require(groups is not None, "control requires groups: it names one of them")
     # Labels 0 and 1 may have become 0.0 and 1.0 in pandas, hence both comparisons.
     labels = list(np.asarray(groups, object))
     rows = np.array([bool(g == control) or str(g) == str(control) for g in labels])
@@ -166,7 +166,7 @@ def pair_rows(table, groups, person):
     """Row numbers of each person's two visits, or None without person."""
     if person is None:
         return None
-    require(groups is not None, "with person, give groups too: which visit each sample is from")
+    require(groups is not None, "person requires groups: the visit of each sample")
     check_order(table, person, "person")
     require(not _any_missing(np.asarray(person, object).ravel()), "person has missing labels")
     who, visit = (np.asarray(v, object).astype(str) for v in (person, groups))
@@ -177,9 +177,9 @@ def pair_rows(table, groups, person):
     people = np.unique(who)
     rows = [{p: k for k, p in enumerate(who) if visit[k] == v} for v in visits]
     odd = [p for p in people if (who == p).sum() != 2 or any(p not in r for r in rows)]
-    require(not odd, "each person must appear once in each group; not so for "
+    require(not odd, "each person must have one sample in each group; not the case for "
                      + ", ".join(odd[:5]))
-    require(len(people) >= 4, f"the pilot needs at least 4 people, got {len(people)}")
+    require(len(people) >= 4, f"the pilot requires at least 4 participants, got {len(people)}")
     return tuple(np.array([r[p] for p in people]) for r in rows)
 
 

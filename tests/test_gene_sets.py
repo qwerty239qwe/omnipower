@@ -134,10 +134,10 @@ def test_genes_you_did_not_measure():
     sets = SETS | {"half": GENES[:10] + [f"other{i}" for i in range(10)], "none": ["other1"]}
     study = op.plan_comparison(pilot(), gene_sets=sets, changed_sets=["half"], fold_change=2)
     r = study.estimate_power(10, simulations=20)
-    assert r.family_size == 40 and "1 gene set(s) left out" in str(r)
+    assert r.family_size == 40 and "1 gene set(s) excluded" in str(r)
     with pytest.raises(ValueError, match="none.*measured"):
         op.plan_comparison(pilot(), gene_sets=sets, changed_sets=["none"], fold_change=2)
-    with pytest.raises(ValueError, match="same kind of ID"):
+    with pytest.raises(ValueError, match="same type of ID"):
         op.plan_comparison(pilot(), gene_sets={"a": ["ENSG1", "ENSG2"]}, fold_change=2)
 
 

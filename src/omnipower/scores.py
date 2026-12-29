@@ -50,38 +50,40 @@ def _share(value, name, example, most=1):
 
 
 class PolygenicScore(Normal):
-    """A polygenic score (PGS, PRS): one number per person that sums up many variants. For `plan_score`.
+    """A polygenic score (PGS, PRS), which combines the effects of many variants into one number per
+    participant. For `plan_score`.
 
-    Say how good the score is in one of five ways: `r2`, `heritability`, `odds_ratio`, `odds_ratios` or
-    `betas`. What a GWAS should give, with `heritability`, is a best case.
+    The accuracy of the score is defined by one of `r2`, `heritability`, `odds_ratio`, `odds_ratios` or `betas`.
+    With `heritability`, it is the theoretical expectation for the GWAS, which is optimistic.
 
     Args:
-        r2: Share of the trait that the score explains: 0.05 means 5%. With `prevalence`, of the liability
-            behind the disease, as usually published.
-        heritability: Share of the trait that all common variants together explain. With `gwas_n` it tells how
-            good a score from that GWAS can be.
-        gwas_n: With `heritability`: size of the GWAS behind the score. The number of people, or for a disease
-            `(cases, controls)`.
-        odds_ratio: For a disease: odds ratio per SD of the score, as score papers report it.
+        r2: Proportion of the trait variance that the score explains: 0.05 means 5%. With `prevalence`, of the
+            liability to the disease, as usually published.
+        heritability: Proportion of the trait variance that all common variants explain together. With `gwas_n`,
+            it determines the expected accuracy of a score from that GWAS.
+        gwas_n: With `heritability`: size of the GWAS behind the score: the number of participants, or `(cases,
+            controls)` for a disease.
+        odds_ratio: For a disease: odds ratio per SD of the score, as usually published.
         odds_ratios: For a disease: odds ratio per copy of each variant in the score: `{"rs1": 1.2}`. The
-            variants should be independent. If they were picked for being significant, their effects are too
-            large; see `shrink_effects`.
-        betas: For a trait: change per copy of each variant in SDs of the trait: `{"rs1": 0.3}`.
-        maf: With `odds_ratios` or `betas`: how common each allele is, for the same variants:
-            `{"rs1": 0.25}`. For odds ratios, the allele whose copies the ratio counts, so it can be
-            above 0.5. For betas either allele will do.
-        prevalence: For a disease, with `r2` or `heritability`: share of people who get it, at most 0.5.
-        variants: With `heritability`: number of independent variants in the genome. 60,000 suits common
-            variants in Europeans.
-        portability: Share of the r2 that is left in the people of your study, if their ancestry differs from
-            that of the GWAS: 0.5 means half. Above 0 and at most 1.
+            variants should be independent. Effects of variants selected for significance are overestimated; see
+            `shrink_effects`.
+        betas: For a trait: change per copy of each variant, in SDs of the trait: `{"rs1": 0.3}`.
+        maf: With `odds_ratios` or `betas`: allele frequencies of the same variants: `{"rs1": 0.25}`. For odds
+            ratios, that of the allele to which the ratio refers, which can be above 0.5. For betas, that of
+            either allele.
+        prevalence: For a disease, with `r2` or `heritability`: proportion of the population that develops it,
+            at most 0.5.
+        variants: With `heritability`: number of independent variants in the genome. 60,000 is appropriate for
+            common variants in Europeans.
+        portability: Proportion of the r2 retained in the planned study, if the ancestry of its participants
+            differs from that of the GWAS: 0.5 means half. Above 0 and at most 1.
 
     Attributes:
-        r2: Share of the trait that the score explains in the people of your study, worked out from what you
-            gave. `None` for a disease described by odds ratios.
+        r2: Proportion of the trait variance that the score explains in the planned study, calculated from the
+            arguments. `None` for a disease described by odds ratios.
 
     Raises:
-        ValueError: If you give none or several of the five ways, or numbers that can't be right.
+        ValueError: If none or several of the five definitions are given, or a value is impossible.
 
     Examples:
         >>> import omnipower as op
@@ -108,10 +110,11 @@ class PolygenicScore(Normal):
                     betas=betas)
         require(sum(v is not None for v in ways.values()) == 1, f"give one of {', '.join(ways)}")
         by_variant = odds_ratios if betas is None else betas
-        require((by_variant is None) == (maf is None), "maf goes with odds_ratios or betas, and they need it")
-        require(gwas_n is None or heritability is not None, "gwas_n goes with heritability")
+        require((by_variant is None) == (maf is None), "odds_ratios and betas require maf; the other options "
+                                                       "do not use it")
+        require(gwas_n is None or heritability is not None, "gwas_n applies only to heritability")
         require(prevalence is None or r2 is not None or heritability is not None,
-                "prevalence goes with r2 or heritability; an odds ratio needs none")
+                "prevalence applies only to r2 and heritability; an odds ratio does not need it")
         require(isinstance(variants, Real) and variants >= 10, "variants must be at least 10")
         _share(portability, "portability", 0.5)
         self.disease = prevalence is not None or odds_ratio is not None or odds_ratios is not None
@@ -141,7 +144,7 @@ class PolygenicScore(Normal):
                 self.cohens_d = float((high - low) / sqrt(average))
                 self.uneven = cases / average, controls / average
             else:
-                require(controls < 1, "these betas explain more than all of the trait")
+                require(controls < 1, "these betas explain more than the total variance of the trait")
                 self.r2 = float(controls * portability)
         elif r2 is not None:
             _share(r2, "r2", 0.05)
@@ -151,9 +154,9 @@ class PolygenicScore(Normal):
             if gwas_n is not None:
                 self.r2 = heritability / (1 + variants / (self._people(gwas_n) * heritability)) * portability
         if self.r2 is not None and heritability is not None:
-            self.note = (f"the score explains {self.r2:.1%} of the {'liability' if self.disease else 'trait'} at "
-                         "best: that is what theory expects of this GWAS. For schizophrenia it "
-                         "expects 11%, and 7% was found")
+            self.note = (f"the score explains at most {self.r2:.1%} of the "
+                         f"{'liability' if self.disease else 'trait'}, the theoretical expectation for this "
+                         "GWAS. For schizophrenia, 11% was expected and 7% observed")
         if self.r2 is not None and self.disease:
             self.cohens_d = self._difference()
 
@@ -162,7 +165,7 @@ class PolygenicScore(Normal):
         name = "odds_ratios" if self.disease else "betas"
         require(isinstance(effects, Mapping) and isinstance(maf, Mapping) and set(effects) == set(maf),
                 f"{name} and maf must be dicts with the same variants")
-        require(effects, f"{name} needs at least one variant")
+        require(effects, f"{name} requires at least one variant")
         size, f = np.array([(effects[k], maf[k]) for k in effects], float).T
         require(((f > 0) & (f < 1)).all(), "maf must be between 0 and 1")
         require(np.isfinite(size).all() and (not self.disease or (size > 0).all()),
@@ -186,8 +189,8 @@ class PolygenicScore(Normal):
     def _people(self, gwas_n):
         """The GWAS of a trait that would tell as much as this one."""
         if self.prevalence is None:
-            require(np.ndim(gwas_n) == 0, "for (cases, controls), say how common the disease is: prevalence")
-            require(isinstance(gwas_n, Real) and gwas_n >= 1, "gwas_n must be a number of people")
+            require(np.ndim(gwas_n) == 0, "gwas_n as (cases, controls) requires the prevalence of the disease")
+            require(isinstance(gwas_n, Real) and gwas_n >= 1, "gwas_n must be a number of participants")
             return gwas_n
         require(np.shape(gwas_n) == (2,) and min(gwas_n) >= 1, "for a disease, gwas_n must be (cases, controls)")
         cases, controls = gwas_n
@@ -202,17 +205,17 @@ class PolygenicScore(Normal):
         return sqrt(self.r2) * self.gap / sqrt(sum(within) / 2)
 
     def estimate_gwas_size(self, r2: float, *, case_share: float = 0.5) -> int | tuple[int, int]:
-        """How large must a GWAS be to give a score this good?
+        """Estimate the GWAS size required for a score of a given accuracy.
 
-        For a score described by its `heritability`. A best case: real scores tend to do worse.
+        For a score defined by its `heritability`. The result is optimistic: real scores tend to perform worse.
 
         Args:
-            r2: Share of the trait that the score should explain in the people of your study: 0.05 means 5%.
-                It must be below the heritability.
-            case_share: For a disease: share of the GWAS that are cases, between 0 and 1.
+            r2: Proportion of the trait variance that the score should explain in the planned study: 0.05 means
+                5%. It must be below the heritability.
+            case_share: For a disease: proportion of cases in the GWAS, between 0 and 1.
 
         Returns:
-            The number of people, or for a disease `(cases, controls)`.
+            The number of GWAS participants, or `(cases, controls)` for a disease.
 
         Raises:
             ValueError: If the score has no `heritability`, or `r2` is not below it.
@@ -223,7 +226,7 @@ class PolygenicScore(Normal):
             >>> height.estimate_gwas_size(r2=0.2)
             80000
         """
-        require(self.heritability is not None, "estimate_gwas_size needs PolygenicScore(heritability=...)")
+        require(self.heritability is not None, "estimate_gwas_size requires PolygenicScore(heritability=...)")
         _share(r2, "r2", 0.05)
         r2, h2 = r2 / self.portability, self.heritability
         require(r2 < h2, f"r2 (divided by portability: {r2:.3g}) must be below the heritability of {h2:g}: no "
@@ -242,7 +245,7 @@ class PolygenicScore(Normal):
         if self.cohens_d is not None:
             return (f"PolygenicScore: cases score {abs(self.cohens_d):.2f} SDs "
                     f"{'higher' if self.cohens_d > 0 else 'lower'} than controls")
-        return f"PolygenicScore: of a {what} with heritability {self.heritability:g}; add gwas_n to plan with it"
+        return f"PolygenicScore: {what} with heritability {self.heritability:g}; add gwas_n to plan a study"
 
     def describe(self):
         return super().describe() | self.given
@@ -254,25 +257,26 @@ def plan_score(
     """Plan a study that tests whether a polygenic score predicts a trait or disease.
 
     A trait is tested by linear regression on the score, a disease by comparing the scores of cases and
-    controls. Both are without covariates such as age, so this asks whether the score predicts at all, not
-    whether it adds to them. The people must not have been in the GWAS.
+    controls. Covariates such as age are not included, so the result shows whether the score is predictive, not
+    whether it improves on them. Participants must not have been part of the GWAS.
 
     Args:
-        score: A `PolygenicScore`, which says how good the score is and whether it is for a disease.
-        ratio: For a disease: controls per case. 1 if left out.
-        n_controls: For a disease: or a fixed number of controls that you already have.
-        alpha: P-value below which the score counts as predicting.
-        dropout: Share of the people recruited who end up without usable data: 0.15 means 15%.
-        test: Your own analysis instead of the built-in test. For a disease `f(cases, controls)`, both dicts
-            `{"score": values}`, that returns `{"score": p-value}`. For a trait `f(x, y, pairs)` with
-            `x["score"]` and `y["trait"]`, that returns `{("score", "trait"): p-value}`.
+        score: A `PolygenicScore`, which defines the accuracy of the score and whether it is for a disease.
+        ratio: For a disease: controls per case. Default 1.
+        n_controls: For a disease: a fixed number of available controls, instead of `ratio`.
+        alpha: Significance level.
+        dropout: Proportion of recruited participants without usable data: 0.15 means 15%.
+        test: Custom test instead of the built-in one. For a disease, a function `f(cases, controls)`, both
+            dicts `{"score": values}`, that returns `{"score": p-value}`. For a trait, a function `f(x, y,
+            pairs)` with `x["score"]` and `y["trait"]`, that returns `{("score", "trait"): p-value}`.
 
     Returns:
-        A `Study`. In its results, `n` counts cases for a disease, and people for a trait.
+        A `Study`. In its results, `n` is the number of cases for a disease, and the number of participants for
+        a trait.
 
     Raises:
         ValueError: If `score` is not a `PolygenicScore`, has a `heritability` but no `gwas_n`, or is for a
-            trait and you give `ratio` or `n_controls`.
+            trait and `ratio` or `n_controls` is specified.
 
     Examples:
         >>> import omnipower as op
@@ -282,11 +286,13 @@ def plan_score(
         >>> result.n, result.n_controls
         (73, 146)
     """
-    require(isinstance(score, PolygenicScore), "plan_score needs a PolygenicScore, such as PolygenicScore(r2=0.05)")
+    require(isinstance(score, PolygenicScore), "plan_score requires a PolygenicScore, such as "
+                                               "PolygenicScore(r2=0.05)")
     if score.disease and score.cohens_d is not None:
         return plan_comparison(score, cohens_d=score.cohens_d, ratio=ratio, n_controls=n_controls, alpha=alpha,
                                dropout=dropout, test=test)
-    require(score.r2 is not None, "with heritability, also give gwas_n: the size of the GWAS")
-    require(ratio is None and n_controls is None, "ratio and n_controls are for a disease; this score is for a trait")
+    require(score.r2 is not None, "heritability also requires gwas_n, the size of the GWAS")
+    require(ratio is None and n_controls is None, "ratio and n_controls apply only to a disease; this score "
+                                                  "is for a trait")
     return plan_correlation(score, Normal(features=["trait"]), rho=sqrt(score.r2), alpha=alpha, dropout=dropout,
                             test=test)

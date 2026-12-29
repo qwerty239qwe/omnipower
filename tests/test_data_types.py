@@ -46,7 +46,7 @@ def test_pilots_and_messages_use_the_name(name):
     layer = kind.from_pilot(table)
     assert type(layer) is kind
     assert op.plan_comparison(layer, fold_change=3).estimate_power(10, simulations=5).power >= 0
-    with pytest.raises(ValueError, match=f"{name} needs"):
+    with pytest.raises(ValueError, match=f"{name} requires"):
         kind.from_pilot(table / 7 if counts else table * 0)
     with pytest.raises(ValueError, match=f"{name} data needs fold_change"):
         op.plan_comparison(layer, cohens_d=1)

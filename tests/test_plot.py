@@ -77,9 +77,9 @@ def test_a_pilot_shows_what_it_leaves_open():
     ax = curve.plot(label="ours")
     band = ax.collections[-1].get_paths()[0].vertices[:, 1]
     assert np.isclose([band.min(), band.max()], [curve.results[0].power_range[0], curve.results[1].power_range[1]]).all()
-    assert legend(ax) == ["What the pilot leaves open", "ours"]
+    assert legend(ax) == ["Pilot uncertainty", "ours"]
     curve.plot(label="again")
-    assert legend(ax).count("What the pilot leaves open") == 1
+    assert legend(ax).count("Pilot uncertainty") == 1
 
 
 def test_one_line_per_cutoff():
@@ -89,16 +89,16 @@ def test_one_line_per_cutoff():
     ax = curve.plot(label="blood")      # nothing reaches 0.9, so its power is undefined
     assert legend(ax) == ["blood, |rho| >= 0.3", "blood, |rho| >= 0.5", "blood, |rho| >= 0.9"]
     assert list(drawn(ax)[1].get_ydata()) == [r.at(0.5).power for r in curve.results]
-    assert ax.get_xlabel() == "People with both measurements"
+    assert ax.get_xlabel() == "Participants with both measurements"
 
 
 @pytest.mark.parametrize("plan, label", [
-    ({}, "People per group"),
+    ({}, "Participants per group"),
     ({"ratio": 2}, "Cases (plus 2 controls each)"),
     ({"n_controls": 100}, "Cases (plus 100 controls)"),
     ({"paired": True, "within_person": 0.5}, "Pairs"),
-    ({"paired": True, "within_person": 0.5, "control_arm": True}, "People per group"),
-    ({"paired": True, "within_person": 0.5, "control_arm": True, "ratio": 2}, "Treated people (plus 2 controls each)")])
+    ({"paired": True, "within_person": 0.5, "control_arm": True}, "Participants per group"),
+    ({"paired": True, "within_person": 0.5, "control_arm": True, "ratio": 2}, "Treated participants (plus 2 controls each)")])
 def test_says_what_the_sizes_count(plan, label):
     assert curve_of(**plan).plot().get_xlabel() == label
 
@@ -106,7 +106,7 @@ def test_says_what_the_sizes_count(plan, label):
 def test_curves_that_count_differently_say_so():
     curve_of().plot()
     curve_of(paired=True, within_person=0.5).plot()
-    assert curve_of().plot().get_xlabel() == "People per group or pairs"
+    assert curve_of().plot().get_xlabel() == "Participants per group or pairs"
 
 
 def test_says_how_to_get_matplotlib(monkeypatch):

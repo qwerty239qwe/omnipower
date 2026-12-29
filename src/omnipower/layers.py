@@ -111,13 +111,13 @@ class _Layer:
             text += " from a pilot"
         if n > 1:
             alike = all(np.ptp(v) == 0 for v in shown.values())
-            text += ", all alike" if alike else ", each with its own numbers"
+            text += ", identical parameters" if alike else ", individual parameters"
         if self.source is not None:
             ref = self.source
-            text += f"\n  source: {ref.name}, {ref.tissue} of {ref.people} people ({ref.who})"
+            text += f"\n  source: {ref.name}, {ref.tissue}, {ref.people} participants ({ref.who})"
         for name, v in shown.items():
             text += f"\n  {name}: " + (number(v.flat[0]) if np.ptp(v) == 0 else
-                                      f"{number(v.min())} to {number(v.max())}, typically {number(np.median(v))}")
+                                      f"{number(v.min())} to {number(v.max())}, median {number(np.median(v))}")
             text += self.units.get(name, "")
         return text
 
@@ -136,8 +136,9 @@ class _Layer:
         notes = () if self.note is None else (self.note,)
         if self.source is not None:
             # Measured by validation/references.py.
-            notes += (f"the variation comes from {self.source.name}, another lab's study. Two labs' studies of one "
-                      "tissue gave plans 1.6 times apart: compare several, and measure some of your own people",)
+            notes += (f"the variation is taken from {self.source.name}, a study by another lab. Plans from "
+                      "two labs' studies of the same tissue typically differed 1.6-fold: compare several "
+                      "studies, and measure participants of your own if possible",)
         return notes
 
     def normals(self, n, rng):
@@ -263,14 +264,14 @@ class _Layer:
 
 
 class Normal(_Layer):
-    """Values that spread evenly around their average: scores, or anything already on a log scale.
+    """Normally distributed values, such as test scores or log-transformed data.
 
     Args:
-        mean: Average of the controls: one number, or one per feature. It has no effect on the power.
-        sd: Standard deviation between people of the same group: one number, or one per feature.
-            Effects are given in SDs, so one number for all has no effect on the power either.
-        features: How many features there are, or a list of their names. If left out, as many as the
-            numbers you gave: one, unless you gave a list.
+        mean: Average of the controls: one value, or one per feature. It does not affect the power.
+        sd: Standard deviation between participants of the same group: one value, or one per feature. Effects
+            are given in SDs, so a single value does not affect the power either.
+        features: Number of features, or a list of their names. Defaults to the number of values given: one,
+            unless a list was given.
 
     Examples:
         >>> import omnipower as op
@@ -291,23 +292,23 @@ class Normal(_Layer):
     @classmethod
     def from_pilot(cls, table: ArrayLike, groups: ArrayLike | None = None,
                    person: ArrayLike | None = None) -> Self:
-        """Learn from a pilot how much each feature varies, and which ones move together.
+        """Estimate the variation of each feature, and the correlations between features, from a pilot.
 
         Args:
-            table: Any numbers without gaps, with samples in rows and features in columns. A pandas table, whose
-                column names become the feature names, or a numpy array. At least 4 samples.
-            groups: One label per sample, in the order of the rows, such as
-                `["patient", "control", ...]`. Give it whenever the pilot mixes groups: differences
-                between them are removed first, so that they don't count as variation.
-            person: Who each sample is from, one label per sample, if everyone was measured twice.
-                `groups` then says which visit it was. The layer learns how alike a person's two
-                measurements are, and is for `plan_comparison(..., paired=True)`.
+            table: Numbers without missing values, with samples in rows and features in columns: a pandas table,
+                whose column names become the feature names, or a numpy array. At least 4 samples.
+            groups: One label per sample, in row order, such as `["patient", "control", ...]`. Specify it
+                whenever the pilot contains more than one group: differences between groups are then removed and
+                not counted as variation.
+            person: Participant of each sample, one label per sample, if every participant was measured twice;
+                `groups` then gives the visit. The correlation between a person's two measurements is estimated,
+                and the layer is for `plan_comparison(..., paired=True)`.
 
         Returns:
-            A layer with its own average and SD for every feature.
+            A layer with an individual average and SD for every feature.
 
         Raises:
-            ValueError: If the table does not suit this layer. The message names the columns.
+            ValueError: If the table is not suitable for this layer. The message names the columns.
 
         Examples:
             >>> import numpy as np
@@ -343,22 +344,22 @@ class Normal(_Layer):
 
 
 class LogNormal(_Layer):
-    """Positive, skewed values, where a few people have far more than the rest.
+    """Positive, right-skewed values, where a few participants have much higher levels than the rest.
 
-    `Metabolomics` and `Proteomics` are the same under the name of your data. The median is 1, as the
-    unit has no effect on the power. If you already took logs, use `Normal`.
+    `Metabolomics` and `Proteomics` are the same layer under the name of the data type. The median is 1, because
+    the unit does not affect the power. For log-transformed data use `Normal`.
 
     Args:
-        cv: How much people of the same group differ: standard deviation / mean, before taking logs. 0.6
-            means 60%. One number for all features alike, or a list with one for each. Take it from
-            different people, not from repeated runs of one pooled sample, which only show how exact the
-            instrument is.
-        features: How many features there are, or a list of their names. If left out, as many as the
-            numbers you gave: one, unless you gave a list.
-        missing: Share of values, from 0 to 0.9, that are missing because they are too low to detect, among
-            controls. One number for all features alike, or a list with one for each. The built-in tests
-            fill in half of the lowest value measured; your own test sees NaN. For values lost by chance,
-            use `dropout` in the plan instead.
+        cv: Coefficient of variation between participants of the same group: standard deviation / mean, before
+            taking logs. 0.6 means 60%. One value for all features, or a list with one value per feature. It
+            must be measured between participants, not between repeated runs of one pooled sample, which reflect
+            only the precision of the instrument.
+        features: Number of features, or a list of their names. Defaults to the number of values given: one,
+            unless a list was given.
+        missing: Proportion of values below the detection limit among controls, from 0 to 0.9. One value for all
+            features, or a list with one value per feature. The built-in tests replace these values with half of
+            the lowest measured value; a custom test receives NaN. For values missing at random, use `dropout`
+            in the plan instead.
 
     Examples:
         >>> import omnipower as op
@@ -379,27 +380,27 @@ class LogNormal(_Layer):
     @classmethod
     def from_pilot(cls, table: ArrayLike, groups: ArrayLike | None = None,
                    person: ArrayLike | None = None, control: str | None = None) -> Self:
-        """Learn from a pilot how much each feature varies, which ones move together, and how many
-        values are missing.
+        """Estimate the variation of each feature, the correlations between features, and the proportion of
+        missing values from a pilot.
 
         Args:
-            table: Levels above zero, not logs, with samples in rows and features in columns. A pandas table, whose
-                column names become the feature names, or a numpy array. At least 4 samples.
-                Leave values too low to detect empty (NaN), not zero.
-            groups: One label per sample, in the order of the rows, such as
-                `["patient", "control", ...]`. Give it whenever the pilot mixes groups: differences
-                between them are removed first, so that they don't count as variation.
-            person: Who each sample is from, one label per sample, if everyone was measured twice.
-                `groups` then says which visit it was. The layer learns how alike a person's two
-                measurements are, and is for `plan_comparison(..., paired=True)`.
-            control: With `groups`: which of the labels marks the controls. `plan_comparison` needs it if
-                values are missing, as the share among controls is the starting level.
+            table: Levels above zero, not logs, with samples in rows and features in columns: a pandas table,
+                whose column names become the feature names, or a numpy array. At least 4 samples. Values below
+                the detection limit must be missing (NaN), not zero.
+            groups: One label per sample, in row order, such as `["patient", "control", ...]`. Specify it
+                whenever the pilot contains more than one group: differences between groups are then removed and
+                not counted as variation.
+            person: Participant of each sample, one label per sample, if every participant was measured twice;
+                `groups` then gives the visit. The correlation between a person's two measurements is estimated,
+                and the layer is for `plan_comparison(..., paired=True)`.
+            control: With `groups`: the label of the controls. Required by `plan_comparison` if values are
+                missing, because the proportion among controls is the baseline.
 
         Returns:
-            A layer with its own `cv` and `missing` for every feature.
+            A layer with an individual `cv` and `missing` for every feature.
 
         Raises:
-            ValueError: If the table does not suit this layer. The message names the columns.
+            ValueError: If the table is not suitable for this layer. The message names the columns.
 
         Examples:
             >>> import numpy as np
@@ -416,11 +417,12 @@ class LogNormal(_Layer):
         pairs = pilot.pair_rows(table, groups, person)
         base = pilot.control_rows(groups, control, len(values))
         pilot.check_columns((values <= 0).any(0), ids,
-                            f"{cls.__name__} needs values above zero; if zeros mean too low to detect, make them NaN")
+                            f"{cls.__name__} requires values above zero; if zeros are values below the "
+                            "detection limit, replace them with NaN")
         logs, lost = np.log(values), np.isnan(values)
         if lost.any():
-            require(person is None, "with person, the pilot cannot have missing values; fill them in or "
-                                    "drop the features")
+            require(person is None, "a pilot with person cannot have missing values; impute them or drop the "
+                                    "features")
             logs, sd = pilot.fill_low(logs, index, ids)
         residuals = pilot.remove_groups(logs, index)
         if not lost.any():
@@ -437,28 +439,29 @@ class LogNormal(_Layer):
 
     @classmethod
     def from_reference(cls, study: str) -> Self:
-        """Take the numbers of every feature from one public study, if you have no data yet.
+        """Take the parameters of every feature from a public study, when no pilot data is available.
 
-        Another lab's data can be far off, so compare several studies, and measure some people of your own if
-        you can. Unlike `from_pilot` this does not know which features move together.
+        Studies from different labs can differ considerably: compare several, and measure participants of your
+        own if possible. Unlike `from_pilot`, this does not include correlations between features.
 
         Args:
-            study: Name of the study, from `list_references`.
+            study: Name of the study, as shown by `list_references`.
 
         Returns:
-            A layer with the study's `cv` and `missing` for every feature. Same as typing them yourself.
+            A layer with the study's `cv` and `missing` for every feature, equivalent to specifying them
+            directly.
 
         Raises:
-            ValueError: If there is no such study for this layer. The message lists them.
+            ValueError: If the study is not available for this layer. The message lists those that are.
 
         Examples:
             >>> import omnipower as op
             >>> proteins = op.Proteomics.from_reference("Bader2020")
             >>> print(proteins)
-            Proteomics: 856 features, each with its own numbers
-              source: Bader2020, spinal fluid of 197 people (Alzheimer's patients and controls)
-              cv: 0.14 to 13, typically 0.37
-              missing: 0 to 0.23, typically 0.0092
+            Proteomics: 856 features, individual parameters
+              source: Bader2020, spinal fluid, 197 participants (Alzheimer's patients and controls)
+              cv: 0.14 to 13, median 0.37
+              missing: 0 to 0.23, median 0.0092
             >>> study = op.plan_comparison(proteins, fold_change=1.5)
             >>> print(f"{study.estimate_power(n=50, simulations=50).power:.0%}")
             88%
@@ -493,18 +496,18 @@ class LogNormal(_Layer):
 
 
 class Counts(_Layer):
-    """Counts of reads or molecules, such as genes in RNA-seq. `RNASeq` is the same under another name.
+    """Counts of reads or molecules, such as genes in RNA-seq. `RNASeq` is the same layer under another name.
 
-    For microbes use `Microbiome`: with a published dispersion their plans come out too small.
+    For microbes use `Microbiome`: a published dispersion gives sample sizes that are too small.
 
     Args:
-        mean: Average count of a feature at your sequencing depth, among controls. One number for all
-            features alike, or a list with one for each.
-        dispersion: How much the true abundance varies between people, beyond counting noise: the variance
-            of the counts is mean + dispersion * mean**2. edgeR and DESeq2 report it for a similar data set.
-            One number for all features alike, or a list with one for each.
-        features: How many features there are, or a list of their names. If left out, as many as the
-            numbers you gave: one, unless you gave a list.
+        mean: Average count of a feature at the planned sequencing depth, among controls. One value for all
+            features, or a list with one value per feature.
+        dispersion: Variation of the true abundance between participants, beyond counting noise: the variance of
+            the counts is mean + dispersion * mean**2. edgeR and DESeq2 report it for similar datasets. One
+            value for all features, or a list with one value per feature.
+        features: Number of features, or a list of their names. Defaults to the number of values given: one,
+            unless a list was given.
 
     Examples:
         >>> import omnipower as op
@@ -522,35 +525,35 @@ class Counts(_Layer):
         super().__init__(features, mean=mean, dispersion=dispersion)
         require((self.mean > 0).all(), "mean must be positive")
         require((self.dispersion > 0).all(),
-                "dispersion must be positive: at 0 everyone has the same abundance, so there is "
-                "nothing to correlate")
+                "dispersion must be positive: at 0 the true abundance does not vary, so there is nothing to "
+                "correlate")
 
     @classmethod
     def from_pilot(cls, table: ArrayLike, groups: ArrayLike | None = None, depth: ArrayLike | None = None,
                    control: str | None = None, person: ArrayLike | None = None) -> Self:
-        """Learn from a pilot how common each feature is, how much it varies, and which ones move
-        together.
+        """Estimate the average and variation of each feature, and the correlations between features, from a
+        pilot.
 
         Args:
-            table: Raw counts, not proportions or normalised values, with samples in rows and features
-                in columns. A pandas table, whose column names become the feature names, or a numpy
-                array. At least 4 samples.
-            groups: One label per sample, in the order of the rows, such as
-                `["patient", "control", ...]`. Give it whenever the pilot mixes groups: differences
-                between them are removed first, so that they don't count as variation.
-            depth: Total reads per sample, one number each. Needed if the table holds only some of
-                the features. If left out, the sums of the rows.
-            control: With `groups`: which of the labels marks the controls. `plan_comparison` needs it, as
-                their average is the starting level.
-            person: Who each sample is from, one label per sample, if everyone was measured twice.
-                `groups` then says which visit it was. The layer learns how alike a person's two
-                measurements are, and is for `plan_comparison(..., paired=True)`.
+            table: Raw counts, not proportions or normalised values, with samples in rows and features in
+                columns: a pandas table, whose column names become the feature names, or a numpy array. At least
+                4 samples.
+            groups: One label per sample, in row order, such as `["patient", "control", ...]`. Specify it
+                whenever the pilot contains more than one group: differences between groups are then removed and
+                not counted as variation.
+            depth: Total reads per sample, one number each. Required if the table contains only some of the
+                features. Defaults to the row sums.
+            control: With `groups`: the label of the controls. Required by `plan_comparison`, because the
+                average of the controls is the baseline.
+            person: Participant of each sample, one label per sample, if every participant was measured twice;
+                `groups` then gives the visit. The correlation between a person's two measurements is estimated,
+                and the layer is for `plan_comparison(..., paired=True)`.
 
         Returns:
-            A layer with its own average and variation for every feature.
+            A layer with an individual average and variation for every feature.
 
         Raises:
-            ValueError: If the table does not suit this layer. The message names the columns.
+            ValueError: If the table is not suitable for this layer. The message names the columns.
 
         Examples:
             >>> import numpy as np
@@ -567,15 +570,16 @@ class Counts(_Layer):
         pairs = pilot.pair_rows(table, groups, person)
         base = pilot.control_rows(groups, control, len(y))
         pilot.check_columns(((y < 0) | (y != np.round(y))).any(0), ids,
-                            f"{cls.__name__} needs raw whole numbers, not proportions or normalised values")
+                            f"{cls.__name__} requires raw counts (whole numbers), not proportions or "
+                            "normalised values")
         pilot.check_columns(y.sum(0) == 0, ids, "every count is zero; drop the features")
         require(depth is not None or y.shape[1] >= 10,
-                "with fewer than 10 features the row sums say little about sequencing depth; "
-                "give depth, the total reads per sample")
+                "with fewer than 10 features the row sums do not reflect the sequencing depth; specify "
+                "depth, the total reads per sample")
         pilot.check_order(table, depth, "depth")
         depth = y.sum(1) if depth is None else np.asarray(depth, float)
         require(depth.shape == (len(y),) and np.isfinite(depth).all() and (depth > 0).all(),
-                "every sample needs a depth above zero, one per sample")
+                "every sample requires a depth above zero, one per sample")
         s = (depth / depth.mean())[:, None]
         expected = s * pilot.group_sums(y, index) / pilot.group_sums(s, index)
         size = pilot.group_sizes(index)
@@ -602,30 +606,31 @@ class Counts(_Layer):
 
     @classmethod
     def from_reference(cls, study: str, reads: float | None = None) -> Self:
-        """Take the numbers of every feature from one public study, if you have no data yet.
+        """Take the parameters of every feature from a public study, when no pilot data is available.
 
-        Another lab's data can be far off, so compare several studies, and measure some people of your own if
-        you can. Unlike `from_pilot` this does not know which features move together.
+        Studies from different labs can differ considerably: compare several, and measure participants of your
+        own if possible. Unlike `from_pilot`, this does not include correlations between features.
 
         Args:
-            study: Name of the study, from `list_references`.
-            reads: Reads per person in the study that you plan, such as `30e6`. If left out, as many as in
-                the public study.
+            study: Name of the study, as shown by `list_references`.
+            reads: Reads per participant in the planned study, such as `30e6`. Defaults to the number in the
+                public study.
 
         Returns:
-            A layer with the study's average and variation for every feature. Same as typing them yourself.
+            A layer with the study's average and variation for every feature, equivalent to specifying them
+            directly.
 
         Raises:
-            ValueError: If there is no such study for this layer. The message lists them.
+            ValueError: If the study is not available for this layer. The message lists those that are.
 
         Examples:
             >>> import omnipower as op
             >>> genes = op.RNASeq.from_reference("SRP071965", reads=30e6)
             >>> print(genes)
-            RNASeq: 21,109 features, each with its own numbers
-              source: SRP071965, blood of 74 people (healthy teenagers)
-              mean: 9.4 to 248,272, typically 306
-              dispersion: 0.005 to 3.6, typically 0.068
+            RNASeq: 21,109 features, individual parameters
+              source: SRP071965, blood, 74 participants (healthy teenagers)
+              mean: 9.4 to 248,272, median 306
+              dispersion: 0.005 to 3.6, median 0.068
             >>> study = op.plan_comparison(genes, fold_change=1.5)
             >>> print(f"{study.estimate_power(n=20, simulations=10).power:.0%}")
             72%
@@ -674,20 +679,20 @@ class Counts(_Layer):
 
 
 class RNASeq(Counts):
-    """A bulk RNA-seq data set: read counts of one gene or many, as you expect them in controls.
+    """A bulk RNA-seq dataset: read counts of one or more genes, as expected in controls.
 
-    An object stands for a whole data set, not for one person or one sample. Its numbers describe each gene
-    across people. One number for many genes makes them all alike, which is good for a rough idea only;
-    `from_pilot` gives every gene its own.
+    An object represents a whole dataset, not one participant or one sample. Its parameters describe each gene
+    across participants. A single value applies to every gene and is suitable only for a rough estimate;
+    `from_pilot` estimates individual values.
 
     Args:
-        mean: Average count of a feature at your sequencing depth, among controls. One number for all
-            features alike, or a list with one for each.
-        dispersion: How much the true abundance varies between people, beyond counting noise: the variance
-            of the counts is mean + dispersion * mean**2. edgeR and DESeq2 report it for a similar data set.
-            One number for all features alike, or a list with one for each.
-        features: How many features there are, or a list of their names. If left out, as many as the
-            numbers you gave: one, unless you gave a list.
+        mean: Average count of a feature at the planned sequencing depth, among controls. One value for all
+            features, or a list with one value per feature.
+        dispersion: Variation of the true abundance between participants, beyond counting noise: the variance of
+            the counts is mean + dispersion * mean**2. edgeR and DESeq2 report it for similar datasets. One
+            value for all features, or a list with one value per feature.
+        features: Number of features, or a list of their names. Defaults to the number of values given: one,
+            unless a list was given.
 
     Examples:
         >>> import omnipower as op
@@ -700,29 +705,30 @@ class RNASeq(Counts):
 
 
 class Microbiome(Counts):
-    """A microbiome data set: read counts of one microbe or many, as you expect them in controls.
+    """A microbiome dataset: read counts of one or more microbes, as expected in controls.
 
-    An object stands for a whole data set, not for one person or one sample. Its numbers describe each microbe
-    across people. One number for many microbes makes them all alike, which is good for a rough idea only;
-    `from_pilot` gives every microbe its own.
+    An object represents a whole dataset, not one participant or one sample. Its parameters describe each
+    microbe across participants. A single value applies to every microbe and is suitable only for a rough
+    estimate; `from_pilot` estimates individual values.
 
-    Microbes vary far more between people than genes do, in a way that a dispersion describes badly:
-    a few extreme people decide it, and plans come out too small. So this takes `log_sd` instead.
+    Microbial abundances vary far more between participants than gene expression does. A dispersion describes
+    this poorly, because it is dominated by a few extreme participants, and gives sample sizes that are too
+    small. This layer therefore uses `log_sd` instead.
 
     Args:
-        mean: Average count of a microbe at your sequencing depth, among the controls who carry it. One
-            number for all microbes alike, or a list with one for each.
-        log_sd: How much carriers differ: standard deviation of the natural log of the abundance. The
-            typical microbe had 1.4 and 1.9 in two gut cohorts. One number for all microbes alike, or a list
-            with one for each.
-        features: How many features there are, or a list of their names. If left out, as many as the
-            numbers you gave: one, unless you gave a list.
-        absent: Share of people who don't carry the microbe at all, however deep you sequence: at least 0
-            and below 1. One number for all microbes alike, or a list with one for each. A pilot has this in
-            its variation already.
-        compositional: `True` if the layer holds all microbes of a sample. Reads are shares of a fixed
-            total, so one microbe that blooms makes the others look smaller, and finding those counts
-            as false. Only for `plan_comparison`.
+        mean: Average count of a microbe at the planned sequencing depth, among the controls who carry it. One
+            value for all microbes, or a list with one value per microbe.
+        log_sd: Variation between carriers: standard deviation of the natural log of the abundance. The typical
+            microbe had 1.4 and 1.9 in two gut cohorts. One value for all microbes, or a list with one value per
+            microbe.
+        features: Number of features, or a list of their names. Defaults to the number of values given: one,
+            unless a list was given.
+        absent: Proportion of participants who do not carry the microbe, regardless of sequencing depth: at
+            least 0 and below 1. One value for all microbes, or a list with one value per microbe. In a layer
+            from a pilot, this is already part of the variation.
+        compositional: `True` if the layer contains all microbes of a sample. Reads are proportions of a fixed
+            total, so an increase in one microbe lowers the others, and detecting these counts as a false
+            finding. Only for `plan_comparison`.
 
     Examples:
         >>> import omnipower as op
@@ -750,41 +756,41 @@ class Microbiome(Counts):
 
     def _set_compositional(self, compositional):
         require(not compositional or self.n_features > 1,
-                "compositional needs all microbes in the layer, not one")
+                "compositional requires all microbes in the layer, not one")
         self.compositional = bool(compositional)
         if compositional:
-            self.note = ("reads are shares of a total, so real changes shift the other microbes "
-                         "too; finding those counts as false")
+            self.note = ("compositional data: real changes also shift the proportions of the other microbes, "
+                         "and detecting these counts as a false finding")
 
     @classmethod
     def from_pilot(cls, table: ArrayLike, groups: ArrayLike | None = None, depth: ArrayLike | None = None,
                    control: str | None = None, person: ArrayLike | None = None,
                    compositional: bool = False) -> Self:
-        """Learn from a pilot how common each microbe is, how much it varies, and which ones move
-        together.
+        """Estimate the average and variation of each microbe, and the correlations between microbes, from a
+        pilot.
 
         Args:
-            table: Raw counts, not proportions or normalised values, with samples in rows and features
-                in columns. A pandas table, whose column names become the feature names, or a numpy
-                array. At least 4 samples.
-            groups: One label per sample, in the order of the rows, such as
-                `["patient", "control", ...]`. Give it whenever the pilot mixes groups: differences
-                between them are removed first, so that they don't count as variation.
-            depth: Total reads per sample, one number each. Needed if the table holds only some of
-                the features. If left out, the sums of the rows.
-            control: With `groups`: which of the labels marks the controls. `plan_comparison` needs it, as
-                their average is the starting level.
-            person: Who each sample is from, one label per sample, if everyone was measured twice.
-                `groups` then says which visit it was. The layer learns how alike a person's two
-                measurements are, and is for `plan_comparison(..., paired=True)`.
-            compositional: `True` if the table holds all microbes, so that one that blooms makes the
-                others look smaller. Only for `plan_comparison`.
+            table: Raw counts, not proportions or normalised values, with samples in rows and features in
+                columns: a pandas table, whose column names become the feature names, or a numpy array. At least
+                4 samples.
+            groups: One label per sample, in row order, such as `["patient", "control", ...]`. Specify it
+                whenever the pilot contains more than one group: differences between groups are then removed and
+                not counted as variation.
+            depth: Total reads per sample, one number each. Required if the table contains only some of the
+                features. Defaults to the row sums.
+            control: With `groups`: the label of the controls. Required by `plan_comparison`, because the
+                average of the controls is the baseline.
+            person: Participant of each sample, one label per sample, if every participant was measured twice;
+                `groups` then gives the visit. The correlation between a person's two measurements is estimated,
+                and the layer is for `plan_comparison(..., paired=True)`.
+            compositional: `True` if the table contains all microbes, so that an increase in one lowers the
+                proportions of the others. Only for `plan_comparison`.
 
         Returns:
-            A layer with its own average and variation for every microbe.
+            A layer with an individual average and variation for every microbe.
 
         Raises:
-            ValueError: If the table does not suit this layer. The message names the columns.
+            ValueError: If the table is not suitable for this layer. The message names the columns.
 
         Examples:
             >>> import numpy as np
@@ -836,26 +842,28 @@ class Microbiome(Counts):
 
 
 class SingleCell(Counts):
-    """A single-cell RNA-seq data set of one cell type, with the cells of each donor added up.
+    """A single-cell RNA-seq dataset of one cell type, with the counts summed over the cells of each donor
+    (pseudobulk).
 
-    An object stands for a whole data set, not for one person or one sample. Its numbers describe each gene
-    across people. One number for many genes makes them all alike, which is good for a rough idea only;
-    `from_pilot` gives every gene its own.
+    An object represents a whole dataset, not one participant or one sample. Its parameters describe each gene
+    across participants. A single value applies to every gene and is suitable only for a rough estimate;
+    `from_pilot` estimates individual values.
 
-    `n` in a plan counts donors, not cells: a thousand cells of one person are still one person.
+    `n` in a plan is the number of donors, not cells: additional cells from the same donor do not replace
+    additional donors.
 
     Args:
-        mean: Average count of a gene per cell, among controls. One number for all genes alike, or a list
-            with one for each.
-        dispersion: How much donors differ, beyond counting noise and differences between their cells; see
-            `Counts`. One number for all genes alike, or a list with one for each.
-        cells: Cells of this type per donor. Better than an average is a list of what the donors of a
-            similar study had, such as `[30, 85, 140]`: donors with few cells cost more than those
-            with many bring.
-        cell_dispersion: How much the cells of one donor differ, beyond counting noise. 0.5 was typical for
-            genes in blood. One number for all genes alike, or a list with one for each.
-        features: How many features there are, or a list of their names. If left out, as many as the
-            numbers you gave: one, unless you gave a list.
+        mean: Average count of a gene per cell, among controls. One value for all genes, or a list with one
+            value per gene.
+        dispersion: Variation between donors, beyond counting noise and differences between their cells; see
+            `Counts`. One value for all genes, or a list with one value per gene.
+        cells: Cells of this type per donor. A list of the numbers per donor in a similar study, such as `[30,
+            85, 140]`, is more accurate than their average: donors with few cells reduce the power more than
+            donors with many cells increase it.
+        cell_dispersion: Variation between the cells of one donor, beyond counting noise. 0.5 was typical for
+            genes in blood. One value for all genes, or a list with one value per gene.
+        features: Number of features, or a list of their names. Defaults to the number of values given: one,
+            unless a list was given.
 
     Examples:
         >>> import omnipower as op
@@ -891,7 +899,7 @@ class SingleCell(Counts):
         return {"mean": self.mean / self.cells, "dispersion": self.dispersion * self._of_donors,
                 "cells": np.array([self.cells]), "cell_dispersion": np.asarray(self.cell_dispersion)}
 
-    note = property(lambda self: f"n counts donors, each with {self.cells:.0f} cells of this type")
+    note = property(lambda self: f"n is the number of donors, each with {self.cells:.0f} cells of this type")
 
     @staticmethod
     def _typical(cells):
@@ -905,28 +913,28 @@ class SingleCell(Counts):
                    groups: ArrayLike | None = None, depth: ArrayLike | None = None,
                    control: str | None = None, cells: float | ArrayLike | None = None,
                    features: Sequence[str] | None = None) -> Self:
-        """Learn from the cells of a pilot how much donors differ, how much their cells do, and which
-        genes move together.
+        """Estimate the variation between donors and between their cells, and the correlations between genes,
+        from the cells of a pilot.
 
         Args:
             table: Raw counts of one cell type, with cells in rows and genes in columns: a pandas table,
                 a numpy array or a scipy sparse matrix.
-            donor: Who each cell is from, one label per cell.
+            donor: Donor of each cell, one label per cell.
             groups: One label per cell, such as "patient" or "control". If every donor has cells in both
                 of two groups, the layer is for `plan_comparison(..., paired=True)`.
-            depth: Total reads per cell, one number each. Needed if the table holds only some of the
-                genes. If left out, the sums of the rows.
-            control: With `groups`: which of the labels marks the controls. `plan_comparison` needs it, as
-                their average is the starting level.
-            cells: Cells per donor in the study that you plan: one number, or a list of what donors had.
-                If left out, as in the pilot.
+            depth: Total reads per cell, one number each. Required if the table contains only some of the genes.
+                Defaults to the row sums.
+            control: With `groups`: the label of the controls. Required by `plan_comparison`, because the
+                average of the controls is the baseline.
+            cells: Cells per donor in the planned study: one number, or a list of the numbers per donor.
+                Defaults to those of the pilot.
             features: Gene names, for a table without column names.
 
         Returns:
-            A layer with its own average and variation for every gene.
+            A layer with an individual average and variation for every gene.
 
         Raises:
-            ValueError: If the table does not suit this layer. The message names the columns.
+            ValueError: If the table is not suitable for this layer. The message names the columns.
 
         Examples:
             >>> import numpy as np
@@ -955,32 +963,33 @@ class SingleCell(Counts):
 
     @classmethod
     def from_reference(cls, study: str, cells: float | ArrayLike | None = None) -> Self:
-        """Take the numbers of every gene from one public study, if you have no data yet.
+        """Take the parameters of every gene from a public study, when no pilot data is available.
 
-        Another lab's data can be far off, so compare several studies, and measure some people of your own if
-        you can. Unlike `from_pilot` this does not know which features move together.
+        Studies from different labs can differ considerably: compare several, and measure participants of your
+        own if possible. Unlike `from_pilot`, this does not include correlations between features.
 
         Args:
-            study: Name of the study and cell type, from `list_references`.
-            cells: Cells of this type per donor in the study that you plan: one number, or a list of what
-                donors of a similar study had. If left out, as many as in the public study.
+            study: Name of the study and cell type, as shown by `list_references`.
+            cells: Cells of this type per donor in the planned study: one number, or a list of the numbers per
+                donor in a similar study. Defaults to the number in the public study.
 
         Returns:
-            A layer with the study's average and variation for every gene. Same as typing them yourself.
+            A layer with the study's average and variation for every gene, equivalent to specifying them
+            directly.
 
         Raises:
-            ValueError: If there is no such study for this layer. The message lists them.
+            ValueError: If the study is not available for this layer. The message lists those that are.
 
         Examples:
             >>> import omnipower as op
             >>> cells = op.SingleCell.from_reference("OneK1K-NK", cells=100)
             >>> print(cells)
-            SingleCell: 4,883 features, each with its own numbers
-              source: OneK1K-NK, blood (NK cells) of 78 people (adults)
-              mean: 0.05 to 246, typically 0.12 per cell
-              dispersion: 0.005 to 1.6, typically 0.014
+            SingleCell: 4,883 features, individual parameters
+              source: OneK1K-NK, blood (NK cells), 78 participants (adults)
+              mean: 0.05 to 246, median 0.12 per cell
+              dispersion: 0.005 to 1.6, median 0.014
               cells: 100
-              cell_dispersion: 0 to 101, typically 0.067
+              cell_dispersion: 0 to 101, median 0.067
             >>> study = op.plan_comparison(cells, fold_change=1.5)
             >>> print(f"{study.estimate_power(n=20, simulations=50).power:.0%}")
             71%
@@ -1000,25 +1009,25 @@ class SingleCell(Counts):
 
 
 class Metabolomics(LogNormal):
-    """A metabolomics data set: levels of one metabolite or many, as you expect them in controls.
+    """A metabolomics dataset: levels of one or more metabolites, as expected in controls.
 
-    An object stands for a whole data set, not for one person or one sample. Its numbers describe each metabolite
-    across people. One number for many metabolites makes them all alike, which is good for a rough idea only;
-    `from_pilot` gives every metabolite its own.
+    An object represents a whole dataset, not one participant or one sample. Its parameters describe each
+    metabolite across participants. A single value applies to every metabolite and is suitable only for a rough
+    estimate; `from_pilot` estimates individual values.
 
-    Levels or intensities, not logs. If you already took logs, use `Normal`.
+    Levels or intensities, not logs. For log-transformed data use `Normal`.
 
     Args:
-        cv: How much people of the same group differ: standard deviation / mean, before taking logs. 0.6
-            means 60%. One number for all features alike, or a list with one for each. Take it from
-            different people, not from repeated runs of one pooled sample, which only show how exact the
-            instrument is.
-        features: How many features there are, or a list of their names. If left out, as many as the
-            numbers you gave: one, unless you gave a list.
-        missing: Share of values, from 0 to 0.9, that are missing because they are too low to detect, among
-            controls. One number for all features alike, or a list with one for each. The built-in tests
-            fill in half of the lowest value measured; your own test sees NaN. For values lost by chance,
-            use `dropout` in the plan instead.
+        cv: Coefficient of variation between participants of the same group: standard deviation / mean, before
+            taking logs. 0.6 means 60%. One value for all features, or a list with one value per feature. It
+            must be measured between participants, not between repeated runs of one pooled sample, which reflect
+            only the precision of the instrument.
+        features: Number of features, or a list of their names. Defaults to the number of values given: one,
+            unless a list was given.
+        missing: Proportion of values below the detection limit among controls, from 0 to 0.9. One value for all
+            features, or a list with one value per feature. The built-in tests replace these values with half of
+            the lowest measured value; a custom test receives NaN. For values missing at random, use `dropout`
+            in the plan instead.
 
     Examples:
         >>> import omnipower as op
@@ -1032,25 +1041,25 @@ class Metabolomics(LogNormal):
 
 
 class Proteomics(LogNormal):
-    """A proteomics data set: levels of one protein or many, as you expect them in controls.
+    """A proteomics dataset: levels of one or more proteins, as expected in controls.
 
-    An object stands for a whole data set, not for one person or one sample. Its numbers describe each protein
-    across people. One number for many proteins makes them all alike, which is good for a rough idea only;
-    `from_pilot` gives every protein its own.
+    An object represents a whole dataset, not one participant or one sample. Its parameters describe each
+    protein across participants. A single value applies to every protein and is suitable only for a rough
+    estimate; `from_pilot` estimates individual values.
 
-    Levels or intensities, not logs. If you already took logs, use `Normal`.
+    Levels or intensities, not logs. For log-transformed data use `Normal`.
 
     Args:
-        cv: How much people of the same group differ: standard deviation / mean, before taking logs. 0.6
-            means 60%. One number for all features alike, or a list with one for each. Take it from
-            different people, not from repeated runs of one pooled sample, which only show how exact the
-            instrument is.
-        features: How many features there are, or a list of their names. If left out, as many as the
-            numbers you gave: one, unless you gave a list.
-        missing: Share of values, from 0 to 0.9, that are missing because they are too low to detect, among
-            controls. One number for all features alike, or a list with one for each. The built-in tests
-            fill in half of the lowest value measured; your own test sees NaN. For values lost by chance,
-            use `dropout` in the plan instead.
+        cv: Coefficient of variation between participants of the same group: standard deviation / mean, before
+            taking logs. 0.6 means 60%. One value for all features, or a list with one value per feature. It
+            must be measured between participants, not between repeated runs of one pooled sample, which reflect
+            only the precision of the instrument.
+        features: Number of features, or a list of their names. Defaults to the number of values given: one,
+            unless a list was given.
+        missing: Proportion of values below the detection limit among controls, from 0 to 0.9. One value for all
+            features, or a list with one value per feature. The built-in tests replace these values with half of
+            the lowest measured value; a custom test receives NaN. For values missing at random, use `dropout`
+            in the plan instead.
 
     Examples:
         >>> import omnipower as op
@@ -1064,13 +1073,13 @@ class Proteomics(LogNormal):
 
 
 class Binary(_Layer):
-    """Yes or no: whether someone has a mutation, or carries a microbe. Only for `plan_comparison`.
+    """Binary data, such as the presence of a mutation or a microbe. Only for `plan_comparison`.
 
     Args:
-        p: Share of yes among controls, between 0 and 1: 0.2 means 20%. One number for all features alike,
-            or a list with one for each.
-        features: How many features there are, or a list of their names. If left out, as many as the
-            numbers you gave: one, unless you gave a list.
+        p: Proportion of controls with the characteristic, between 0 and 1: 0.2 means 20%. One value for all
+            features, or a list with one value per feature.
+        features: Number of features, or a list of their names. Defaults to the number of values given: one,
+            unless a list was given.
 
     Examples:
         >>> import omnipower as op
@@ -1087,21 +1096,21 @@ class Binary(_Layer):
 
     @classmethod
     def from_pilot(cls, table: ArrayLike, groups: ArrayLike | None = None, control: str | None = None) -> Self:
-        """Learn from a pilot how common a yes is. Features stay independent of each other.
+        """Estimate the proportion of samples with each characteristic from a pilot. Features are treated as
+        independent.
 
         Args:
-            table: 0 and 1, with samples in rows and features in columns. A pandas table, whose
-                column names become the feature names, or a numpy array. At least 4 samples.
-            groups: One label per sample, in the order of the rows, such as
-                `["patient", "control", ...]`.
-            control: With `groups`: which of the labels marks the controls. `plan_comparison` needs it, as
-                their share of yes is the starting level.
+            table: Values of 0 and 1, with samples in rows and features in columns: a pandas table, whose column
+                names become the feature names, or a numpy array. At least 4 samples.
+            groups: One label per sample, in row order, such as `["patient", "control", ...]`.
+            control: With `groups`: the label of the controls. Required by `plan_comparison`, because the
+                proportion among controls is the baseline.
 
         Returns:
-            A layer with its own `p` for every feature.
+            A layer with an individual `p` for every feature.
 
         Raises:
-            ValueError: If the table does not suit this layer. The message names the columns.
+            ValueError: If the table is not suitable for this layer. The message names the columns.
 
         Examples:
             >>> import numpy as np
@@ -1115,11 +1124,11 @@ class Binary(_Layer):
         from . import pilot
         y, ids, index = pilot.read_table(table, groups)
         base = pilot.control_rows(groups, control, len(y))
-        pilot.check_columns(((y != 0) & (y != 1)).any(0), ids, "Binary needs only 0 and 1")
+        pilot.check_columns(((y != 0) & (y != 1)).any(0), ids, "Binary requires values of 0 and 1")
         p = y[base].mean(0)
         pilot.check_columns((p == 0) | (p == 1), ids,
-                            "everyone (among the controls, if given) has the same answer, which "
-                            "says too little about p; drop the features or give p yourself")
+                            "all samples (among the controls, if given) have the same value, so p cannot be "
+                            "estimated; drop the features or specify p")
         layer = cls(p, ids or y.shape[1])
         layer.baseline_known, layer.learned = control is not None or index.max() == 0, True
         return layer
@@ -1133,15 +1142,17 @@ class Binary(_Layer):
 
 
 class Genotype(_Layer):
-    """Genetic variants: 0, 1 or 2 copies per person. Goes first in `plan_correlation`.
+    """Genetic variants, coded as 0, 1 or 2 allele copies per participant. The first argument of
+    `plan_correlation`.
 
-    People are unrelated and variants independent, so leave out those that are inherited together.
+    Participants are assumed to be unrelated and variants independent; exclude variants that are inherited
+    together (in linkage disequilibrium).
 
     Args:
-        maf: How common the rarer allele is, above 0 and at most 0.5: 0.3 means 30% of all copies. One
-            number for all variants alike, or a list with one for each.
-        features: How many features there are, or a list of their names. If left out, as many as the
-            numbers you gave: one, unless you gave a list.
+        maf: Minor allele frequency, above 0 and at most 0.5: 0.3 means 30% of all copies. One value for all
+            variants, or a list with one value per variant.
+        features: Number of features, or a list of their names. Defaults to the number of values given: one,
+            unless a list was given.
 
     Examples:
         >>> import omnipower as op
@@ -1160,17 +1171,17 @@ class Genotype(_Layer):
 
     @classmethod
     def from_pilot(cls, table: ArrayLike) -> Self:
-        """Learn from a pilot how common each variant is.
+        """Estimate allele frequencies from a pilot.
 
         Args:
-            table: Copies: 0, 1 or 2, with samples in rows and variants in columns. A pandas table, whose
-                column names become the variant names, or a numpy array. At least 4 samples.
+            table: Allele counts (0, 1 or 2), with samples in rows and variants in columns: a pandas table,
+                whose column names become the variant names, or a numpy array. At least 4 samples.
 
         Returns:
-            A layer with its own `maf` for every variant.
+            A layer with an individual `maf` for every variant.
 
         Raises:
-            ValueError: If the table does not suit this layer. The message names the columns.
+            ValueError: If the table is not suitable for this layer. The message names the columns.
 
         Examples:
             >>> import numpy as np
@@ -1182,9 +1193,9 @@ class Genotype(_Layer):
         """
         from . import pilot
         y, ids, _ = pilot.read_table(table, None)
-        pilot.check_columns(~np.isin(y, (0, 1, 2)).all(0), ids, "Genotype needs copies: 0, 1 or 2")
+        pilot.check_columns(~np.isin(y, (0, 1, 2)).all(0), ids, "Genotype requires allele counts: 0, 1 or 2")
         pilot.check_columns(np.ptp(y, axis=0) == 0, ids,
-                            "everyone has the same genotype; drop the variants")
+                            "all samples have the same genotype; drop the variants")
         share = y.mean(0) / 2
         layer = cls(np.minimum(share, 1 - share), ids or y.shape[1])
         layer.learned = True

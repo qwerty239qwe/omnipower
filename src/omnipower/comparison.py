@@ -103,12 +103,12 @@ class ComparisonDesign:
         if (self.effect is not None and self.effect_name == "fold_change" and self.family_size > 1
                 and self.data.pilot is None and np.ptp(self.data.spread) == 0):
             # Measured by validation/one_value.py.
-            notes += ("every feature was given the same variation, so this is a rough idea. Real ones differ: "
-                      "six data sets needed 1.1 to 2 times as many people. See from_pilot",)
+            notes += ("all features have identical variation, which underestimates the sample size: in six "
+                      "real datasets, 1.1 to 2 times as many participants were needed. See from_pilot",)
         if self.given_within is None or not self.data.counts:
             return notes
-        return notes + ("within_person is the correlation of true abundances, before counting noise; "
-                "measured on low counts it is weaker",)
+        return notes + ("within_person is the correlation of the true abundances, before counting noise; the "
+                        "correlation of low measured counts is weaker",)
 
     @property
     def test_name(self):
@@ -118,15 +118,15 @@ class ComparisonDesign:
             return "Fisher's exact test"
         name = "limma's moderated t-test" if self.moderate else "t-test"
         if self.sets is not None:
-            name += " on each person's gene set scores"
+            name += " on gene set scores"
         return f"{name} on changes" if self.control_arm else (
             f"paired {name}" if self.paired else name)
 
     @property
     def advice(self):
-        return ("raise max_n if a larger study is realistic" if self.n_controls is None else
-                f"the {self.n_controls} controls are fixed, so more controls may help more "
-                "than more cases")
+        return ("increase max_n if a larger study is feasible" if self.n_controls is None else
+                f"the number of controls is fixed at {self.n_controls}; additional controls may increase the "
+                "power more than additional cases")
 
     def describe(self):
         """The study as planned, for a record of it."""
@@ -215,10 +215,10 @@ class ComparisonDesign:
 def _size(value, name):
     require(isinstance(value, Real) and isfinite(value), f"{name} must be a number, got {value!r}")
     if name.startswith("cohens"):
-        require(value != 0, f"{name} of 0 means no difference; leave unchanged features out")
+        require(value != 0, f"{name} of 0 means no difference; omit unchanged features")
     else:
         require(value > 0, f"{name} must be above 0, e.g. 0.5 for halved in cases")
-        require(value != 1, f"{name} of 1 means no difference; leave unchanged features out")
+        require(value != 1, f"{name} of 1 means no difference; omit unchanged features")
     return float(value)
 
 
@@ -228,7 +228,7 @@ def comparison_design(data, *, cohens_d=None, cohens_ds=None, fold_change=None,
                       test=None, paired=False, control_arm=False, within_person=None):
     """Validate the arguments of plan_comparison."""
     check_layer(data)
-    require(not isinstance(data, Genotype), "Genotype data works only in plan_correlation")
+    require(not isinstance(data, Genotype), "Genotype data is supported only in plan_correlation")
     check_analysis(alpha, correction, dropout, test)
     given = {k: v for k, v in dict(
         cohens_d=cohens_d, cohens_ds=cohens_ds, fold_change=fold_change, fold_changes=fold_changes,
@@ -238,18 +238,20 @@ def comparison_design(data, *, cohens_d=None, cohens_ds=None, fold_change=None,
     for name in given:
         require(name in (one, several),
                 f"{type(data).__name__} data needs {one} or {several}, not {name}")
-    require(data.baseline_known, "the pilot has several groups that start at different levels, so say which one is the controls: "
-                                 'from_pilot(..., control="healthy")')
+    require(data.baseline_known, "the pilot has several groups with different baseline levels; specify the "
+                                 'control group: from_pilot(..., control="healthy")')
 
     ids = data.ids or tuple(f"F{i + 1}" for i in range(data.n_features))
     effect, named, sets = given.get(one), given.get(several), None
     if gene_sets is None:
-        require(changed_sets is None and changed_in_set is None, "changed_sets and changed_in_set need gene_sets")
+        require(changed_sets is None and changed_in_set is None,
+                "changed_sets and changed_in_set require gene_sets")
     else:
-        require(not isinstance(data, Binary), "gene_sets does not work with Binary data")
-        require(named is None, f"with gene_sets, use {one} and say which sets change with changed_sets")
-        require(data.factor is not None, "gene_sets needs data from a pilot, e.g. RNASeq.from_pilot(...): genes of a set "
-                                         "rise and fall together, and without knowing how much, power looks far too high")
+        require(not isinstance(data, Binary), "gene_sets does not support Binary data")
+        require(named is None, f"with gene_sets, use {one} and specify the changed sets with changed_sets")
+        require(data.factor is not None, "gene_sets requires pilot data, e.g. RNASeq.from_pilot(...): genes "
+                                         "of a set are correlated, and without these correlations the power "
+                                         "is far too high")
         require(changed_sets is None or changed_fraction is None, "give changed_sets or changed_fraction, not both")
         sets = read_gene_sets(gene_sets, changed_sets, changed_in_set, ids)
         data = copy(data)
@@ -281,21 +283,21 @@ def comparison_design(data, *, cohens_d=None, cohens_ds=None, fold_change=None,
         require(n_changed, f"changed_fraction={fraction} of {len(tested)} {what} rounds to no changed {what}; "
                            f"increase it, or use {none} for a study with no differences")
 
-    require(paired or not control_arm, "control_arm is for before and after studies: add paired=True")
-    require(paired or within_person is None, "within_person is for paired=True")
-    require(paired or data.between is None, "this pilot has people measured twice; use "
-                                            "paired=True, or leave person out of the pilot")
+    require(paired or not control_arm, "control_arm requires paired=True")
+    require(paired or within_person is None, "within_person requires paired=True")
+    require(paired or data.between is None, "this pilot has repeated measurements; use paired=True, or omit "
+                                            "person in from_pilot")
     if paired:
         require(not isinstance(data, Binary), "paired studies of Binary data are not supported yet")
         require(control_arm or (ratio is None and n_controls is None),
                 "ratio and n_controls do not apply to pairs without control_arm=True")
         if data.between is not None:
-            require(within_person is None, "leave out within_person: the pilot supplies it")
+            require(within_person is None, "omit within_person: it is estimated from the pilot")
         else:
             require(within_person is not None,
-                    "for pairs, say how alike a person's two measurements are: within_person, the "
-                    "correlation between them without any change (on logs for LogNormal and "
-                    "Counts), or use from_pilot(..., groups=visit, person=...)")
+                    "paired studies require within_person, the correlation between a person's two "
+                    "measurements in the absence of change (on logs for LogNormal and Counts), or "
+                    "from_pilot(..., groups=visit, person=...)")
             try:
                 within_person = np.broadcast_to(np.asarray(within_person, float), (len(ids),))
             except (TypeError, ValueError):

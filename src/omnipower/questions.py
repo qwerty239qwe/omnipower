@@ -96,7 +96,7 @@ class CorrelationDesign:
     effect_label = property(lambda self: "beta" if self.genetic else "correlation")
     genetic = property(lambda self: isinstance(self.x, Genotype))
     linear = property(lambda self: self.x.linear)
-    advice = "raise max_n if a larger study is realistic"
+    advice = "increase max_n if a larger study is feasible"
     exact = False
 
     def __str__(self):
@@ -110,8 +110,7 @@ class CorrelationDesign:
                                        "than all of the trait's variance at this maf")
         for rho in [self.rho] if self.pairs is None else [r for *_, r in self.pairs]:
             require(rho is None or (0 < abs(rho) <= 1),
-                    f"rho must be between -1 and 1 and not 0, got {rho}; "
-                    "leave unlinked pairs out")
+                    f"rho must be between -1 and 1 and not 0, got {rho}; omit unlinked pairs")
         self._check_observed()
         check_reliability(self.x, self.rel_x, "x")
         check_reliability(self.y, self.rel_y, "y")
@@ -159,9 +158,9 @@ class CorrelationDesign:
     def notes(self):
         bad = [name for name, layer, rel in (("x", self.x, self.rel_x), ("y", self.y, self.rel_y))
                if not noise_fits(layer, rel)]
-        return tuple(f"the {name} pilot's correlations are too close to come with this much assay "
-                     "noise, so the strength of neighbours' links is approximate; the links you "
-                     "specify are exact" for name in bad) + tuple(
+        return tuple(f"the correlations in the {name} pilot are too strong for this level of assay noise, so "
+                     "the strength of links between correlated neighbours is approximate; the specified "
+                     "links are exact" for name in bad) + tuple(
             note for layer in (self.x, self.y) for note in layer.notes)
 
     @property
@@ -328,16 +327,17 @@ def correlation_design(x, y, *, rho=None, pairs=None, beta=None, betas=None, eff
             "partner_fraction and partners only apply to rho and beta")
     check_layer(x)
     check_layer(y)
-    require(x.between is None and y.between is None, "a pilot with person describes repeated "
-            "measurements; for correlations use one sample per person, without person")
+    require(x.between is None and y.between is None, "a pilot with person contains repeated measurements; "
+                                                     "for correlations use one sample per participant, "
+                                                     "without person")
     check_analysis(alpha, correction, dropout, test)
     require(not isinstance(x, Binary) and not isinstance(y, Binary),
-            "Binary data works only in plan_comparison for now")
+            "Binary data is supported only in plan_comparison")
 
-    require(not (x.compositional or y.compositional), "compositional only works in plan_comparison")
+    require(not (x.compositional or y.compositional), "compositional is supported only in plan_comparison")
     genetic = isinstance(x, Genotype)
-    require(not isinstance(y, Genotype), "give the genotypes first: plan_correlation(genotypes, y)")
-    require(genetic or (beta is None and betas is None), "beta and betas need a Genotype layer")
+    require(not isinstance(y, Genotype), "the genotypes must come first: plan_correlation(genotypes, y)")
+    require(genetic or (beta is None and betas is None), "beta and betas require a Genotype layer")
     x_ids = x.ids or tuple(f"X{i + 1}" for i in range(x.n_features))
     y_ids = y.ids or tuple(f"Y{i + 1}" for i in range(y.n_features))
     x_index, y_index = ({v: i for i, v in enumerate(ids)} for ids in (x_ids, y_ids))
@@ -352,18 +352,18 @@ def correlation_design(x, y, *, rho=None, pairs=None, beta=None, betas=None, eff
     if x.counts or y.counts or any(np.any(getattr(v, "missing", 0)) for v in (x, y)):
         require(effect_scale != "observed", 'effect_scale="observed" is not supported for counts '
                                             'or missing values yet; use "underlying"')
-        require(effect_scale, "with counts or missing values, say what the effect means:\n"
-                '  effect_scale="underlying": the link of the true abundances, before counting '
-                "noise or values too low to detect weaken it")
+        require(effect_scale, "for counts or missing values, specify the effect scale:\n"
+                              '  effect_scale="underlying": the correlation of the true abundances, before it '
+                              "is weakened by counting noise or values below the detection limit")
     if x.linear and y.counts and y.log_var is None:
         # A gamma would bend the line; beta is a slope on the log scale, so abundances are
         # log-normal here, with the same variance.
         y = copy(y)
         y.log_var = np.log1p(y.dispersion)
     require(effect_scale or ((rel_x == 1).all() and (rel_y == 1).all()),
-            "with reliability below 1, say what rho means:\n"
-            '  effect_scale="underlying": the real correlation, before assay noise weakens it\n'
-            '  effect_scale="observed": the correlation as measured, noise included '
+            'for reliability below 1, specify the effect scale:\n'
+            '  effect_scale="underlying": the true correlation, before it is weakened by assay noise\n'
+            '  effect_scale="observed": the measured correlation, including noise '
             "(use this for a correlation from a comparable published study)")
 
     if pairs is not None:
@@ -387,13 +387,13 @@ def correlation_design(x, y, *, rho=None, pairs=None, beta=None, betas=None, eff
                          "increase it, or use pairs={} for a study with no associations")
 
     require(tested_pairs is not None or x.n_features * y.n_features <= 20_000_000,
-            "that is too many tests to list; plan one pair instead, with correction=None and "
-            f"alpha={alpha / x.n_features / y.n_features:.2g} (alpha divided by the tests)")
+            "too many tests to list; plan a single pair instead, with correction=None and "
+            f"alpha={alpha / x.n_features / y.n_features:.2g} (alpha divided by the number of tests)")
     if tested_pairs is None:
         tested = (np.repeat(np.arange(x.n_features), y.n_features),
                   np.tile(np.arange(y.n_features), x.n_features))
     else:
-        require(pairs is not None, "tested_pairs needs pairs, so it is clear which links are tested")
+        require(pairs is not None, "tested_pairs requires pairs, which define the links")
         located = [_locate(tuple(p), x_index, y_index) for p in tested_pairs]
         require(located, "tested_pairs is empty")
         require(len(set(located)) == len(located), "tested_pairs contains duplicates")

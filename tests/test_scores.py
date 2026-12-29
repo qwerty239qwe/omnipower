@@ -59,7 +59,7 @@ def test_a_published_score():
     """Schizophrenia, PGC 2022: heritability 0.24, 53,386 cases, 77,258 controls. It explained 7.3%."""
     score = op.PolygenicScore(heritability=.24, gwas_n=(53_386, 77_258), prevalence=.01)
     assert score.r2 == pytest.approx(.115, abs=.001)
-    assert "at best" in op.plan_score(score).estimate_power(50, method="formula").notes[0]
+    assert "at most" in op.plan_score(score).estimate_power(50, method="formula").notes[0]
     # An r2 of 7.3% should separate patients about as well as was found: AUC 0.72.
     found = op.PolygenicScore(r2=.073, prevalence=.01)
     assert norm.cdf(found.cohens_d / math.sqrt(2)) == pytest.approx(.72, abs=.03)
@@ -152,7 +152,7 @@ def test_record():
     (dict(heritability=.3, gwas_n=0), "gwas_n"),
     (dict(heritability=.3, gwas_n=(500, 500)), "prevalence"),
     (dict(heritability=.3, gwas_n=1000, prevalence=.1), "cases, controls"),
-    (dict(r2=.1, gwas_n=1000), "gwas_n goes with heritability"),
+    (dict(r2=.1, gwas_n=1000), "gwas_n applies only to heritability"),
     (dict(odds_ratio=1), "odds_ratio"),
     (dict(odds_ratio=-2), "odds_ratio"),
     (dict(odds_ratio=2, prevalence=.1), "prevalence"),
@@ -160,7 +160,7 @@ def test_record():
     (dict(odds_ratios={"rs1": 1.2}, maf={"rs2": .1}), "same variants"),
     (dict(odds_ratios={"rs1": 1.2}, maf={"rs1": 1}), "maf must be"),
     (dict(odds_ratios={}, maf={}), "at least one variant"),
-    (dict(betas={"rs1": 2}, maf={"rs1": .5}), "more than all"),
+    (dict(betas={"rs1": 2}, maf={"rs1": .5}), "more than the total variance"),
     (dict(r2=.1, portability=0), "portability"),
     (dict(r2=.1, variants=5), "variants"),
 ])

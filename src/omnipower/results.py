@@ -33,11 +33,12 @@ class CutoffResult:
     """The power for one set of targets, from `Result.at`.
 
     Attributes:
-        power: Share of the targets that a study finds, on average, from 0 to 1.
-        power_ci: 95% interval of `power`. It covers only the luck of the simulation, not whether the effect
-            you chose is right. `None` from the formula.
-        p_any_target: Chance that a study finds at least one target. `None` if the formula can't tell.
-        n_targets: How many targets there are. An average, if it varies between simulated studies.
+        power: Average proportion of the targets that a study detects, from 0 to 1.
+        power_ci: 95% confidence interval of `power`. It covers only the simulation error, not the uncertainty
+            of the assumed effect. `None` for the formula.
+        p_any_target: Probability that a study detects at least one target. `None` if not available from the
+            formula.
+        n_targets: Number of targets, or their average if it varies between simulated studies.
 
     Examples:
         >>> import omnipower as op
@@ -54,50 +55,50 @@ class CutoffResult:
 
 @dataclass(frozen=True, repr=False)
 class Result:
-    """The answer to one question about a study. Print it for a summary, or take single fields.
+    """The result of an estimate. Print it for an overview, or access individual fields.
 
-    A field is `None` if it does not apply or could not be worked out; `unavailable` says why.
+    A field is `None` if it does not apply or is not available; `unavailable` states the reason.
 
     Attributes:
-        n: People with usable data: cases, for groups; pairs, if paired; the treated, with a control arm;
-            people with both measurements, for links.
-        n_total: The same with controls added. For pairs still the number of pairs.
-        n_recruited: How many to recruit, to have enough after dropout. For groups a dict,
-            `{"cases": 34, "controls": 34}`, with 0 controls if you gave `n_controls`.
-        effect: The effect planned for, or the smallest one found by `estimate_detectable_effect`. `None` if
-            features or pairs have their own.
+        n: Number of participants with usable data: cases for groups, pairs for paired studies, treated
+            participants with a control arm, and participants with both measurements for links.
+        n_total: The same including controls. For pairs, the number of pairs.
+        n_recruited: Number to recruit, allowing for dropout. For groups a dict, `{"cases": 34, "controls":
+            34}`, with 0 controls if `n_controls` was given.
+        effect: The planned effect, or the smallest one found by `estimate_detectable_effect`. `None` if
+            features or pairs have individual effects.
         effect_scale: For links: `"underlying"` or `"observed"`, as planned.
-        family_size: Number of tests that the correction covers.
-        correction: The correction for testing many features.
-        alpha: The error rate that the correction aims for.
+        family_size: Number of tests covered by the correction.
+        correction: Correction for multiple testing.
+        alpha: Target error rate of the correction.
         method: `"simulation"` or `"formula"`.
-        simulations: Number of simulated studies. `None` from the formula.
-        fdr: Share of findings that are false, on average over the simulated studies. A study that finds
-            nothing counts as 0. `None` from the formula.
-        fdr_ci: 95% interval of `fdr`, from the luck of the simulation only.
-        fwer: Chance that a study has any false finding.
-        p_any_rejection: Chance that a study finds anything, true or false.
-        by_cutoff: A `CutoffResult` for every one of the `cutoffs`, or under `None` for what you planned.
-        unavailable: Why fields are `None`: `{field: reason}`.
-        notes: Things to know about this answer. Worth reading.
-        tried: For a sample size: the results for every size tried on the way. Sizes with clearly too little
-            or too much power had fewer simulations.
-        crossing: For a sample size: the result that made the search stop at this `n`.
-        confirmed: For a simulated sample size: did a run on fresh random numbers reach the power too?
-        effect_name: What `effect` is, such as `"fold change"` or `"rho"`.
+        simulations: Number of simulated studies. `None` for the formula.
+        fdr: False discovery rate: the average proportion of findings that are false. A simulated study without
+            findings counts as 0. `None` for the formula.
+        fdr_ci: 95% confidence interval of `fdr`. It covers only the simulation error.
+        fwer: Family-wise error rate: the probability that a study has any false finding.
+        p_any_rejection: Probability that a study has any finding, true or false.
+        by_cutoff: A `CutoffResult` for each of the `cutoffs`, or under `None` for the planned effects.
+        unavailable: Reasons why fields are `None`: `{field: reason}`.
+        notes: Warnings and remarks that affect the interpretation of the result.
+        tried: For a sample size: the results of all sizes evaluated in the search. Sizes with clearly
+            insufficient or excessive power were simulated fewer times.
+        crossing: For a sample size: the result at which the search stopped.
+        confirmed: For a simulated sample size: whether the independent confirmation run also reached the target
+            power.
+        effect_name: Type of `effect`, such as `"fold change"` or `"rho"`.
         n_controls: Number of controls. `None` for links and for pairs without a control arm.
-        power_range: Lowest and highest power that a pilot leaves open, as its few people may all be more
-            alike than most, or less. For groups and pairs planned from a pilot.
-        n_range: The same for a sample size: `(lowest, highest)`. If the highest is `None`, not even
-            `max_n` may be enough.
-        paired: `True` if everyone was measured twice, or for matched pairs.
+        power_range: Lowest and highest power compatible with the pilot, whose few participants may vary more or
+            less than the population. For groups and pairs planned from a pilot.
+        n_range: The same for the sample size: `(lowest, highest)`. The highest is `None` if even `max_n` may
+            not be sufficient.
+        paired: `True` if every participant was measured twice, or for matched pairs.
         test: Name of the test, for groups and pairs.
-        seed: Start of the random numbers. Needed to repeat the answer.
-        confirming: `True` if this comes from the confirmation run of a sample size, which uses random
-            numbers of its own.
-        replicates: What every simulated study found: `{score: one value per study}`.
-        design: The checked plan behind this answer. For omnipower's own use.
-        solved_for: What you asked for: `"power"`, `"n"` or `"effect"`.
+        seed: Seed of the random numbers, needed to reproduce the result.
+        confirming: `True` for the confirmation run of a sample size, which uses independent random numbers.
+        replicates: Outcome of every simulated study: `{score: one value per study}`.
+        design: The validated plan behind this result, for internal use.
+        solved_for: The estimated quantity: `"power"`, `"n"` or `"effect"`.
 
     Examples:
         >>> import omnipower as op
@@ -140,17 +141,16 @@ class Result:
     solved_for: str = "power"
 
     def at(self, cutoff: float | None = None) -> CutoffResult:
-        """The power for one of several `cutoffs`, with its interval.
+        """Return the power for one of several `cutoffs`, with its confidence interval.
 
         Args:
-            cutoff: One of the `cutoffs` that you asked for, such as 0.3. Leave it out if there is just one,
-                or none.
+            cutoff: One of the requested `cutoffs`, such as 0.3. Not needed if there is only one, or none.
 
         Returns:
             A `CutoffResult`.
 
         Raises:
-            ValueError: If you did not ask for this cutoff, or there are several and you give none.
+            ValueError: If this cutoff was not requested, or if there are several and none is specified.
 
         Examples:
             >>> import omnipower as op
@@ -163,36 +163,36 @@ class Result:
         if cutoff is None and len(self.by_cutoff) == 1:
             return next(iter(self.by_cutoff.values()))
         if cutoff not in self.by_cutoff:
-            raise ValueError(f"no such cutoff; choose with by_cutoff[...] from {list(self.by_cutoff)}")
+            raise ValueError(f"specify one of the cutoffs {list(self.by_cutoff)}")
         return self.by_cutoff[cutoff]
 
     @property
     def power(self) -> float:
-        """Share of the real effects that a study finds, on average, from 0 to 1.
+        """Average proportion of the true effects that a study detects, from 0 to 1.
 
-        If you asked for several `cutoffs`, use `at(cutoff).power` instead.
+        With several `cutoffs`, use `at(cutoff).power` instead.
         """
         return self.at().power
 
     def summarize(self) -> str:
-        """The plan in full sentences, for a grant application or a methods section.
+        """Describe the plan in full sentences, for a grant application or a methods section.
 
-        Below them is a table of every assumption and its source. `chosen` is what you decided; add your reason
-        for it. `default` is what you left as it was, so check that it suits you. The rest names the pilot or
-        public study that a number was measured in, or says `calculated`. The notes at the end are for you, not
-        for your readers.
+        The text is followed by a table of all assumptions and their sources. `chosen` marks values that you
+        specified; justify them in the application. `default` marks values left unchanged; check that they are
+        appropriate. Other sources are the pilot or public study that a value was estimated from, or
+        `calculated`. The notes at the end are intended for you, not for the application.
 
         Returns:
-            The text, to `print` or to copy.
+            The text, to print or copy.
 
         Examples:
             >>> import omnipower as op
             >>> study = op.plan_comparison(op.Proteomics(cv=0.6), fold_change=1.5)
             >>> print(study.estimate_sample_size(method="formula").summarize())
-            We need 31 cases and 31 controls with usable data. The chance (power) of
-            finding a 1.5-fold difference is then 81%, using a t-test at a significance
-            level of 5%. The numbers for the protein are assumed, not measured. Calculated
-            by formula with omnipower 0.1.0.
+            The study requires 31 cases and 31 controls with usable data. The probability
+            (power) of detecting a 1.5-fold difference is then 81%, using a t-test at a
+            significance level of 5%. The parameters of the protein are assumed, not
+            measured. Calculated by formula with omnipower 0.1.0.
             <BLANKLINE>
             Assumption              Value     Source
             Variation (cv)          0.6       chosen
@@ -203,15 +203,16 @@ class Result:
         return summarize(self)
 
     def to_dict(self, replicates: bool = False) -> dict[str, Any]:
-        """Everything needed to report this plan or check it later, ready for `json.dump`.
+        """Export everything needed to report or verify the plan, ready for `json.dump`.
 
-        Of a pilot it holds only the average and variation of each feature, no person's values.
+        For a pilot, only the average and variation of each feature are included, not the values of individual
+        participants.
 
         Args:
-            replicates: Also add what every simulated study found.
+            replicates: Also include the outcome of every simulated study.
 
         Returns:
-            The result, the plan behind it, and the versions of omnipower and numpy.
+            The result, the underlying plan, and the versions of omnipower and numpy.
 
         Examples:
             >>> import omnipower as op
@@ -267,10 +268,10 @@ class Result:
             lines.append(f"  {label}: {c.power:.1%}{ci}, {c.n_targets} "
                          + (f"changed {self.design.noun if self.design else 'feature'}(s)" if groups else "link(s)" if cutoff is None else "true association(s)"))
         if self.power_range:
-            line = "  doubt from the pilot: power could be {:.0%} to {:.0%}".format(*self.power_range)
+            line = "  pilot uncertainty: power {:.0%} to {:.0%}".format(*self.power_range)
             if self.n_range:
                 low, high = self.n_range
-                line += f"; the n needed, {low} " + (f"to {high}" if high else "or more")
+                line += f"; n needed {low} " + (f"to {high}" if high else "or more")
             lines.append(line)
         if self.fdr is not None:
             lines.append(f"  false discovery rate: {self.fdr:.1%}")
@@ -289,10 +290,10 @@ class Result:
 
 @dataclass(frozen=True)
 class PowerCurve:
-    """The power at several sizes, from `Study.estimate_power_curve`.
+    """The power at several sample sizes, from `Study.estimate_power_curve`.
 
     Attributes:
-        results: One `Result` per size, smallest first.
+        results: One `Result` per size, in increasing order.
 
     Examples:
         >>> import omnipower as op
@@ -306,16 +307,16 @@ class PowerCurve:
     results: tuple[Result, ...]
 
     def first_crossing(self, power: float = 0.8, cutoff: float | None = None) -> int | None:
-        """The smallest of these sizes that reaches a power.
+        """Find the smallest of these sizes that reaches the target power.
 
-        `Study.estimate_sample_size` also looks at the sizes in between.
+        `Study.estimate_sample_size` also evaluates the sizes in between.
 
         Args:
-            power: Share of the real effects to find, between 0 and 1.
-            cutoff: One of the `cutoffs` that you asked for, if there are several.
+            power: Target power, between 0 and 1.
+            cutoff: One of the requested `cutoffs`, if there are several.
 
         Returns:
-            The size, counted as `Result.n`, or `None` if none is enough.
+            The size, defined as in `Result.n`, or `None` if no size is sufficient.
 
         Examples:
             >>> import omnipower as op
@@ -327,12 +328,12 @@ class PowerCurve:
         return next((r.n for r in self.results if r.at(cutoff).power >= power), None)
 
     def rows(self) -> list[dict[str, Any]]:
-        """The curve as a table, for `pandas.DataFrame(curve.rows())`.
+        """Return the curve as a table, for `pandas.DataFrame(curve.rows())`.
 
         Returns:
             One dict per size and cutoff, with the keys `n`, `cutoff`, `power`, `power_low` and `power_high`
-            (95% interval), `pilot_low` and `pilot_high` (what the pilot leaves open), `p_any_target`,
-            `n_targets`, `fdr` and `fwer`.
+            (95% confidence interval), `pilot_low` and `pilot_high` (uncertainty from the pilot),
+            `p_any_target`, `n_targets`, `fdr` and `fwer`.
 
         Examples:
             >>> import omnipower as op
@@ -352,26 +353,26 @@ class PowerCurve:
 
     def plot(self, ax: "matplotlib.axes.Axes | None" = None, *, power: float | None = 0.8,
              label: str | None = None, **style: Any) -> "matplotlib.axes.Axes":
-        """Draw the curve. This needs matplotlib.
+        """Plot the power curve. Requires matplotlib.
 
-        The small bars show the luck of the simulation: the 95% interval of the power. The shaded band, for
-        plans from a pilot, shows what the few people of the pilot leave open. Several `cutoffs` get a line
-        each.
+        Error bars show the simulation error: the 95% confidence interval of the power. The shaded band, for
+        plans from a pilot, shows the uncertainty due to the small size of the pilot. Several `cutoffs` are
+        drawn as separate lines.
 
-        Draw several curves one after the other to compare them in one chart. In a script,
+        Consecutive calls draw into the same chart, to compare several curves. In a script,
         `matplotlib.pyplot.figure()` starts a new one.
 
         Args:
-            ax: The matplotlib chart to draw into, such as one panel of a figure. If left out, the current
-                one, or a new one.
-            power: Height of the dashed line, between 0 and 1. `None` for no line.
+            ax: Matplotlib axes to draw into, such as one panel of a figure. Defaults to the current axes, or
+                new ones.
+            power: Height of the dashed target line, between 0 and 1. `None` for no line.
             label: Name of the curve in the legend.
-            **style: Anything else goes to matplotlib's `errorbar`, such as `color="black"`, `marker="s"`,
+            **style: Further arguments for matplotlib's `errorbar`, such as `color="black"`, `marker="s"`,
                 `linestyle=":"`, `linewidth=2` or `capsize=0`.
 
         Returns:
-            The matplotlib chart, to change it further or save it: `ax.set_title("IL-6")`,
-            `ax.set_xlim(0, 100)`, `ax.figure.savefig("power.pdf")`.
+            The matplotlib axes, for further changes or saving: `ax.set_title("IL-6")`, `ax.set_xlim(0, 100)`,
+            `ax.figure.savefig("power.pdf")`.
 
         Raises:
             ImportError: If matplotlib is not installed.
@@ -383,7 +384,7 @@ class PowerCurve:
             ...     curve = study.estimate_power_curve([10, 20, 30, 40], method="formula")
             ...     ax = curve.plot(label=f"{fold}-fold")
             >>> ax.get_xlabel()
-            'People per group'
+            'Participants per group'
         """
         try:
             import matplotlib.pyplot as plt
@@ -403,7 +404,7 @@ class PowerCurve:
             look = {"marker": "osD^vP"[len(ax.containers) % 6], "capsize": 2} | style
             line = ax.errorbar(n, height, bars, label=", ".join(filter(None, names)) or None, **look)[0]
         if all(r.power_range for r in self.results):
-            name = "What the pilot leaves open"
+            name = "Pilot uncertainty"
             ax.fill_between(n, *np.transpose([r.power_range for r in self.results]), color=line.get_color(),
                             alpha=.2, linewidth=0, label=None if name in ax.get_legend_handles_labels()[1] else name)
         if power is not None:
@@ -413,7 +414,7 @@ class PowerCurve:
             counts = before
         elif before:
             counts = f"{before} or {counts[0].lower()}{counts[1:]}"
-        ax.set(xlabel=counts, ylabel="Power (share of real effects found)", ylim=(-.02, 1.02))
+        ax.set(xlabel=counts, ylabel="Power (proportion of true effects detected)", ylim=(-.02, 1.02))
         ax.yaxis.set_major_formatter("{x:.0%}")
         if ax.get_legend_handles_labels()[1]:
             ax.legend()
@@ -423,9 +424,9 @@ class PowerCurve:
         """What n counts, for the axis."""
         last = self.results[-1]
         if last.n_controls is None:
-            return "Pairs" if last.paired else "People with both measurements"
+            return "Pairs" if last.paired else "Participants with both measurements"
         if all(r.n_controls == r.n for r in self.results):
-            return "People per group"
+            return "Participants per group"
         fixed = last.design.n_controls
         controls = f"{fixed} controls" if fixed else f"{last.design.ratio:g} controls each"
-        return f"{'Treated people' if last.paired else 'Cases'} (plus {controls})"
+        return f"{'Treated participants' if last.paired else 'Cases'} (plus {controls})"

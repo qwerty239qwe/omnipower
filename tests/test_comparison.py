@@ -83,7 +83,7 @@ def test_smallest_study():
 
 
 def test_too_few_fixed_controls():
-    with pytest.raises(ValueError, match="more controls"):
+    with pytest.raises(ValueError, match="additional controls"):
         compare(op.Normal(), cohens_d=.3, n_controls=10).estimate_sample_size(method="formula")
 
 

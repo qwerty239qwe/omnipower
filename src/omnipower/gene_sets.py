@@ -73,8 +73,8 @@ def read_gene_sets(gene_sets, changed_sets, changed_in_set, ids):
             rows += [len(names)] * len(measured)
             columns += measured
             names.append(str(name))
-    require(names, f"none of the features in gene_sets are in the data. Do both use the same kind of ID? "
-                   f"The data has {ids[0]!r}, gene_sets has {min(listed, default='nothing')!r}")
+    require(names, "none of the features in gene_sets are in the data; check that both use the same type of "
+                   f"ID. The data contains {ids[0]!r}, gene_sets contains {min(listed, default='nothing')!r}")
     require(len(set(names)) == len(names), "names of gene sets must be unique")
     size = np.bincount(rows)
     weights = csr_matrix((1 / size[rows], (rows, columns)), (len(names), len(ids)))
@@ -95,7 +95,7 @@ def read_gene_sets(gene_sets, changed_sets, changed_in_set, ids):
     notes = () if changed == () else (
         f"assumes that {part:.0%} of the genes in a changed set change, all in the same direction",)
     if len(names) < len(gene_sets):
-        notes += (f"{len(gene_sets) - len(names)} gene set(s) left out: none of their genes are in the data",)
+        notes += (f"{len(gene_sets) - len(names)} gene set(s) excluded: none of their genes are in the data",)
     found = len(set(columns)) / len(listed)
     if found < 0.5:
         notes += (f"only {found:.0%} of the genes in gene_sets are in the data",)
