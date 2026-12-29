@@ -168,7 +168,7 @@ def noise_fits(layer, reliability):
     left = reliability - 1 + shrink         # the diagonal beyond (1 - shrink) * f.T @ f
     if left.min() >= 0:
         return True
-    if len(left) > 2000:    # ponytail: only the sure cases, a full check would take minutes
+    if len(left) > 2000:    # the full check would take minutes: reject only what is clearly impossible
         return left.max() >= 0
     signal = (1 - shrink) * (f.T @ f) + np.diag(left)
     return np.linalg.eigvalsh(signal)[0] >= -1e-9

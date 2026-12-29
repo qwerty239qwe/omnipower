@@ -233,7 +233,7 @@ class CorrelationDesign:
             return with_effects(rng.choice(p, self.n_links, replace=False),
                                 rng.choice(q, self.n_links, replace=False))
         few = np.repeat(rng.choice(min(p, q), self.n_links // k, replace=False), k)
-        # Dealt round like cards: partners are shared only once everyone has been used.
+        # Partners are shared only once every feature has been used.
         many = np.resize(rng.permutation(max(p, q)), self.n_links)
         return with_effects(few, many) if p <= q else with_effects(many, few)
 
@@ -356,8 +356,8 @@ def correlation_design(x, y, *, rho=None, pairs=None, beta=None, betas=None, eff
                               '  effect_scale="underlying": the correlation of the true abundances, before it '
                               "is weakened by counting noise or values below the detection limit")
     if x.linear and y.counts and y.log_var is None:
-        # A gamma would bend the line; beta is a slope on the log scale, so abundances are
-        # log-normal here, with the same variance.
+        # beta is a slope on the log scale, which gamma abundances would not follow linearly, so
+        # they are log-normal here, with the same variance.
         y = copy(y)
         y.log_var = np.log1p(y.dispersion)
     require(effect_scale or ((rel_x == 1).all() and (rel_y == 1).all()),

@@ -472,7 +472,7 @@ class LogNormal(_Layer):
         return layer
 
     def set_variance(self, variance):
-        self.cv = np.sqrt(np.expm1(np.minimum(variance, 100)))     # 100 is beyond absurd
+        self.cv = np.sqrt(np.expm1(np.minimum(variance, 100)))     # the limit avoids overflow
 
     def sample(self, z, rng=None, effect=1.0):
         """Turn standard normals (samples x features) into measurements."""
@@ -654,7 +654,7 @@ class Counts(_Layer):
     def _abundance(self, z):
         if self.log_var is None:
             return gamma.ppf(ndtr(z), 1 / self.dispersion, scale=self.mean * self.dispersion)
-        # The limit is absurd, but a very rare variant can push someone there, and beyond the sampler.
+        # The limit is the largest mean that the Poisson sampler is given; very rare variants can exceed it.
         a = np.sqrt(self.log_var) * z
         a -= self.log_var / 2
         np.exp(a, out=a)

@@ -21,7 +21,7 @@ class GeneSets:
     changed: tuple | None   # which sets differ; None: drawn at random
     part: float             # share of the features in a changed set that differ
     notes: tuple
-    settled: bool = False   # take the pilot at its word, for the ends of a range
+    settled: bool = False   # use the pilot's variances as they are, for the ends of a range
 
     def members(self, ids):
         """The measured features of each set."""

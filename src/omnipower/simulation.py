@@ -16,8 +16,8 @@ from .population import products
 from .questions import meets, read_p_values, valid_p
 from .results import CutoffResult, Result
 
-# ponytail: fixed small pool. 8 threads are 15-30% faster for groups with thousands of features,
-# no faster for correlations, and need twice the memory.
+# 8 threads are 15-30% faster for groups with thousands of features, no faster for correlations,
+# and need twice the memory.
 WORKERS = min(4, os.cpu_count() or 1)
 THREADS_FROM = 20_000  # see _work; in smaller studies threads cost more than they save
 
@@ -210,7 +210,7 @@ def _interval(values):
     """95% interval for a mean over replicates, all between 0 and 1."""
     mean, b = values.mean(), len(values)
     if np.isin(values, (0, 1)).all() or np.ptp(values) == 0:
-        # Wilson: stays honest when every replicate gives the same answer, and is
+        # Wilson interval: remains valid when every replicate gives the same answer, and is
         # never too narrow, since 0-1 values vary the most.
         centre = (mean + 1.96**2 / (2 * b)) / (1 + 1.96**2 / b)
         half = 1.96 / (1 + 1.96**2 / b) * np.sqrt(mean * (1 - mean) / b + 1.96**2 / (4 * b**2))

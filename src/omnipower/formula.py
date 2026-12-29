@@ -131,7 +131,7 @@ def _genotype_spreads(maf, n):
 def slope_power(r, maf, n, alpha):
     """Power of the slope test in a linear regression on genotypes, averaged over those that n
     people may turn out to have: with a rare allele, perhaps none at all."""
-    # ponytail: about 1 ms per variant with its own maf; share maf values if there are 100,000s
+    # Takes about 1 ms per distinct maf, so 100,000s of variants should share maf values.
     r = np.minimum(np.abs(r), 1 - 1e-12)
     unique, back = np.unique(np.c_[maf, r], axis=0, return_inverse=True)
     critical, power, last = t.isf(alpha / 2, n - 2), [], None
