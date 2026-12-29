@@ -60,7 +60,8 @@ class PolygenicScore(Normal):
         r2: Proportion of the trait variance that the score explains: 0.05 means 5%. With `prevalence`, of the
             liability to the disease, as usually published.
         heritability: Proportion of the trait variance that all common variants explain together. With `gwas_n`,
-            it determines the expected accuracy of a score from that GWAS.
+            it determines the expected accuracy of a score from that GWAS. With `prevalence`, on the liability
+            scale.
         gwas_n: With `heritability`: size of the GWAS behind the score: the number of participants, or `(cases,
             controls)` for a disease.
         odds_ratio: For a disease: odds ratio per SD of the score, as usually published.
@@ -71,8 +72,9 @@ class PolygenicScore(Normal):
         maf: With `odds_ratios` or `betas`: allele frequencies of the same variants: `{"rs1": 0.25}`. For odds
             ratios, that of the allele to which the ratio refers, which can be above 0.5. For betas, that of
             either allele.
-        prevalence: For a disease, with `r2` or `heritability`: proportion of the population that develops it,
-            at most 0.5.
+        prevalence: Only for a binary phenotype, with `r2` or `heritability`: proportion of the population with
+            the disease, or beyond the cutoff if a continuous measurement was binarized. At most 0.5. Omit it for
+            a continuous phenotype.
         variants: With `heritability`: number of independent variants in the genome. 60,000 is appropriate for
             common variants in Europeans.
         portability: Proportion of the r2 retained in the planned study, if the ancestry of its participants

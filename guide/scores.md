@@ -5,15 +5,18 @@ A polygenic score (PGS or PRS) combines many variants into one number per person
 - the sample size needed to show that a score predicts a trait or disease
 - the size of the GWAS needed to build a score
 
-The accuracy of the score can be specified in several ways.
+The accuracy of the score can be specified in several ways. They depend on the phenotype:
+
+- A **trait** is a continuous phenotype, such as height or blood pressure.
+- A **disease** is any binary phenotype, including a continuous measurement that was binarized with a cutoff.
 
 ## Known R² or odds ratio
 
 ```python
 import omnipower as op
 
-trait = op.PolygenicScore(r2=0.05)               # explains 5% of a trait
-disease = op.PolygenicScore(odds_ratio=1.5)      # odds of the disease, per SD of the score
+trait = op.PolygenicScore(r2=0.05)               # continuous: explains 5% of a trait
+disease = op.PolygenicScore(odds_ratio=1.5)      # binary: odds of the disease, per SD of the score
 
 for score in (trait, disease):
     print(op.plan_score(score).estimate_sample_size(method="formula"))
@@ -40,7 +43,7 @@ cases and controls. For two controls per case, use `plan_score(disease, ratio=2)
 If no score exists yet, its expected accuracy follows from the size of the GWAS and the heritability of the trait:
 
 ```python
-score = op.PolygenicScore(heritability=0.3, gwas_n=100_000)
+score = op.PolygenicScore(heritability=0.3, gwas_n=100_000)      # continuous phenotype, no prevalence
 print(f"{score.r2:.1%}")
 print(op.plan_score(score).estimate_sample_size(method="formula").n)
 ```
@@ -54,7 +57,7 @@ Use the SNP heritability, which many GWAS report from LDSC. For a disease, speci
 prevalence:
 
 ```python
-disease = op.PolygenicScore(heritability=0.24, gwas_n=(53_386, 77_258), prevalence=0.01)
+disease = op.PolygenicScore(heritability=0.24, gwas_n=(53_386, 77_258), prevalence=0.01)     # binary phenotype
 print(f"{disease.r2:.1%}")
 ```
 
@@ -66,6 +69,30 @@ print(f"{disease.r2:.1%}")
     These are the values of a real schizophrenia GWAS. The expected R² is 11.5%, and the published score explained 7.3%
     ([Trubetskoy and others, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9392466/)). Therefore also plan with half the R²:
     `op.PolygenicScore(r2=0.057, prevalence=0.01)`.
+
+### Continuous or binarized phenotype
+
+`prevalence` applies only to binary phenotypes. For a continuous phenotype, omit it. If a continuous measurement is
+binarized, `prevalence` is the proportion of the population beyond the cutoff. The same GWAS and study, with the measurement
+kept continuous and with the highest 30% defined as cases:
+
+```python
+continuous = op.PolygenicScore(heritability=0.3, gwas_n=100_000)
+binarized = op.PolygenicScore(heritability=0.3, gwas_n=(30_000, 70_000), prevalence=0.3)
+
+print(op.plan_score(continuous).estimate_sample_size(method="formula").n_total)
+print(op.plan_score(binarized, ratio=70 / 30).estimate_sample_size(method="formula").n_total)
+```
+
+```text
+76
+200
+```
+
+Binarizing discards information, so analyse the continuous values if they are available.
+
+With `prevalence`, the heritability must be on the **liability scale**. For a binarized measurement that is approximately normally
+distributed, this is the heritability of the original measurement.
 
 ## Required GWAS size
 
