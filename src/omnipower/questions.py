@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from copy import copy
 from dataclasses import dataclass, replace
 from functools import cached_property
-from math import ceil
+from math import ceil, sqrt
 from numbers import Integral, Real
 from typing import Any
 
@@ -92,10 +92,13 @@ class CorrelationDesign:
     dropout: float
     test: Any
     defaults: tuple = ()    # arguments left out, whose value a report should not call chosen
+    one_sided: bool = False     # only for plan_score
 
     effect_label = property(lambda self: "beta" if self.genetic else "correlation")
     genetic = property(lambda self: isinstance(self.x, Genotype))
     linear = property(lambda self: self.x.linear)
+    predicts = property(lambda self: self.x.noun == "score" and self.y_ids == ("trait",))     # by plan_score
+    tails = property(lambda self: 1 if self.one_sided else 2)
     advice = "increase max_n if a larger study is feasible"
     exact = False
 
@@ -165,7 +168,19 @@ class CorrelationDesign:
 
     @property
     def min_n(self):
-        return 10 if self.test is None else 3
+        return max(20, 2 * self.x.folds) if self.x.folds else 10 if self.test is None else 3
+
+    def at_size(self, n):
+        """This study at size n, the same as it is analysed, and how many people that is worth.
+
+        They differ for a score trained on the participants themselves: more people make a better score,
+        and as every pair of people is used twice, the folds are worth half as many independent people.
+        Checked by validation/cross_validation.py."""
+        if not self.x.folds:
+            return self, self, n
+        score = self.x.trained(n)
+        design = replace(self, x=score, rho=sqrt(score.r2))
+        return design, design, n // 2
 
     def search_start(self, method):
         # Below 10, p-values of rank tests are too coarse for a search to trust.
@@ -211,7 +226,7 @@ class CorrelationDesign:
                     rho=self.rho, beta=self.beta, links=None if self.pairs is None else {
                         (self.x_ids[i], self.y_ids[j]): r for i, j, r in self.pairs},
                     n_links=self.n_links, partners=self.partners, reliability=[self.rel_x, self.rel_y],
-                    tested_pairs="all" if whole else self.tested_ids, dropout=self.dropout,
+                    tested_pairs="all" if whole else self.tested_ids, dropout=self.dropout, one_sided=self.one_sided,
                     test=None if self.test is None else getattr(self.test, "__name__", "custom"))
 
     def sized(self, size, sign):

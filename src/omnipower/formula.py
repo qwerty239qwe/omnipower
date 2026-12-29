@@ -21,21 +21,25 @@ def spearman_power(rho_s, n, alpha):
     return norm.sf((z - centre) / se) + norm.cdf((-z - centre) / se)
 
 
-def t_power(gap, var_a, var_b, n, m, alpha):
+def _t_power(critical, df, size, tails):
+    """Power of a t-test for an effect in the expected direction."""
+    # The wrong-direction tail is nan when too small to compute.
+    wrong = np.nan_to_num(nct.cdf(-critical, df, size)) if tails == 2 else 0
+    return nct.sf(critical, df, size) + wrong
+
+
+def t_power(gap, var_a, var_b, n, m, alpha, tails=2):
     """Power of the equal-variance t-test, whose groups may in truth differ in variance."""
     df = n + m - 2
     se = np.sqrt(var_a / n + var_b / m)
     pooled = np.sqrt(((n - 1) * var_a + (m - 1) * var_b) / df * (1 / n + 1 / m))
-    critical = t.isf(alpha / 2, df) * pooled / se
-    size = abs(gap) / se
-    # The wrong-direction tail is nan when too small to compute.
-    return nct.sf(critical, df, size) + np.nan_to_num(nct.cdf(-critical, df, size))
+    return _t_power(t.isf(alpha / tails, df) * pooled / se, df, abs(gap) / se, tails)
 
 
 def paired_power(gap, sd, n, alpha):
     """Power of the paired t-test; sd is that of one person's change."""
     critical, size = t.isf(alpha / 2, n - 1), abs(gap) / sd * np.sqrt(n)
-    return nct.sf(critical, n - 1, size) + np.nan_to_num(nct.cdf(-critical, n - 1, size))
+    return _t_power(critical, n - 1, size, 2)
 
 
 def _log_count(mean, dispersion):
@@ -52,7 +56,7 @@ def _log_count(mean, dispersion):
     return centre + np.log(scale), weight @ (logs - centre)**2
 
 
-def _group_power(data, i, effect, n, m, alpha, within, arms):
+def _group_power(data, i, effect, n, m, alpha, within, arms, tails):
     """Power for feature i, changed by effect."""
     if isinstance(data, Counts):
         mean, dispersion = data.mean[i], data.dispersion[i]
@@ -66,7 +70,7 @@ def _group_power(data, i, effect, n, m, alpha, within, arms):
         return t_power(effect, change, change, n, m, alpha)
     if within is not None:
         return paired_power(effect, np.sqrt(2 * (1 - within[i])), n, alpha)
-    return t_power(effect, *data.variances(effect), n, m, alpha)
+    return t_power(effect, *data.variances(effect), n, m, alpha, tails)
 
 
 def comparison_power(design, n):
@@ -104,7 +108,7 @@ def comparison_power(design, n):
                 done[key] = float(fisher_power(n, m, data.share(effect)[i], data.p[i], alpha))
             else:
                 done[key] = float(_group_power(data, i, effect, n, m, alpha, known.get("within"),
-                                               design.control_arm))
+                                               design.control_arm, design.tails))
         power.append(done[key])
     return np.array(power)
 
@@ -128,33 +132,32 @@ def _genotype_spreads(maf, n):
     return (np.bincount(bins, chance * spread)[some] / total[some])**2, total[some]
 
 
-def slope_power(r, maf, n, alpha):
+def slope_power(r, maf, n, alpha, tails=2):
     """Power of the slope test in a linear regression on genotypes, averaged over those that n
     people may turn out to have: with a rare allele, perhaps none at all."""
     # Takes about 1 ms per distinct maf, so 100,000s of variants should share maf values.
     r = np.minimum(np.abs(r), 1 - 1e-12)
     unique, back = np.unique(np.c_[maf, r], axis=0, return_inverse=True)
-    critical, power, last = t.isf(alpha / 2, n - 2), [], None
+    critical, power, last = t.isf(alpha / tails, n - 2), [], None
     for f, own in unique:
         if f != last:
             (share, chance), last = _genotype_spreads(f, n), f
         size = own * np.sqrt(n * share / (1 - own**2))
-        power.append(chance @ (nct.sf(critical, n - 2, size)
-                               + np.nan_to_num(nct.cdf(-critical, n - 2, size))))
+        power.append(chance @ _t_power(critical, n - 2, size, tails))
     return np.array(power)[back.ravel()]
 
 
-def score_power(r, copies, n, alpha):
+def score_power(r, copies, n, alpha, tails=2):
     """The same for a polygenic score: normal, or made of a few variants, see scores._Copies."""
     if copies is not None and len(copies.weights) == 1:
-        return slope_power(r, np.minimum(copies.controls, 1 - copies.controls).repeat(len(r)), n, alpha)
+        return slope_power(r, np.minimum(copies.controls, 1 - copies.controls).repeat(len(r)), n, alpha, tails)
     r = np.minimum(np.abs(r), 1 - 1e-12)[..., None]
     # The variance of the score among n people varies like a gamma, here cut into 200 equal parts.
     # For a normal score that is exact.
     uneven = 2 / (n - 1) + (0 if copies is None else copies.kurtosis / n)
     share = gamma.ppf((np.arange(200) + 0.5) / 200, 1 / uneven, scale=uneven) * (n - 1) / n
-    critical, size = t.isf(alpha / 2, n - 2), r * np.sqrt(n * share / (1 - r**2))
-    return (nct.sf(critical, n - 2, size) + np.nan_to_num(nct.cdf(-critical, n - 2, size))).mean(-1)
+    critical, size = t.isf(alpha / tails, n - 2), r * np.sqrt(n * share / (1 - r**2))
+    return _t_power(critical, n - 2, size, tails).mean(-1)
 
 
 def _any_finding(design, n, alpha):
@@ -167,6 +170,7 @@ def _any_finding(design, n, alpha):
 
 
 def formula_power(design, n, cutoffs):
+    planned, design, people = design.at_size(n)
     m = design.family_size
     groups = isinstance(design, ComparisonDesign)
     require(not groups or design.sets is None, 'no formula for gene sets; use method="simulation"')
@@ -185,7 +189,7 @@ def formula_power(design, n, cutoffs):
     alpha = design.alpha / (m if design.correction == "bonferroni" else 1)
 
     if groups:
-        power = comparison_power(design, n)
+        power = comparison_power(design, people)
         rho = np.ones(len(power) if design.n_changed else 0)    # all of them are targets
     elif design.pairs is None:
         # Any pair may be the linked one, all equally likely.
@@ -197,9 +201,9 @@ def formula_power(design, n, cutoffs):
         i, j, rho = (np.array(v) for v in zip(*links)) if links else (np.zeros(0, int),) * 3
     if not groups:
         r = design.observed_r(i, j, rho)
-        power = (slope_power(r, design.x.maf[i], n, alpha) if design.genetic
-                 else score_power(r, design.x.copies, n, alpha) if design.linear
-                 else spearman_power(rank(r), n, alpha))
+        power = (slope_power(r, design.x.maf[i], people, alpha) if design.genetic
+                 else score_power(r, design.x.copies, people, alpha, design.tails) if design.linear
+                 else spearman_power(rank(r), people, alpha))
 
     by_cutoff = {}
     for cutoff in cutoffs:
@@ -213,8 +217,8 @@ def formula_power(design, n, cutoffs):
         unavailable["p_any_target"] = "available from the formula only for a single target"
     p_any = None
     if m == 1:
-        p_any = float(power[0]) if len(power) else _any_finding(design, n, alpha)
+        p_any = float(power[0]) if len(power) else _any_finding(design, people, alpha)
     else:
         unavailable["p_any_rejection"] = "available from the formula only for a single test"
-    return Result(**design.summary(n), design=design, method="formula", simulations=None, fdr=None, fdr_ci=None,
-                  fwer=None, p_any_rejection=p_any, by_cutoff=by_cutoff, unavailable=unavailable, notes=design.notes)
+    return Result(**planned.summary(n), design=planned, method="formula", simulations=None, fdr=None, fdr_ci=None,
+                  fwer=None, p_any_rejection=p_any, by_cutoff=by_cutoff, unavailable=unavailable, notes=planned.notes)

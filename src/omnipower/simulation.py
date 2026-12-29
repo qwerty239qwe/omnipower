@@ -152,6 +152,9 @@ def run_test(design, x, y, cap=1.0, corrected=False):
     if design.test is None:
         x, y = *design.x.fill(x), *design.y.fill(y)
         tested = None if design.whole else design.tested
+        if design.one_sided:        # only for a score and a trait, whose correlation should be positive
+            p = pearson(x, y, tested)
+            return np.where(((x - x.mean(0)) * y).sum(0) > 0, p / 2, 1 - p / 2)
         if design.linear:
             return pearson(x, design.y.for_test(y), tested, cap, corrected)
         return spearman(x, y, tested, cap, corrected)
@@ -235,6 +238,7 @@ def simulate(design, n, cutoffs, simulations, seed, confirm=False, target=None):
 
     target: stop early, after 100, 200, 400... studies, once the power is clearly above or below.
     """
+    planned, design, people = design.at_size(n)
     # A user's correction may need every p-value; ours never reject above alpha.
     cap = 1.0 if callable(design.correction) else design.alpha
 
@@ -242,17 +246,17 @@ def simulate(design, n, cutoffs, simulations, seed, confirm=False, target=None):
         # Separate streams for people, placement of links, and counting noise.
         rngs = [np.random.default_rng([seed, int(confirm), purpose, n, b]) for purpose in range(3)]
         if isinstance(design, ComparisonDesign):
-            cases, controls, null, effect, chosen = design.draw(n, *rngs)
+            cases, controls, null, effect, chosen = design.draw(people, *rngs)
             p = design.p_values(cases, controls)
         else:
-            x, y, null, effect, chosen = draw(design, n, *rngs)
+            x, y, null, effect, chosen = draw(design, people, *rngs)
             p = run_test(design, x, y, cap, isinstance(design.correction, str))
         rejected = reject(p, design.alpha, design.correction)
         return score(rejected, null, effect, cutoffs, chosen), null.any(), null.all()
 
     # Each replicate has its own random numbers, so the order they run in is irrelevant.
     # User functions stay on this thread: they may not be safe to run side by side.
-    threads = (_work(design, n) >= THREADS_FROM and design.test is None
+    threads = (_work(design, people) >= THREADS_FROM and design.test is None
                and not callable(design.correction))
     done, stop = [], simulations if target is None else min(100, simulations)
     with ThreadPoolExecutor(WORKERS) if threads else nullcontext() as pool:
@@ -294,7 +298,7 @@ def simulate(design, n, cutoffs, simulations, seed, confirm=False, target=None):
                   "study, regardless of its power",)
     replicates = {f"power {c}": [s["targets"][c][1] for s in scores] for c in cutoffs} | {
         k: [s[k] for s in scores] for k in ("fdp", "any_false", "any_rejection")}
-    return Result(**design.summary(n), method="simulation", simulations=simulations, fdr=fdr,
-                  seed=int(seed), confirming=confirm, replicates=replicates, design=design,
+    return Result(**planned.summary(n), method="simulation", simulations=simulations, fdr=fdr,
+                  seed=int(seed), confirming=confirm, replicates=replicates, design=planned,
                   fdr_ci=fdr_ci, fwer=fwer, p_any_rejection=float(column("any_rejection").mean()),
                   by_cutoff=by_cutoff, unavailable=unavailable, notes=notes)

@@ -49,4 +49,4 @@ def test_flowchart_names_real_functions_and_pages():
 
 if __name__ == "__main__":
     for page in PAGES:
-        page.write_text(with_real_output(page), encoding="utf-8")
+        page.write_text(with_real_output(page), encoding="utf-8", newline="\n")

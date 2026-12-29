@@ -244,6 +244,7 @@ class Result:
 
     def __str__(self):
         groups = self.paired or self.n_controls is not None
+        score = self.design and self.design.predicts and (self.design.data if groups else self.design.x)
         if self.paired and self.n_controls is None:
             lines = [f"n = {self.n} pairs"
                      + (f" (recruit {self.n_recruited})" if self.n_recruited != self.n else "")]
@@ -255,9 +256,14 @@ class Result:
                 lines[0] += " (recruit " + " and ".join(
                     f"{k} {name}" for name, k in self.n_recruited.items() if k) + ")"
         else:
-            lines = [f"n = {self.n} with both measurements"
+            lines = [f"n = {self.n} {'participants' if score else 'with both measurements'}"
                      + (f" (recruit {self.n_recruited})" if self.n_recruited != self.n else "")]
-        if self.effect is not None:
+        if score:
+            training = " and ".join(f"{v}" for v in np.atleast_1d(score.given.get("gwas_n", 0)))
+            lines[0] += (f", {score.folds}-fold cross-validation (training: {training})" if score.folds else
+                         ", none of them in the GWAS")
+            lines.append(f"  score: {score.basis()}")
+        elif self.effect is not None:
             lines.append(f"  effect: {self.effect_name} = {self.effect:.3g}")
         for cutoff, c in self.by_cutoff.items():
             label = "power" if cutoff is None else f"power for |rho| >= {cutoff:g}"
@@ -265,8 +271,9 @@ class Result:
                 lines.append(f"  {label}: undefined, no true association qualifies")
                 continue
             ci = f" (95% CI {c.power_ci[0]:.1%} to {c.power_ci[1]:.1%})" if c.power_ci else ""
-            lines.append(f"  {label}: {c.power:.1%}{ci}, {c.n_targets} "
-                         + (f"changed {self.design.noun if self.design else 'feature'}(s)" if groups else "link(s)" if cutoff is None else "true association(s)"))
+            lines.append(f"  {label}: {c.power:.1%}{ci}" + ("" if score else f", {c.n_targets} " + (
+                f"changed {self.design.noun if self.design else 'feature'}(s)" if groups else
+                "link(s)" if cutoff is None else "true association(s)")))
         if self.power_range:
             line = "  pilot uncertainty: power {:.0%} to {:.0%}".format(*self.power_range)
             if self.n_range:
@@ -279,8 +286,13 @@ class Result:
         if self.effect_scale:
             noise = (f"beta is the change per copy in SDs of the {self.effect_scale} trait"
                      if self.effect_name == "beta" else f"rho is the {self.effect_scale} correlation")
-        lines.append(f"  {self.family_size} test(s), correction: {self.correction}, "
-                     f"alpha {self.alpha:g}; {noise}")
+        if score:
+            test = self.design.test and "custom test" or (
+                f"{'one' if self.design.one_sided else 'two'}-sided {self.test or 'linear regression'}")
+            lines.append(f"  test: {test}, alpha {self.alpha:g}")
+        else:
+            lines.append(f"  {self.family_size} test(s), correction: {self.correction}, "
+                         f"alpha {self.alpha:g}; {noise}")
         runs = f", {self.simulations} simulated studies" if self.simulations else ""
         lines.append(f"  method: {self.method}{runs}")
         return "\n".join(lines + [f"  note: {note}" for note in self.notes])

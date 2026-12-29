@@ -23,15 +23,15 @@ for score in (trait, disease):
 ```
 
 ```text
-n = 154 with both measurements
-  effect: rho = 0.224
-  power: 80.1%, 1 link(s)
-  1 test(s), correction: bh, alpha 0.05; assumes no assay noise
+n = 154 participants, none of them in the GWAS
+  score: explains 5% of the trait
+  power: 80.1%
+  test: two-sided linear regression, alpha 0.05
   method: formula
-n = 97 cases and 97 controls
-  effect: cohens d = 0.405
-  power: 80.2%, 1 changed feature(s)
-  1 test(s), correction: bh, alpha 0.05; t-test
+n = 97 cases and 97 controls, none of them in the GWAS
+  score: cases score 0.41 SDs higher than controls; odds ratio 1.5 per SD
+  power: 80.2%
+  test: two-sided t-test, alpha 0.05
   method: formula
 ```
 
@@ -94,6 +94,69 @@ Binarizing discards information, so analyse the continuous values if they are av
 With `prevalence`, the heritability must be on the **liability scale**. For a binarized measurement that is approximately normally
 distributed, this is the heritability of the original measurement.
 
+## Scores trained in the same study
+
+Without an external GWAS, a score can be trained and tested in the same participants by cross-validation. Omit `gwas_n`, and
+specify the number of `folds`:
+
+```python
+score = op.PolygenicScore(heritability=0.2, variants=50_000)      # continuous phenotype
+study = op.plan_score(score, folds=5, one_sided=True)
+print(study.estimate_power(4500, method="formula"))
+```
+
+```text
+n = 4500 participants, 5-fold cross-validation (training: 3600)
+  score: explains 0.28% of the trait; heritability 0.2, 50,000 independent variants
+  power: 81.2%
+  test: one-sided linear regression, alpha 0.05
+  method: formula
+  note: the score explains at most 0.28% of the trait, the theoretical expectation. For schizophrenia, 11% was expected and 7% observed
+  note: test the predictions of all folds together. The folds share participants, so an ordinary p-value is too small: use a permutation test, or divide the z-score by 1.41
+```
+
+- **Training size.** With 5 folds, each score is trained on 80% of the participants. A larger study therefore also gives a more
+  accurate score, which `estimate_sample_size` takes into account.
+- **Shared participants.** Every participant is used for training and for testing. The folds together are worth only half as many
+  independent participants, and the plan allows for this.
+- **Analysis of the real data.** Test the predictions of all folds together, once. An ordinary p-value is too small: with a
+  one-sided test at 5%, about 12% of studies without any effect would be significant. Use a permutation test that repeats the
+  complete cross-validation with shuffled phenotypes, or divide the z-score by 1.41 (√2).
+- **One-sided test.** `one_sided=True` tests only for an effect in the expected direction. It is available for all score plans.
+
+For a binary phenotype, add `prevalence`. `n` is then the number of cases:
+
+```python
+binary = op.PolygenicScore(heritability=0.2, variants=50_000, prevalence=0.3)
+study = op.plan_score(binary, folds=5, one_sided=True, ratio=70 / 30)
+print(f"{study.estimate_power(1350, method='formula').power:.0%}")      # 1,350 cases and 3,150 controls
+```
+
+```text
+43%
+```
+
+### Number of independent variants
+
+`variants` is the effective number of independent variants in the genome, not the number of genotyped variants. It is an
+assumption with a large effect on the result, so compare several values:
+
+```python
+for variants in (40_000, 50_000, 60_000, 70_000):
+    score = op.PolygenicScore(heritability=0.2, variants=variants)
+    result = op.plan_score(score, folds=5, one_sided=True).estimate_power(4500, method="formula")
+    print(f"{variants:,} variants: {result.power:.0%}")
+```
+
+```text
+40,000 variants: 88%
+50,000 variants: 81%
+60,000 variants: 75%
+70,000 variants: 69%
+```
+
+The default is 60,000. For common variants in Europeans, 50,000 to 60,000 are usual.
+
 ## Required GWAS size
 
 For a score that explains 10% of a trait with a heritability of 30%:
@@ -139,7 +202,8 @@ The second plan is larger because variants selected for significance [appear str
 
 ## Notes
 
-- **Independent participants.** If the participants were also in the GWAS, the score appears far better than it is.
+- **Independent participants.** If the participants were also in the GWAS, the score appears far better than it is. For a score
+  trained in the study itself, use [`folds`](#scores-trained-in-the-same-study).
 - **Other ancestries:** scores lose much of their R². If half remains, use `portability=0.5`.
 - **Age, sex and family history** are not included. The plan tests whether the score predicts at all, not whether it adds to them.
 - **Whole genomes:** heritability and `variants=60_000` refer to common variants. The contribution of rare variants is not covered,

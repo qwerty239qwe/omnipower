@@ -1,13 +1,15 @@
 """Polygenic scores: one number per person that sums up many variants."""
 
 from collections.abc import Callable, Mapping
+from copy import copy
+from dataclasses import replace
 from math import ceil, log, sqrt
-from numbers import Real
+from numbers import Integral, Real
 
 import numpy as np
 from scipy.stats import norm
 
-from .layers import Normal, require
+from .layers import Normal, number, require
 from .study import Study, plan_comparison, plan_correlation
 
 
@@ -54,7 +56,8 @@ class PolygenicScore(Normal):
     participant. For `plan_score`.
 
     The accuracy of the score is defined by one of `r2`, `heritability`, `odds_ratio`, `odds_ratios` or `betas`.
-    With `heritability`, it is the theoretical expectation for the GWAS, which is optimistic.
+    With `heritability`, it is the theoretical expectation for the GWAS, which is optimistic. If there is no GWAS
+    and the score is trained in the planned study itself, omit `gwas_n` and use `folds` in `plan_score`.
 
     Args:
         r2: Proportion of the trait variance that the score explains: 0.05 means 5%. With `prevalence`, of the
@@ -75,8 +78,8 @@ class PolygenicScore(Normal):
         prevalence: Only for a binary phenotype, with `r2` or `heritability`: proportion of the population with
             the disease, or beyond the cutoff if a continuous measurement was binarized. At most 0.5. Omit it for
             a continuous phenotype.
-        variants: With `heritability`: number of independent variants in the genome. 60,000 is appropriate for
-            common variants in Europeans.
+        variants: With `heritability`: number of independent variants in the genome. For common variants in
+            Europeans, 50,000 to 60,000 are usual. More variants mean a less accurate score.
         portability: Proportion of the r2 retained in the planned study, if the ancestry of its participants
             differs from that of the GWAS: 0.5 means half. Above 0 and at most 1.
 
@@ -156,11 +159,43 @@ class PolygenicScore(Normal):
             if gwas_n is not None:
                 self.r2 = heritability / (1 + variants / (self._people(gwas_n) * heritability)) * portability
         if self.r2 is not None and heritability is not None:
-            self.note = (f"the score explains at most {self.r2:.1%} of the "
-                         f"{'liability' if self.disease else 'trait'}, the theoretical expectation for this "
-                         "GWAS. For schizophrenia, 11% was expected and 7% observed")
+            self.note = (f"the score explains at most {number(100 * self.r2)}% of the {self._explained}, the "
+                         "theoretical expectation. For schizophrenia, 11% was expected and 7% observed")
         if self.r2 is not None and self.disease:
             self.cohens_d = self._difference()
+
+    _explained = property(lambda self: "liability" if self.disease else "trait")
+
+    def trained(self, n):
+        """This score, trained by cross-validation on n participants, or (cases, controls)."""
+        part = 1 - 1 / self.folds
+        score = PolygenicScore(
+            heritability=self.heritability, prevalence=self.prevalence, variants=self.variants,
+            gwas_n=tuple(round(v * part) for v in n) if self.disease else round(n * part))
+        score.folds = score.given["folds"] = self.folds
+        return score
+
+    @property
+    def notes(self):
+        return super().notes + ((
+            "test the predictions of all folds together. The folds share participants, so an ordinary p-value is "
+            "too small: use a permutation test, or divide the z-score by 1.41",) if self.folds else ())
+
+    def basis(self):
+        """What the score explains and what that is based on, for a printed result."""
+        given = self.given
+        size = " cases and ".join(f"{v:,.0f}" for v in np.atleast_1d(given.get("gwas_n", 0)))
+        found = (f"explains {number(100 * self.r2)}% of the {self._explained}" if self.r2 is not None else
+                 repr(self).partition(": ")[2])
+        based_on = ", ".join(filter(None, [
+            "gwas_n" in given and not self.folds and f"GWAS of {size}" + " controls" * self.disease,
+            self.heritability and f"heritability {self.heritability:g}" + " (liability scale)" * self.disease,
+            self.prevalence and f"prevalence {self.prevalence:g}",
+            self.heritability and f"{number(self.variants)} independent variants",
+            "odds_ratio" in given and f"odds ratio {given['odds_ratio']:g} per SD",
+            self.copies and f"{len(self.copies.weights)} variant(s)",
+            self.portability != 1 and f"portability {self.portability:g}"]))
+        return f"{found}; {based_on}" if based_on else found
 
     def _read_variants(self, effects, maf):
         """Per variant, the effect of a copy on the trait or the log odds, and how common it is."""
@@ -204,7 +239,7 @@ class PolygenicScore(Normal):
         # Each group is a part cut off the liability, which narrows its scores a little.
         within = [1 - self.r2 * mean * (mean - threshold)
                   for mean in (self.gap * (1 - k), -self.gap * k)]
-        return sqrt(self.r2) * self.gap / sqrt(sum(within) / 2)
+        return float(sqrt(self.r2) * self.gap / sqrt(sum(within) / 2))
 
     def estimate_gwas_size(self, r2: float, *, case_share: float = 0.5) -> int | tuple[int, int]:
         """Estimate the GWAS size required for a score of a given accuracy.
@@ -241,31 +276,40 @@ class PolygenicScore(Normal):
         return ceil(total * case_share - 1e-6), ceil(total * (1 - case_share) - 1e-6)
 
     def __repr__(self):
-        what = "liability" if self.disease else "trait"
         if self.r2 is not None:
-            return f"PolygenicScore: explains {self.r2:.1%} of the {what}"
+            return f"PolygenicScore: explains {self.r2:.1%} of the {self._explained}"
         if self.cohens_d is not None:
             return (f"PolygenicScore: cases score {abs(self.cohens_d):.2f} SDs "
                     f"{'higher' if self.cohens_d > 0 else 'lower'} than controls")
-        return f"PolygenicScore: {what} with heritability {self.heritability:g}; add gwas_n to plan a study"
+        return (f"PolygenicScore: {self._explained} with heritability {self.heritability:g}; add gwas_n to plan a "
+                "study, or folds in plan_score")
 
     def describe(self):
         return super().describe() | self.given
 
 
 def plan_score(
-        score: PolygenicScore, *, ratio: float | None = None, n_controls: int | None = None,
-        alpha: float = 0.05, dropout: float = 0.0, test: Callable | None = None) -> Study:
+        score: PolygenicScore, *, folds: int | None = None, ratio: float | None = None,
+        n_controls: int | None = None, one_sided: bool = False, alpha: float = 0.05, dropout: float = 0.0,
+        test: Callable | None = None) -> Study:
     """Plan a study that tests whether a polygenic score predicts a trait or disease.
 
     A trait is tested by linear regression on the score, a disease by comparing the scores of cases and
     controls. Covariates such as age are not included, so the result shows whether the score is predictive, not
-    whether it improves on them. Participants must not have been part of the GWAS.
+    whether it improves on them.
+
+    Participants must not have been part of the GWAS behind the score. If the score is trained in the study itself
+    by cross-validation, specify `folds`.
 
     Args:
         score: A `PolygenicScore`, which defines the accuracy of the score and whether it is for a disease.
+        folds: For a score trained and tested in the same participants: number of cross-validation folds, such
+            as 5. It requires a score with `heritability` and without `gwas_n`, because the training size follows
+            from the size of the study. The plan assumes one test of the predictions of all folds together, which
+            allows for the shared participants, such as a permutation test.
         ratio: For a disease: controls per case. Default 1.
         n_controls: For a disease: a fixed number of available controls, instead of `ratio`.
+        one_sided: Test only for an effect in the expected direction. By default, the test is two-sided.
         alpha: Significance level.
         dropout: Proportion of recruited participants without usable data: 0.15 means 15%.
         test: Custom test instead of the built-in one. For a disease, a function `f(cases, controls)`, both
@@ -277,8 +321,8 @@ def plan_score(
         a trait.
 
     Raises:
-        ValueError: If `score` is not a `PolygenicScore`, has a `heritability` but no `gwas_n`, or is for a
-            trait and `ratio` or `n_controls` is specified.
+        ValueError: If `score` is not a `PolygenicScore`, has a `heritability` but neither `gwas_n` nor `folds`,
+            or is for a trait and `ratio` or `n_controls` is specified.
 
     Examples:
         >>> import omnipower as op
@@ -287,14 +331,37 @@ def plan_score(
         >>> result = study.estimate_sample_size(method="formula")
         >>> result.n, result.n_controls
         (73, 146)
+
+        A score trained in the study itself, by 5-fold cross-validation:
+
+        >>> trait = op.PolygenicScore(heritability=0.2, variants=50_000)
+        >>> study = op.plan_score(trait, folds=5, one_sided=True)
+        >>> round(study.estimate_power(4500, method="formula").power, 2)
+        0.81
     """
     require(isinstance(score, PolygenicScore), "plan_score requires a PolygenicScore, such as "
                                                "PolygenicScore(r2=0.05)")
-    if score.disease and score.cohens_d is not None:
-        return plan_comparison(score, cohens_d=score.cohens_d, ratio=ratio, n_controls=n_controls, alpha=alpha,
-                               dropout=dropout, test=test)
-    require(score.r2 is not None, "heritability also requires gwas_n, the size of the GWAS")
-    require(ratio is None and n_controls is None, "ratio and n_controls apply only to a disease; this score "
-                                                  "is for a trait")
-    return plan_correlation(score, Normal(features=["trait"]), rho=sqrt(score.r2), alpha=alpha, dropout=dropout,
-                            test=test)
+    require(test is None or not (folds or one_sided), "folds and one_sided do not apply to a custom test")
+    if folds is not None:
+        require(isinstance(folds, Integral) and folds >= 2, f"folds must be a whole number of at least 2, got {folds!r}")
+        require(score.heritability is not None, "folds requires PolygenicScore(heritability=...), which determines "
+                                                "the accuracy of a score trained in the study")
+        require("gwas_n" not in score.given, "with folds, omit gwas_n: the score is trained in the study itself")
+        require(score.portability == 1, "portability does not apply to folds, which train and test the score in "
+                                        "the same population")
+        require(n_controls is None or n_controls >= max(4, folds), "n_controls is too small for these folds")
+        score = copy(score)
+        score.folds = int(folds)
+        score = score.trained((1e15, 1e15) if score.disease else 1e15)      # each estimate trains it at its own n
+    require(score.r2 is not None or score.cohens_d is not None,
+            "heritability also requires gwas_n, the size of the GWAS; or folds, if the score is trained in the "
+            "study itself")
+    if score.disease:
+        study = plan_comparison(score, cohens_d=score.cohens_d, ratio=ratio, n_controls=n_controls, alpha=alpha,
+                                dropout=dropout, test=test)
+    else:
+        require(ratio is None and n_controls is None, "ratio and n_controls apply only to a disease; this score "
+                                                      "is for a trait")
+        study = plan_correlation(score, Normal(features=["trait"]), rho=sqrt(score.r2), alpha=alpha,
+                                 dropout=dropout, test=test)
+    return Study(replace(study.design, one_sided=bool(one_sided)))

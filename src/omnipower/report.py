@@ -88,6 +88,13 @@ def plural(layer):
 
 def where_from(layer):
     many = plural(layer)
+    if layer.folds:
+        sizes = [f"{v:,}" for v in np.atleast_1d(layer.given["gwas_n"])]
+        return (f"The score is trained and tested in the same participants by {layer.folds}-fold cross-validation, "
+                f"with {' cases and '.join(sizes)}{' controls' * layer.disease} for training; the test allows for "
+                "this overlap.")
+    if layer.noun == "score":
+        return "None of them took part in the GWAS behind the score."
     if layer.source:
         s = layer.source
         return (f"The parameters of the {many} are taken from {s.name}, a public study of {s.tissue} from "
@@ -108,10 +115,13 @@ def score_rows(score):
             v = given[name]
             yield label, f"{len(v)} variants" if isinstance(v, Mapping) else number(v), (
                 "default" if (name, v) == ("variants", 60_000) else "chosen")
+    if score.folds:
+        yield "Cross-validation folds", f"{score.folds}", "chosen"
     if "gwas_n" in given:
         sizes = np.atleast_1d(given["gwas_n"])
-        yield "GWAS (cases, controls)" if len(sizes) > 1 else "GWAS participants", (
-            ", ".join(f"{v:,.0f}" for v in sizes)), "chosen"
+        label = "Training participants" if score.folds else "GWAS" if len(sizes) > 1 else "GWAS participants"
+        yield label + " (cases, controls)" * (len(sizes) > 1), (
+            ", ".join(f"{v:,.0f}" for v in sizes)), "calculated" if score.folds else "chosen"
     if score.r2 is not None and score.r2 != given.get("r2"):
         yield explained + (" here" if "r2" in given else ""), f"{100 * score.r2:.2g}%", "calculated"
 
@@ -119,7 +129,9 @@ def score_rows(score):
 def using(r, tested, test):
     """The analysis, and the last rows of the table."""
     d = r.design
-    test = f"a custom test{own(d.test)}" if d.test else f"a {test}" if test.startswith(("t-", "paired t-")) else test
+    side = "one-sided " * d.one_sided
+    test = (f"a custom test{own(d.test)}" if d.test else
+            f"a {side}{test}" if test.startswith(("t-", "paired t-")) else side + test)
     size, rate = f"{r.family_size:,} {tested}", level(d.alpha)
     if callable(d.correction):
         name, text = "error rate", (f"an error rate of {rate} (custom correction{own(d.correction)}, "
@@ -132,8 +144,8 @@ def using(r, tested, test):
         name, correction = RATES[d.correction]
         text = f"a {name} of {rate} ({correction}, {size} tested)"
     return f"using {test} at {text}", [
-        (name.capitalize(), rate,
-         "default" if d.alpha == .05 and (d.correction == "bh" or r.family_size == 1) else "chosen"),
+        (name.capitalize(), rate + ", one-sided" * d.one_sided,
+         "default" if not d.one_sided and d.alpha == .05 and (d.correction == "bh" or r.family_size == 1) else "chosen"),
         ("Dropout", level(d.dropout) if d.dropout else "0%", "chosen" if d.dropout else "default")]
 
 
@@ -208,7 +220,7 @@ def group_plan(r):
 def link_plan(r):
     """The same for links."""
     d, layers = r.design, [r.design.x, r.design.y]
-    score, (a, b) = d.x.noun == "score", (v.noun for v in layers)
+    score, (a, b) = d.predicts, (v.noun for v in layers)
     between = f"between the two sets of {a}s" if a == b else f"between {a}s and {b}s"
     scale = {"underlying": " (before measurement noise)", "observed": " (as measured)"}.get(d.effect_scale, "")
     rhos = [r.effect] if r.effect is not None else [v for *_, v in d.pairs]

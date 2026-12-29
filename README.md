@@ -6,17 +6,16 @@ Supports bulk and single-cell RNA-seq, proteomics, metabolomics, microbiome and 
 
 ## Installation
 
-Requires Python 3.11 or later. Not on PyPI yet: install from a local copy of this repository. In a
-[uv](https://docs.astral.sh/uv/) project:
+Requires Python 3.11 or later. In a [uv](https://docs.astral.sh/uv/) project:
 
 ```bash
-uv add path/to/omnipower pandas matplotlib
+uv add omnipower pandas matplotlib
 ```
 
 Or with pip:
 
 ```bash
-python -m pip install path/to/omnipower pandas matplotlib
+python -m pip install omnipower pandas matplotlib
 ```
 
 pandas and matplotlib are optional, for reading tables and plotting.
@@ -97,7 +96,7 @@ Polygenic score: 97 per group
 
 ## Documentation
 
-The full documentation will be published online. Until then, see the [guide](guide/index.md) in this repository:
+See the [guide](guide/index.md), in particular:
 
 - [Getting started](guide/first-plan.md)
 - [Input data](guide/data.md)
@@ -105,4 +104,4 @@ The full documentation will be published online. Until then, see the [guide](gui
 - [Validation](guide/accuracy.md)
 - [Limitations](guide/limits.md)
 
-Version 0.1 is an early release. Review the limitations before using it for a grant or ethics application.
+Version 0.1.0 is an early release. Review the limitations before using it for a grant or ethics application.

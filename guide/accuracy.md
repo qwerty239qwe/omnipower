@@ -85,6 +85,26 @@ pathways, half of the genes were lowered 1.3-fold. The studies compared 20 with 
 Plans for pathways are therefore much less precise than for single genes. On average they were close, except in Crohn's with 20
 participants, where a few extreme patients matter and small pilots tend to miss them.
 
+## Cross-validated polygenic scores
+
+Studies with independent variants were simulated, and a score was trained and tested by cross-validation in each. The planned
+power was compared with the proportion of 1,000 studies in which the score was significant (one-sided, z-score divided by 1.41):
+
+| Phenotype | Participants | Variants | Folds | Planned | Simulated |
+|---|---|---|---|---|---|
+| Continuous | 4,500 | 50,000 | 5 | 81% | 79% |
+| Continuous | 200 | 500 | 2 | 69% | 68% |
+| Continuous | 200 | 500 | 5 | 85% | 85% |
+| Continuous | 200 | 500 | 10 | 88% | 88% |
+| Binary, half cases | 160 | 500 | 5 | 66% | 66% |
+| Binary, 30% cases | 300 | 500 | 5 | 75% | 77% |
+| Binary, 10% cases | 400 | 500 | 5 | 58% | 58% |
+
+Without an effect, 3% to 6% of studies were significant, close to the intended 5%. With ordinary p-values, it was 9% to 13%.
+
+The simulated scores follow the theory: many independent variants with small effects. Real scores tend to be less accurate, see
+[Polygenic scores](scores.md#from-gwas-size-and-heritability). The script is `validation/cross_validation.py`.
+
 ## Public data as pilots
 
 [Public studies as pilots](pilots.md#public-data-as-a-pilot) were compared with pilots of 10 participants from the cohort itself, eight

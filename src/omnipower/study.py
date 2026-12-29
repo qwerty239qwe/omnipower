@@ -570,6 +570,7 @@ class Study:
         require(not isinstance(self.design, ComparisonDesign),
                 "cutoffs are strengths of correlation; they do not apply to group comparisons")
         require(np.ndim(cutoffs) == 1 and len(cutoffs), "cutoffs must be a list, e.g. [0.3, 0.4]")
+        require(not self.design.x.folds, "cutoffs do not apply to a score trained in the study itself")
         require(self.design.beta is None, "cutoffs do not apply to one beta: the correlation it "
                                           "gives depends on the maf of each variant")
         for c in cutoffs:

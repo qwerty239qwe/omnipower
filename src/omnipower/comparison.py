@@ -40,6 +40,7 @@ class ComparisonDesign:
     given_within: np.ndarray | None     # paired, and not from a pilot of pairs
     sets: GeneSets | None = None        # test these, not single features
     defaults: tuple = ()                # arguments left out, whose value a report should not call chosen
+    one_sided: bool = False             # only for plan_score
 
     within = property(lambda self: self._within(self.data))
     max_size = property(lambda self: 5.0 if self.effect_name == "cohens_d" else float(np.log(100)))
@@ -50,6 +51,8 @@ class ComparisonDesign:
     family_size = property(lambda self: len(self.tested_ids))
     has_effect = property(lambda self: self.effect is not None or self.named is not None)
     exact = property(lambda self: isinstance(self.data, Binary) and self.test is None)
+    predicts = property(lambda self: self.data.noun == "score")
+    tails = property(lambda self: 1 if self.one_sided else 2)
 
     def __str__(self):
         kind = "changes in two arms" if self.control_arm else "pairs" if self.paired else "cases against controls"
@@ -76,7 +79,17 @@ class ComparisonDesign:
 
     @property
     def min_n(self):
-        return next(n for n in count(2) if self.controls(n) >= 2)
+        least = max(4, self.data.folds) if self.data.folds else 2
+        return next(n for n in count(least) if self.controls(n) >= least)
+
+    def at_size(self, n):
+        """See CorrelationDesign.at_size."""
+        if not self.data.folds:
+            return self, self, n
+        controls = self.controls(n)
+        score = self.data.trained((n, controls))
+        design = replace(self, data=score, effect=score.cohens_d)
+        return design, replace(design, n_controls=controls // 2), n // 2
 
     def search_start(self, method):
         """Where a search for n begins: the smallest study this method can judge."""
@@ -133,7 +146,8 @@ class ComparisonDesign:
         return dict(question="comparison", data=self.data.describe(), effect=self.effect,
                     effects=None if self.named is None else {self.ids[i]: v for i, v in self.named.items()},
                     changed_features=self.n_changed, ratio=self.ratio, n_controls=self.n_controls,
-                    dropout=self.dropout, control_arm=self.control_arm, within_person=self.given_within) | (
+                    dropout=self.dropout, control_arm=self.control_arm, within_person=self.given_within,
+                    one_sided=self.one_sided) | (
             {} if self.sets is None else dict(
                 gene_sets=self.sets.members(self.ids), changed_in_set=self.sets.part,
                 changed_sets=None if self.sets.changed is None else [self.sets.names[i] for i in self.sets.changed]))
@@ -209,7 +223,11 @@ class ComparisonDesign:
         if self.control_arm:
             cases, controls = cases[1] - cases[0], controls[1] - controls[0]
         test = paired_t_test if self.paired and not self.control_arm else t_test
-        return test(cases, controls, self.moderate)
+        p = test(cases, controls, self.moderate)
+        if self.one_sided:
+            expected = (cases.mean(0) > controls.mean(0)) == (self.effect > 0)
+            p = np.where(expected, p / 2, 1 - p / 2)
+        return p
 
 
 def _size(value, name):

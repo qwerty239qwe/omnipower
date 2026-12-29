@@ -67,6 +67,7 @@ class _Layer:
     note = None     # for every result
     source = None   # the public study behind the numbers, see references.py
     reads = None    # per person, if known
+    folds = None    # PolygenicScore: trained on the participants themselves, by cross-validation
     chosen = ()     # names of numbers that the user set on top of a pilot or public study
     compositional = False
     learned = False         # Binary and Genotype: from a pilot

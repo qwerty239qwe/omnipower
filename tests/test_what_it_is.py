@@ -20,7 +20,7 @@ import omnipower as op
     (op.PolygenicScore(r2=.05), "PolygenicScore: explains 5.0% of the trait"),
     (op.PolygenicScore(r2=.05, prevalence=.01), "PolygenicScore: explains 5.0% of the liability"),
     (op.PolygenicScore(odds_ratio=1.5), "PolygenicScore: cases score 0.41 SDs higher than controls"),
-    (op.PolygenicScore(heritability=.5), "PolygenicScore: trait with heritability 0.5; add gwas_n to plan a study"),
+    (op.PolygenicScore(heritability=.5), "PolygenicScore: trait with heritability 0.5; add gwas_n to plan a study, or folds in plan_score"),
 ])
 def test_prints_what_it_stands_for(data, text):
     assert repr(data) == text
