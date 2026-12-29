@@ -2,4 +2,4 @@
 
 ---
 
-In the guide: [Two groups](../groups.md), [Before and after](../before-after.md), [Pathways](../pathways.md), [Tests and corrections](../tests.md)
+See also: [Two-group comparison](../groups.md), [Paired designs](../before-after.md), [Pathway analysis](../pathways.md), [Tests and corrections](../tests.md)

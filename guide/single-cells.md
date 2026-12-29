@@ -1,6 +1,6 @@
-# Single cells
+# Single-cell RNA-seq
 
-For questions like "which genes differ in the B cells of patients?" Study one cell type at a time.
+For differences in gene expression between groups within one cell type, such as the B cells of patients and controls.
 
 ```python
 import omnipower as op
@@ -21,18 +21,18 @@ n = 20 cases and 20 controls
   note: every feature was given the same variation, so this is a rough idea. Real ones differ: six data sets needed 1.1 to 2 times as many people. See from_pilot
 ```
 
-!!! warning "`n` counts donors, not cells"
-    A thousand cells of one person are still one person. Treating cells as people made 14-41% of genes look significant in
-    real blood cells where nothing differed. omnipower adds up the cells of each donor and compares donors.
+!!! warning "`n` is the number of donors, not cells"
+    Cells of one donor are not independent. In real blood cells without any true difference, treating cells as independent samples
+    made 14-41% of genes appear significant. omnipower sums the cells of each donor (pseudobulk) and compares donors.
 
-| Number | Meaning |
+| Parameter | Definition |
 |---|---|
 | `mean` | Average count of a gene **per cell** |
-| `dispersion` | How much donors differ |
+| `dispersion` | Variation between donors |
 | `cells` | Cells of this type per donor |
-| `cell_dispersion` | How much the cells of one donor differ. The default, 0.5, was typical for genes in blood |
+| `cell_dispersion` | Variation between the cells of one donor. The default, 0.5, was typical for genes in blood |
 
-## More donors or more cells?
+## Number of donors and cells
 
 ```python
 for cells in (20, 100, 500):
@@ -48,21 +48,22 @@ for cells in (20, 100, 500):
 500 cells: 8% 70% 99%
 ```
 
-The columns are 10, 20 and 40 donors per group. More cells help only up to a point. After that, only more donors do.
+The columns are 10, 20 and 40 donors per group. Additional cells increase the power only up to a point. Beyond it, only
+additional donors do.
 
-## Donors differ in their number of cells
+## Unequal cell numbers
 
-Give a list from a similar study, not the average:
+Specify a list of cell numbers from a similar study, not the average:
 
 ```python
 uneven = op.SingleCell(mean=0.5, dispersion=0.1, cells=[30, 85, 140], features=1000)
 ```
 
-Donors with few cells cost more than donors with many bring. For B cells of real donors, the average promised 88% power,
-the list 75%, and 70% was found.
+Donors with few cells reduce the power more than donors with many increase it. For B cells of real donors, the average predicted
+88% power, the list 75%, and 70% was observed.
 
-## From a pilot
+## Pilot data
 
-See [Use a pilot](pilots.md#single-cells).
+See [Pilot data](pilots.md#single-cell-data).
 
-You don't need to add extra zeros. Once cells are added up, low counts explain them.
+No extra zeros need to be modelled: once cells are summed, low counts explain them.

@@ -2,4 +2,4 @@
 
 ---
 
-In the guide: [Polygenic scores](../scores.md)
+See also: [Polygenic scores](../scores.md)

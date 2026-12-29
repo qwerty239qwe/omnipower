@@ -1,13 +1,13 @@
-# Simulation or formula
+# Simulation and formula
 
-There are two ways to get an answer. You choose with `method`.
+Two methods are available, selected with `method`.
 
 | | `"simulation"` (default) | `"formula"` |
 |---|---|---|
-| How | Makes up many studies and counts what they find | Calculates it |
+| Principle | Simulates many studies and counts the detected effects | Calculates the power directly |
 | Speed | Seconds; up to a few minutes for thousands of features | Usually instant |
-| Works for | Everything | Simple plans, below |
-| Use it for | Many features, pilots, your own test | One feature, quick answers |
+| Supports | All plans | Simple plans, listed below |
+| Recommended for | Many features, pilot data, custom tests | One feature, quick estimates |
 
 ```python
 import omnipower as op
@@ -22,26 +22,27 @@ formula 80.9%
 simulation 82.8%
 ```
 
-The small gap is chance. The formula never switches to simulation by itself: if it can't answer, it says why.
+The small difference is simulation error. The formula never switches to simulation automatically: if a plan is not supported, an
+error explains why.
 
-## What the formula covers
+## Plans supported by the formula
 
-It needs the built-in test, and either a single test or `"bonferroni"` or `None` as correction.
+The formula requires the built-in test, and either a single test or `"bonferroni"` or `None` as correction.
 
-| Study | Formula for |
+| Study | Supported data |
 |---|---|
-| Links | Continuous layers and `Genotype`. With a pilot, not with `cutoffs` |
-| Two groups | Continuous layers and `RNASeq`, `Counts`, `SingleCell` with nearly equal spreads and no pilot. `Binary` up to 600 per group |
-| Before and after, also with a control arm | Continuous layers with nearly equal spreads and no pilot |
+| Correlation | Continuous layers and `Genotype`. With pilot data, `cutoffs` are not supported |
+| Two groups | Continuous layers and `RNASeq`, `Counts`, `SingleCell` with nearly equal variation and no pilot data. `Binary` up to 600 per group |
+| Paired, also with a control arm | Continuous layers with nearly equal variation and no pilot data |
 
-There is none for `missing` values or `Microbiome`. For counts it also needs averages of at least 3, a dispersion up to 1.5
-and 5 people per group.
+`missing` values and `Microbiome` are not supported. Counts also require averages of at least 3, a dispersion up to 1.5 and 5
+participants per group.
 
-For links, the formula is up to 10 points too hopeful when n is below about 20, the correlation is 0.8 or more, and the correction
-is strict. Use simulation there.
+For correlations, the formula overestimates the power by up to 10 percentage points if n is below about 20, the correlation is 0.8 or
+more, and the correction is strict. Use simulation in this case.
 
-## Same answer every time
+## Reproducibility
 
-Simulations start from a fixed `seed`, so running a plan again gives the same answer. Pass another, such as `seed=1`, to see how much
-chance matters. `estimate_sample_size` checks its answer once on fresh random numbers and adds a note if that
-falls short.
+Simulations use a fixed `seed`, so repeated runs give the same result. Use another value, such as `seed=1`, to assess the simulation
+error. `estimate_sample_size` verifies its result once with new random numbers and adds a note if the power falls below the
+target.

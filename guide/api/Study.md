@@ -5,4 +5,4 @@
 
 ---
 
-In the guide: [Simulation or formula](../methods.md), [Read the result](../results.md)
+See also: [Simulation and formula](../methods.md), [Interpreting results](../results.md)

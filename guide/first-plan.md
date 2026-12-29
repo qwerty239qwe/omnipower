@@ -1,17 +1,15 @@
-# Your first plan
+# Getting started
 
-This takes about five minutes. You need Python 3.11 or newer.
+## Installation
 
-## Install
-
-omnipower is not on PyPI yet, so get a copy of the repository first. Then add it to your
-[uv](https://docs.astral.sh/uv/) project, with the path to that copy:
+Requires Python 3.11 or later. omnipower is not on PyPI yet, so install it from a local copy of the repository. In a
+[uv](https://docs.astral.sh/uv/) project:
 
 ```bash
 uv add path/to/omnipower pandas matplotlib
 ```
 
-Or use pip:
+Or with pip:
 
 ```bash
 python -m pip install path/to/omnipower pandas matplotlib
@@ -19,10 +17,9 @@ python -m pip install path/to/omnipower pandas matplotlib
 
 pandas and matplotlib are optional. Some examples in this guide use them for tables and plots.
 
-## The example
+## Example
 
-You want to compare 200 proteins between patients and controls. You expect some of them to be 50% higher in
-patients.
+A study compares 200 proteins between patients and controls. Some of them are expected to be 1.5-fold higher in patients.
 
 ### 1. Describe the data
 
@@ -32,22 +29,22 @@ import omnipower as op
 proteins = op.Proteomics(cv=0.5, features=200)
 ```
 
-This object stands for your whole data set: what 200 proteins look like in controls. `features` is how many proteins you
-measure. `cv` is how much people differ in each of them: the standard deviation divided by the mean. Here 0.5 means 50%.
+The object represents the complete dataset. `features` is the number of proteins, and `cv` is the coefficient of variation of
+each protein between participants: the standard deviation divided by the mean, here 50%.
 
-One `cv` for all 200 proteins is a shortcut for a first try. Real proteins differ, so a real plan starts from a table of
-similar data. [Where do I get the numbers?](data.md#where-do-i-get-the-numbers) shows how.
+A single `cv` for all 200 proteins is a simplification for a first estimate. Real proteins differ in variability, so a final
+plan should use existing data. See [Sources of input values](data.md#sources-of-input-values).
 
-### 2. Describe the study
+### 2. Define the study
 
 ```python
 study = op.plan_comparison(proteins, fold_change=1.5, changed_fraction=0.1)
 ```
 
-A `fold_change` of 1.5 means 50% higher. `changed_fraction=0.1` says that 10% of the proteins differ. You don't have
-to know which ones.
+A `fold_change` of 1.5 is a 50% increase. `changed_fraction=0.1` assumes that 10% of the proteins differ. They don't need to be
+specified.
 
-### 3. Ask
+### 3. Estimate the sample size
 
 ```python
 print(study.estimate_sample_size(power=0.8, simulations=200))
@@ -63,31 +60,31 @@ n = 40 cases and 40 controls
   note: every feature was given the same variation, so this is a rough idea. Real ones differ: six data sets needed 1.1 to 2 times as many people. See from_pilot
 ```
 
-omnipower made up hundreds of studies, analysed each as you would, and counted what they found.
+omnipower simulated many studies, analysed each one, and counted the detected proteins.
 
-- **n** is per group: 40 patients and 40 controls, so 80 people in total.
-- **power** is the share of the 20 changed proteins that such a study finds on average.
-- **false discovery rate** is the share of findings that were false, on average.
-- **note** repeats the shortcut from step 1: all 200 proteins got the same `cv`.
+- **n** is the number per group: 40 patients and 40 controls, 80 participants in total.
+- **power** is the average proportion of the 20 changed proteins that are detected.
+- **false discovery rate** is the average proportion of detected proteins that are false positives.
+- **note** refers to the simplification in step 1: all 200 proteins have the same `cv`.
 
-!!! tip "How many simulations?"
-    These pages use 200 to be quick. Leave `simulations` out for a real plan: the default is 1,000.
+!!! tip "Number of simulations"
+    The examples in this guide use 200 simulations for speed. Omit `simulations` for a final plan: the default is 1,000.
 
-## Four questions you can ask
+## Available estimates
 
-| Question | Method |
+| Estimate | Method |
 |---|---|
-| How many people do I need? | `estimate_sample_size(power=0.8)` |
-| I can get 30 per group. What are my chances? | `estimate_power(n=30)` |
-| How do the chances grow with more people? | `estimate_power_curve(n=[10, 20, 30])` |
-| What is the smallest effect I could find with 30 per group? | `estimate_detectable_effect(n=30)` |
+| Sample size for a given power | `estimate_sample_size(power=0.8)` |
+| Power for a given sample size | `estimate_power(n=30)` |
+| Power across sample sizes | `estimate_power_curve(n=[10, 20, 30])` |
+| Smallest detectable effect for a given sample size | `estimate_detectable_effect(n=30)` |
 
 !!! warning "`n` is per group, not the total"
-    If you can get 30 people altogether, ask for `n=15`. Here the power is then 11%, and not the 59% of 30 per group. With
-    [more controls than cases](groups.md#more-controls-than-cases) `n` counts the cases, and for
-    [pairs](before-after.md) it counts pairs.
+    For 30 participants in total, use `n=15`. In this example the power is then 11%, compared with 59% for 30 per group. With
+    [unequal group sizes](groups.md#unequal-group-sizes) `n` is the number of cases, and in [paired designs](before-after.md)
+    the number of pairs.
 
-A curve is often more useful than one number, because it shows what a few more people would bring:
+A power curve shows the benefit of additional participants:
 
 ```python
 curve = study.estimate_power_curve(n=[10, 20, 30, 40, 50], simulations=200)
@@ -103,9 +100,9 @@ for result in curve.results:
 50 92%
 ```
 
-`curve.plot()` draws it. See [Power curves](results.md#power-curves).
+`curve.plot()` draws the curve. See [Power curves](results.md#power-curves).
 
-The first three need a plan with an effect. For the last question, leave the effect out:
+The first three estimates require an effect size. For the smallest detectable effect, omit it:
 
 ```python
 open_study = op.plan_comparison(proteins, changed_fraction=0.1)
@@ -117,8 +114,8 @@ print(f"{result.effect:.2f}-fold")
 1.60-fold
 ```
 
-## Next
+## Next steps
 
-- [Describe your data](data.md): what an object stands for, and where to get its numbers.
-- [Choose an effect](effects.md): the number that matters most.
-- [Write it up](results.md#write-it-up): `summarize()` puts the answer into full sentences for an application.
+- [Input data](data.md): data layers and sources of their values
+- [Effect sizes](effects.md): the assumption with the largest influence on the result
+- [Written summary](results.md#written-summary): `summarize()` describes a plan in full sentences for an application

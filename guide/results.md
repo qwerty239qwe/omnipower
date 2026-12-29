@@ -1,6 +1,6 @@
-# Read the result
+# Interpreting results
 
-Print a result to see everything that matters:
+Printing a result shows its main values:
 
 ```python
 import omnipower as op
@@ -21,23 +21,23 @@ n = 30 cases and 30 controls (recruit 34 cases and 34 controls)
   note: every feature was given the same variation, so this is a rough idea. Real ones differ: six data sets needed 1.1 to 2 times as many people. See from_pilot
 ```
 
-## Line by line
+## Output
 
-| Line | Meaning |
+| Line | Definition |
 |---|---|
-| **n** | People with usable data, per group, or pairs. "Recruit" adds those you expect to lose through `dropout`. Controls you already have don't need recruiting |
-| **effect** | The effect you planned for |
-| **power** | The share of the real effects that a study finds, on average |
-| **95% CI** | How exact the simulation is. More simulations make it narrower |
-| **doubt from the pilot** | Only with a pilot: what the power, and the n needed, could be [given how small it is](pilots.md#how-sure-is-a-small-pilot) |
-| **false discovery rate** | The share of findings that are false, on average |
-| **note** | Something to think about. Read these |
+| **n** | Participants with usable data per group, or pairs. "Recruit" adds the expected losses from `dropout`. Controls that are already available are not included in recruitment |
+| **effect** | The planned effect size |
+| **power** | Average proportion of the real effects that are detected |
+| **95% CI** | Precision of the simulation. More simulations give a narrower interval |
+| **doubt from the pilot** | With pilot data only: range of the power, and of the n needed, given [the size of the pilot](pilots.md#uncertainty-from-small-pilots) |
+| **false discovery rate** | Average proportion of findings that are false |
+| **note** | Assumptions and warnings that need attention |
 
-!!! note "What the intervals do not cover"
-    Neither says whether the *effect* you chose is right. If the true one is smaller, the real power is lower, however narrow
-    the intervals.
+!!! note "Uncertainty in the effect size is not included"
+    Neither interval covers the choice of the *effect size*. If the true effect is smaller, the real power is lower, however
+    narrow the intervals.
 
-## Use the numbers in code
+## Access in code
 
 ```python
 print(result.n, result.n_controls, result.n_total)
@@ -51,19 +51,19 @@ print(result.power)
 0.5695
 ```
 
-| Field | Meaning |
+| Field | Definition |
 |---|---|
-| `power` | As above, from 0 to 1 |
-| `power_range`, `n_range` | With a pilot: the lowest and highest that it leaves open |
-| `fdr` | Share of findings that are false |
-| `fwer` | Chance of any false finding |
-| `at().p_any_target` | Chance of finding at least one real effect |
+| `power` | Power, from 0 to 1 |
+| `power_range`, `n_range` | With pilot data: lowest and highest values given the size of the pilot |
+| `fdr` | Proportion of findings that are false |
+| `fwer` | Probability of any false finding |
+| `at().p_any_target` | Probability of detecting at least one real effect |
 | `notes` | The notes, as text |
-| `unavailable` | Why a field is `None` |
+| `unavailable` | Reason why a field is `None` |
 
-## Write it up
+## Written summary
 
-`summarize()` puts a result into full sentences, for a grant application or a methods section:
+`summarize()` describes a result in full sentences, for a grant application or a methods section:
 
 ```python
 csf = op.Proteomics.from_reference("Bader2020")
@@ -99,52 +99,52 @@ some of your own people.
 Note: 80% is within simulation error; more simulations would sharpen n.
 ```
 
-The table lists every assumption, and its last column says where the number comes from:
+The table lists every assumption with its source:
 
-| Source | Meaning | What to do |
+| Source | Definition | In the application |
 |---|---|---|
-| A study's name | Measured in that public study | Cite it: the link is below the table |
-| `pilot` | Measured in the table you gave to `from_pilot` | Say whose data it is |
-| `chosen` | You decided it | Give your reason. omnipower can't know it |
-| `given` | You typed one number for each feature | Say where they are from |
-| `default` | You left it as it was | Check that it suits you |
-| `calculated` | It follows from the others | |
+| Name of a study | Measured in that public study | Cite the study, linked below the table |
+| `pilot` | Measured in the table given to `from_pilot` | State the origin of the data |
+| `chosen` | Set by you | Justify the choice |
+| `given` | Individual values that you entered for each feature | State their origin |
+| `default` | Default setting | Confirm that it suits the study |
+| `calculated` | Derived from the other values | |
 
-The notes at the end are for you, not for your readers.
+The notes at the end are intended for the investigator, not for the application.
 
-It works for every kind of plan, and for every size of a curve: `curve.results[2].summarize()`.
+`summarize()` is available for all plans, and for each sample size of a power curve: `curve.results[2].summarize()`.
 
-## Keep a record
+## Records
 
-`to_dict` holds everything needed to report a plan or check it later: the design, the random seed, the package version, all
-sizes and error rates, the notes, and how the search went.
+`to_dict` returns everything needed to report or verify a plan: the design, random seed, package version, all sample sizes and
+error rates, the notes, and the steps of the search.
 
 ```python
 import json
 
 record = result.to_dict()
 print(record["seed"], record["power"][0]["standard_error"])
-text = json.dumps(record, indent=2)      # save this next to your application
+text = json.dumps(record, indent=2)      # store with the application
 ```
 
 ```text
 0 0.014181123769179363
 ```
 
-`to_dict(replicates=True)` adds the scores of every simulated study. Of a pilot, a record holds the averages and spread of
-each feature, and no person's values.
+`to_dict(replicates=True)` adds the results of every simulated study. For pilot data, a record contains the average and spread of
+each feature, but no individual values.
 
 ## Power curves
 
-Draw a curve with `plot()`. It needs matplotlib:
+`plot()` draws a power curve with matplotlib:
 
 ```python
 curve = study.estimate_power_curve(n=[10, 20, 30, 40, 50], simulations=200)
 curve.plot()
 ```
 
-Draw several curves one after the other to compare them, such as three effects. In a script, `plt.figure()` starts a new
-chart. Jupyter does that in every cell.
+Consecutive calls draw into the same chart, for example to compare effect sizes. In a script, `plt.figure()` starts a new
+chart. In Jupyter, every cell does.
 
 ```python
 import matplotlib.pyplot as plt
@@ -158,20 +158,20 @@ for fold in (1.3, 1.5, 2):
 
 ![Power against people per group for three effects. For 80% power, a 2-fold change needs 16 people per group, 1.5-fold 40 and 1.3-fold about 90.](img/power-curves.svg)
 
-| You want | Write |
+| Option | Code |
 |---|---|
-| A file | `ax = curve.plot()`, then `ax.figure.savefig("power.png", dpi=300)` |
-| A title, other labels or limits | `ax.set_title("Pilot")`, `ax.set_xlabel("Patients per arm")`, `ax.set_xlim(0, 60)` |
-| A name in the legend | `curve.plot(label="blood")` |
-| The dashed line at 90%, or none | `curve.plot(power=0.9)`, `curve.plot(power=None)` |
-| Another look | `curve.plot(color="black", marker="s", linestyle=":", linewidth=2)`, or anything else that matplotlib's `errorbar` takes |
-| A panel of your own figure | `curve.plot(ax=axes[0])` |
-| The size you need as a line | `ax.axvline(study.estimate_sample_size().n)` |
+| Save to a file | `ax = curve.plot()`, then `ax.figure.savefig("power.png", dpi=300)` |
+| Title, axis labels and limits | `ax.set_title("Pilot")`, `ax.set_xlabel("Patients per arm")`, `ax.set_xlim(0, 60)` |
+| Legend label | `curve.plot(label="blood")` |
+| Reference line at 90%, or none | `curve.plot(power=0.9)`, `curve.plot(power=None)` |
+| Line style | `curve.plot(color="black", marker="s", linestyle=":", linewidth=2)`, or any other argument of matplotlib's `errorbar` |
+| Panel of an existing figure | `curve.plot(ax=axes[0])` |
+| Vertical line at the required sample size | `ax.axvline(study.estimate_sample_size().n)` |
 
-The small bars are the luck of the simulation, and shrink with more `simulations`. A plan from a pilot also gets a shaded
-band: what the pilot's few people [leave open](pilots.md).
+Error bars show the simulation error, which decreases with more `simulations`. Plans from pilot data also have a shaded band for
+the [uncertainty from the pilot](pilots.md#uncertainty-from-small-pilots).
 
-For your own analysis, turn the curve into a table with `rows()`:
+`rows()` converts the curve to a table:
 
 ```python
 import pandas as pd
@@ -191,9 +191,9 @@ print(curve.first_crossing(power=0.8))
 40
 ```
 
-`first_crossing` is the smallest of your sizes that reaches the power.
+`first_crossing` returns the smallest of the given sample sizes that reaches the power.
 
-## Is 80% power enough?
+## Choice of power
 
-80% is a convention, not a law. It means that one in five real effects is missed on average. Use 90% if missing one is
-costly or people can't be measured again.
+80% is a convention: on average, one in five real effects is missed. Use 90% if a missed effect is costly or measurements can't
+be repeated.

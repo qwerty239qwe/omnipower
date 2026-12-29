@@ -4,4 +4,4 @@
 
 ---
 
-In the guide: [Genetic variants](../variants.md)
+See also: [Genetic association](../variants.md)

@@ -1,22 +1,20 @@
-# Choose an effect
+# Effect sizes
 
-The effect is how big a difference or link you want to be able to find. It moves the answer more than anything else,
-and no software can choose it for you.
-
-Ask: **what is the smallest effect that would still matter?** Plan for that.
+The effect size is the difference or correlation that the study should be able to detect. It influences the result more than any
+other input, and it must be chosen by the investigator: use **the smallest effect that is still scientifically relevant**.
 
 | Study | Effect | Example |
 |---|---|---|
-| Counts, metabolites, proteins | `fold_change` | 1.5 is 50% higher, 0.5 is halved |
-| Bell-shaped values | `cohens_d` | 0.5 is half a standard deviation |
-| Yes or no | `odds_ratio` | 2 doubles the odds |
-| Links between two layers | `rho` | 0.4 is a moderate correlation |
+| Counts, metabolites, proteins | `fold_change` | 1.5 is a 50% increase, 0.5 a 50% decrease |
+| Normally distributed values | `cohens_d` | 0.5 is half a standard deviation |
+| Binary data | `odds_ratio` | 2 doubles the odds |
+| Correlation between two layers | `rho` | 0.4 is a moderate correlation |
 | Genetic variants | `beta` | 0.3 SDs per copy of the variant |
 
-A fold change is a ratio, cases divided by controls. **From a log2 fold change, as limma or DESeq2 report it, use `2**logFC`**:
-+1 is 2, and -1 is 0.5.
+A fold change is a ratio, cases divided by controls. **Convert log2 fold changes, as reported by limma or DESeq2, with
+`2**logFC`**: +1 becomes 2, and -1 becomes 0.5.
 
-## See how much it matters
+## Sensitivity to the effect size
 
 ```python
 import omnipower as op
@@ -32,14 +30,15 @@ for fold_change in (1.3, 1.5, 2.0):
 2.0 12
 ```
 
-Put a small table like this in your application. It is more honest than a single number.
+Reporting several effect sizes in an application is more transparent than a single number.
 
-## Don't copy effects from a paper as they are
+## Published effect sizes
 
-Papers report the effects that reached significance, and those are too large on average. A plan built on them is too
-small. In our checks on real data, a plan promised 40% power for microbes that a new study never found again.
+Published effects are selected for significance and are too large on average, so plans based on them are too small. In one
+validation on real data, a plan predicted 40% power for microbes that a new study never detected again.
 
-`shrink_effects` corrects for this. Give it the effects (ratios again, not logs), their p-values, and the cutoff the paper used:
+`shrink_effects` corrects for this selection. It needs the effects (as ratios, not logs), their p-values, and the significance
+cutoff of the publication:
 
 ```python
 corrected = op.shrink_effects(
@@ -56,30 +55,31 @@ IL6 1.83
 TNF 1.3
 ```
 
-IL6 was far below the cutoff and changes little. TNF only just made it, and less than half of its increase is left.
+IL6 was far below the cutoff and changes little. TNF was just below it and loses more than half of its increase.
 
-- `p_values` are the original ones, not adjusted for multiple testing.
-- `cutoff` is the largest p-value that would have been reported: 0.05 / number of tests for Bonferroni, or about the
-  largest p-value among the findings for a false discovery rate.
+- `p_values` are the original values, not adjusted for multiple testing.
+- `cutoff` is the largest p-value that would have been reported: 0.05 / number of tests for Bonferroni, or approximately the
+  largest p-value among the significant results for a false discovery rate.
 
-### Plan with both
+### Reported and corrected effects
 
-Neither set of effects is the truth, so plan with the reported and the corrected ones, and show both. In
-[simulated discoveries](accuracy.md#when-shrinking-helps), what mattered most was how strong that study was:
+Neither set of effects is exact, so plan with both and report both. In
+[simulated discovery studies](accuracy.md#when-correction-helps), the power of the original study mattered most:
 
-| The study you take effects from | Reported effects | Corrected effects |
+| Original study | Reported effects | Corrected effects |
 |---|---|---|
-| Small: it found less than half of the real effects | From 10% too large to more than double | Mostly closer, but off by up to 40% either way |
-| Large: it found nearly all of them | At most 10% too large | Up to 15% too small |
+| Low power: detected less than half of the real effects | From 10% too large to more than double | Mostly closer, but up to 40% off in either direction |
+| High power: detected nearly all of them | At most 10% too large | Up to 15% too small |
 
-You rarely know which one you have. Many significant features hint at a strong study, but can't prove it: a large study
-of a rare signal finds few features and hardly exaggerates them.
+The power of the original study is rarely known. Many significant features suggest high power but don't prove it: a large study of
+a rare signal finds few features and hardly exaggerates them.
 
-It corrects for the cutoff only. If a paper also picked the best of several variants, models or time points, its effects
-are larger still.
+The correction covers the significance cutoff only. If a publication also selected the best of several variants, models or time
+points, its effects are still too large.
 
-## The other guess: how many features change
+## Proportion of affected features
 
-With many features you also say how many are affected: `changed_fraction` for groups, `partner_fraction` and `partners`
-for links. **If unsure, guess low.** Fewer real effects make each one harder to find, so a low guess gives a larger,
-safer study. That holds for corrections that adapt to what is found, like the default. With `"bonferroni"` it makes no difference.
+Studies of many features also need the proportion that is affected: `changed_fraction` for group comparisons, `partner_fraction`
+and `partners` for correlations. **If uncertain, choose a low value.** With fewer real effects each one is harder to detect, so the
+estimated sample size is larger and more conservative. This applies to corrections that adapt to the results, such as the default. With
+`"bonferroni"` it makes no difference.

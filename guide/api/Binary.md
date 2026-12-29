@@ -4,4 +4,4 @@
 
 ---
 
-In the guide: [Two groups](../groups.md), [Use a pilot](../pilots.md)
+See also: [Two-group comparison](../groups.md), [Pilot data](../pilots.md)

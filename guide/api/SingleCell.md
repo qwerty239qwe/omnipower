@@ -4,4 +4,4 @@
 
 ---
 
-In the guide: [Single cells](../single-cells.md), [Use a pilot](../pilots.md)
+See also: [Single-cell RNA-seq](../single-cells.md), [Pilot data](../pilots.md)

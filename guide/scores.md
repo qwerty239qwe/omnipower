@@ -1,13 +1,13 @@
 # Polygenic scores
 
-A polygenic score (PGS or PRS) sums up many variants into one number per person. This page is for two questions:
+A polygenic score (PGS or PRS) combines many variants into one number per person. omnipower estimates:
 
-- How many people do I need to show that a score predicts a trait or disease?
-- How large must the GWAS behind the score be?
+- the sample size needed to show that a score predicts a trait or disease
+- the size of the GWAS needed to build a score
 
-Say how good the score is in the way that you know it.
+The accuracy of the score can be specified in several ways.
 
-## You know R² or the odds ratio
+## Known R² or odds ratio
 
 ```python
 import omnipower as op
@@ -32,12 +32,12 @@ n = 97 cases and 97 controls
   method: formula
 ```
 
-Papers on scores report one of these. A trait is tested by linear regression, a disease by comparing the scores of cases and
-controls. For two controls per case, use `plan_score(disease, ratio=2)`.
+Publications on polygenic scores report one of these. A trait is tested by linear regression, a disease by comparing the scores of
+cases and controls. For two controls per case, use `plan_score(disease, ratio=2)`.
 
-## From a GWAS
+## From GWAS size and heritability
 
-No score yet, but another cohort's GWAS? Its size and the heritability of the trait say how good a score could be:
+If no score exists yet, its expected accuracy follows from the size of the GWAS and the heritability of the trait:
 
 ```python
 score = op.PolygenicScore(heritability=0.3, gwas_n=100_000)
@@ -50,8 +50,8 @@ print(op.plan_score(score).estimate_sample_size(method="formula").n)
 76
 ```
 
-Use the SNP heritability, which many GWAS report from LDSC. For a disease, give cases and controls apart, and say how
-common it is:
+Use the SNP heritability, which many GWAS report from LDSC. For a disease, specify cases and controls separately, and the
+prevalence:
 
 ```python
 disease = op.PolygenicScore(heritability=0.24, gwas_n=(53_386, 77_258), prevalence=0.01)
@@ -62,12 +62,12 @@ print(f"{disease.r2:.1%}")
 11.5%
 ```
 
-!!! warning "This is a best case"
-    These are the numbers of a real schizophrenia GWAS. Theory expects 11.5%, and the published score explained 7.3%
-    ([Trubetskoy and others, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9392466/)). So plan with
-    half the R² as well: `op.PolygenicScore(r2=0.057, prevalence=0.01)`.
+!!! warning "The expected R² is a best case"
+    These are the values of a real schizophrenia GWAS. The expected R² is 11.5%, and the published score explained 7.3%
+    ([Trubetskoy and others, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9392466/)). Therefore also plan with half the R²:
+    `op.PolygenicScore(r2=0.057, prevalence=0.01)`.
 
-## How large a GWAS?
+## Required GWAS size
 
 For a score that explains 10% of a trait with a heritability of 30%:
 
@@ -81,7 +81,7 @@ print(op.PolygenicScore(heritability=0.3).estimate_gwas_size(r2=0.10))
 
 ## From summary statistics
 
-If the score has few variants, list them with their odds ratios, or `betas` for a trait, and how common they are:
+For a score with few variants, specify their odds ratios, or `betas` for a trait, and their allele frequencies:
 
 ```python
 odds_ratios = {"rs1": 1.25, "rs2": 1.15, "rs3": 0.80}
@@ -101,20 +101,21 @@ print(op.plan_score(corrected).estimate_sample_size(method="formula").n)
 551
 ```
 
-The second plan is larger because variants picked for being significant [look stronger than they are](effects.md#dont-copy-effects-from-a-paper-as-they-are).
+The second plan is larger because variants selected for significance [appear stronger than they are](effects.md#published-effect-sizes).
 
-- List **one variant per block** of variants inherited together, for example after clumping.
-- `odds_ratios` are per copy of the allele, and `maf` must be the frequency of that same allele, even if it is above 0.5. For
-  `betas` either allele will do.
-- The plan counts whole copies of each variant. With a few rare ones, most people have the same score, and cases and controls
-  differ in spread. A bell curve would get such plans wrong.
-- omnipower doesn't read whole summary statistics files or estimate heritability. LDSC does that.
+- List **one variant per block** in linkage disequilibrium, for example after clumping.
+- `odds_ratios` are per copy of the allele, and `maf` must be the frequency of the same allele, even if it is above 0.5. For
+  `betas` either allele is valid.
+- The plan simulates whole copies of each variant. With a few rare variants, most people have the same score, and cases and controls
+  differ in spread. A normal distribution would give wrong plans here.
+- omnipower does not read complete summary statistics files or estimate heritability. Use LDSC for this.
 
-## Good to know
+## Notes
 
-- **The people must be new.** If they were also in the GWAS, the score looks far better than it is.
-- **Another ancestry:** scores lose much of their R² there. If half is left, use `portability=0.5`.
-- **Age, sex and family history** are not in the plan. It asks whether the score predicts at all, not whether it adds to them.
-- **Whole genomes:** heritability and `variants=60_000` are about common variants. What rare ones add is not covered, unless you
-  list them yourself as above. omnipower then draws the 50 strongest variants one by one, and the others as a bell curve.
-- **One score, many proteins?** Use `plan_correlation(score, proteins, rho=0.2)`.
+- **Independent participants.** If the participants were also in the GWAS, the score appears far better than it is.
+- **Other ancestries:** scores lose much of their R². If half remains, use `portability=0.5`.
+- **Age, sex and family history** are not included. The plan tests whether the score predicts at all, not whether it adds to them.
+- **Whole genomes:** heritability and `variants=60_000` refer to common variants. The contribution of rare variants is not covered,
+  unless they are listed individually as above. omnipower then draws the 50 strongest variants individually, and the others from a
+  normal distribution.
+- **One score and many proteins:** use `plan_correlation(score, proteins, rho=0.2)`.

@@ -1,22 +1,21 @@
 # Tests and corrections
 
-## Many tests at once
+## Multiple testing correction
 
-If you test 1,000 features that don't differ at p < 0.05, about 50 look significant by luck. A correction limits how often that
-happens, on average over many studies. A single study can still be unlucky. The default, `"bh"`, suits most omics studies.
+Among 1,000 features without a difference, about 50 reach p < 0.05 by chance. A correction limits the frequency of such false
+positives on average over many studies. A single study can still exceed the limit. The default, `"bh"`, suits most omics studies.
 
-| `correction` | Keeps this at or below `alpha` | Use it when |
+| `correction` | Keeps this at or below `alpha` | Recommended use |
 |---|---|---|
-| `"bh"` | The average share of findings that are false. A study that finds nothing counts as 0 | Exploring many features (default) |
-| `"by"` | The same, under any dependence | You want to be stricter |
-| `"holm"` | The chance of even one false finding | Every finding must stand |
-| `"bonferroni"` | The same, simpler and stricter | You want the [formula](methods.md) |
-| `None` | Nothing | You have one test, or correct elsewhere |
+| `"bh"` | Average proportion of findings that are false (false discovery rate). A study without findings counts as 0 | Exploratory studies of many features (default) |
+| `"by"` | The same, under any dependence between features | Stricter control |
+| `"holm"` | Probability of any false finding | Every finding must be reliable |
+| `"bonferroni"` | The same, simpler and stricter | Plans that use the [formula](methods.md) |
+| `None` | Nothing | A single test, or a correction applied elsewhere |
 
-`alpha` is 0.05 unless you change it. It is what the correction aims for, and it only gets there if the p-values are right. What the
-simulated studies really gave is `result.fdr`, which can be far higher: 36% in
-[this example](assays.md#reads-are-shares-of-a-total) of microbes. If nothing differs at all, every
-finding is false, and `fdr` is the chance of finding anything.
+`alpha` is 0.05 by default. It is the target of the correction, which is reached only if the p-values are correct. The rate observed
+in the simulated studies is `result.fdr`, which can be far higher: 36% in [this example](assays.md#compositional-data) of
+microbiome data. If no feature differs, every finding is false, and `fdr` is the probability of any finding.
 
 ```python
 import omnipower as op
@@ -33,7 +32,7 @@ bh 57%
 holm 37%
 ```
 
-You can also pass a function that turns p-values into adjusted p-values:
+A function that converts p-values to adjusted p-values is also accepted:
 
 ```python
 def strict(p_values):
@@ -42,10 +41,10 @@ def strict(p_values):
 study = op.plan_comparison(proteins, fold_change=1.5, correction=strict)
 ```
 
-## Your own test
+## Custom tests
 
-Plan with the analysis you will really use. For groups, write a function that takes cases and controls and returns a
-p-value for each feature:
+Plan with the analysis that the study will use. For group comparisons, supply a function that takes cases and controls and returns
+a p-value for each feature:
 
 ```python
 from scipy.stats import mannwhitneyu
@@ -62,7 +61,7 @@ print(f"{study.estimate_power(n=20, simulations=200).power:.0%}")
 72%
 ```
 
-For links, it also gets the pairs to test:
+For correlations, the function also receives the pairs to test:
 
 ```python
 from scipy.stats import pearsonr
@@ -78,8 +77,8 @@ print(f"{study.estimate_power(n=50, simulations=200).power:.0%}")
 85%
 ```
 
-- **Pairs:** position 5 in `cases` and in `controls` is the same pair, and `cases` holds the changed half.
-- **Control arm:** each feature is a table of people x (before, after).
-- **Missing values:** your test sees NaN.
+- **Pairs:** the same position in `cases` and `controls` is the same pair, and `cases` contains the changed half.
+- **Control arm:** each feature is a table of participants x (before, after).
+- **Missing values:** the test receives NaN.
 - **Gene sets:** with `gene_sets`, return `{set name: p-value}`.
-- Your own test runs once per simulated study, so a slow one takes a while. A first look with `simulations=200` helps.
+- **Speed:** the test runs once per simulated study. For slow tests, start with `simulations=200`.

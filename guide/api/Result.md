@@ -5,4 +5,4 @@
 
 ---
 
-In the guide: [Read the result](../results.md)
+See also: [Interpreting results](../results.md)

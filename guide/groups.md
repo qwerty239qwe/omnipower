@@ -1,6 +1,6 @@
-# Two groups
+# Two-group comparison
 
-For patients against controls, treated against untreated, or any two separate groups of people.
+For patients and controls, treated and untreated participants, or any two independent groups.
 
 ```python
 import omnipower as op
@@ -20,12 +20,12 @@ n = 15 cases and 15 controls
   note: every feature was given the same variation, so this is a rough idea. Real ones differ: six data sets needed 1.1 to 2 times as many people. See from_pilot
 ```
 
-`n` is the number of **cases**. By default there are as many controls.
+`n` is the number of **cases**. By default the number of controls is the same.
 
-The note is there because `mean=100, dispersion=0.2` describes 1,000 genes that are all alike. That is fine for a first look.
-For a real plan, let omnipower learn each gene from [a table of similar data](data.md#where-do-i-get-the-numbers).
+The note appears because `mean=100, dispersion=0.2` assigns identical parameters to 1,000 genes. This is sufficient for a first
+estimate. For a final plan, estimate the parameters of each gene from [existing data](data.md#sources-of-input-values).
 
-## Which effect?
+## Effect sizes and tests
 
 | Data | Effect | Built-in test |
 |---|---|---|
@@ -34,21 +34,21 @@ For a real plan, let omnipower learn each gene from [a table of similar data](da
 | `RNASeq`, `Microbiome`, `SingleCell`, `Counts` | `fold_change` | t-test on logs |
 | `Binary` | `odds_ratio` | Fisher's exact test |
 
-If features clearly differ in how much they vary, as in any pilot, the t-test is limma's version, which shares information
-between features.
+If features clearly differ in variability, as in any pilot, limma's moderated t-test is used, which shares information between
+features.
 
 !!! warning "`fold_change` is a ratio, not a log"
-    Give cases divided by controls. limma, edgeR and DESeq2 report log2 fold changes: turn those into ratios with
-    `fold_change=2**log2_fold_change`, so +1 becomes 2 and -1 becomes 0.5. A log2 fold change of +0.5 entered as it is means
-    *halved*, and that plan asks for 12 per group where 42 are needed. For a difference between natural logs, use `np.exp`.
+    Specify cases divided by controls. limma, edgeR and DESeq2 report log2 fold changes: convert them with
+    `fold_change=2**log2_fold_change`, so +1 becomes 2 and -1 becomes 0.5. A log2 fold change of +0.5 entered directly means
+    *halved*, and that plan gives 12 per group where 42 are needed. For a difference between natural logs, use `np.exp`.
 
-!!! warning "Fold changes are about typical values, not averages"
-    Use the ratio of medians, or one from a log fold change as above. In one real cohort microbes changed 4-fold typically but
-    only 2-fold on average, because a few people had very high values.
+!!! warning "Fold changes refer to typical values, not averages"
+    Use the ratio of medians, or a converted log fold change as above. In one real cohort microbes changed 4-fold typically but
+    only 2-fold on average, because a few participants had very high values.
 
-## More controls than cases
+## Unequal group sizes
 
-Patients are often rare and controls easy to find.
+If controls are easier to recruit than patients, `ratio` sets the number of controls per case:
 
 ```python
 rare = op.plan_comparison(op.Proteomics(cv=0.6), fold_change=1.5, ratio=2)
@@ -60,9 +60,9 @@ print(result.n, "cases and", result.n_controls, "controls")
 23 cases and 46 controls
 ```
 
-If you already have your controls, say how many instead: `n_controls=90`.
+For a fixed number of available controls, use `n_controls=90` instead.
 
-## You know which features change
+## Named features
 
 ```python
 panel = op.Proteomics(cv=0.6, features=["IL6", "TNF", "CRP"])
@@ -74,11 +74,11 @@ print(f"{study.estimate_power(n=25, simulations=200).power:.0%}")
 85%
 ```
 
-CRP is measured and tested too, but does not change.
+CRP is measured and tested as well, but does not change.
 
-## Yes or no
+## Binary data
 
-How many people do you need if 20% of controls carry a mutation and it is more common in patients?
+Sample size for a mutation that 20% of controls carry and that is more common in patients:
 
 ```python
 mutation = op.plan_comparison(op.Binary(p=0.2), odds_ratio=2.5)
@@ -93,11 +93,11 @@ n = 103 cases and 103 controls
   method: formula
 ```
 
-Power for yes/no data goes up and down a little as `n` grows. The note tells you if a slightly larger study would fall
-short again.
+Power for binary data fluctuates slightly as `n` increases. A note appears if a slightly larger study would fall below the
+target again.
 
-## Good to know
+## Notes
 
-- **DESeq2 may find more genes** than shown here with the same people. In small trials with 5 to 12 per group it did, but
-  roughly 10-20% of its findings were false instead of 5%.
-- **Not covered:** more than two groups, and adjusting for age, sex or batch. See [Limits](limits.md).
+- **DESeq2 may detect more genes** than estimated here for the same sample size. In small trials with 5 to 12 per group it did, but
+  approximately 10-20% of its findings were false instead of 5%.
+- **Not supported:** more than two groups, and adjustment for age, sex or batch. See [Limitations](limits.md).

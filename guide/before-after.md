@@ -1,6 +1,6 @@
-# Before and after
+# Paired designs
 
-For the same people measured twice, tumour and normal tissue of one patient, or matched pairs.
+For repeated measurements of the same participants, tumour and normal tissue of one patient, or matched pairs.
 
 ```python
 import omnipower as op
@@ -18,12 +18,13 @@ n = 17 pairs
   method: formula
 ```
 
-`n` now counts **pairs**, and so do `n_total` and `n_recruited`. If a pair is two matched people, recruit twice as many.
+`n` is the number of **pairs**, as are `n_total` and `n_recruited`. For matched pairs of two people, recruit twice as many
+participants.
 
-## How alike are a person's two measurements?
+## Within-person correlation
 
-That is `within_person`: the correlation between them when nothing changes, on logs for metabolites, proteins and counts. It
-decides how much pairing helps.
+`within_person` is the correlation between the two measurements of a person in the absence of change, on the log scale for
+metabolites, proteins and counts. It determines the benefit of pairing:
 
 ```python
 for within_person in (0.2, 0.5, 0.8):
@@ -38,7 +39,7 @@ for within_person in (0.2, 0.5, 0.8):
 0.8 8
 ```
 
-With separate groups, the same study needs 31 + 31 people. Values that were typical in real data:
+With independent groups, the same study requires 31 + 31 participants. Typical values in real data:
 
 | Data | `within_person` |
 |---|---|
@@ -46,14 +47,14 @@ With separate groups, the same study needs 31 + 31 people. Values that were typi
 | Stool microbes, two visits | 0.1 to 0.5 |
 | Tumour against normal tissue | 0.1 to 0.3 |
 
-Better, [learn it from a pilot](pilots.md#people-measured-twice) of people measured twice.
+Preferably, [estimate it from a pilot](pilots.md#repeated-measurements) with repeated measurements.
 
-## Add a control arm
+## Control arm
 
-!!! warning "Before and after alone cannot show that the treatment worked"
-    Time, season or a second measurement can cause the same change.
+!!! warning "A before-after comparison alone does not demonstrate a treatment effect"
+    Time, season or the repeated measurement itself can cause the same change.
 
-So measure untreated people twice as well, and compare the changes:
+With `control_arm=True`, untreated participants are also measured twice, and the changes are compared:
 
 ```python
 study = op.plan_comparison(op.Metabolomics(cv=0.6), fold_change=1.5,
@@ -69,13 +70,14 @@ n = 31 treated and 31 controls, each measured twice
   method: formula
 ```
 
-`fold_change` is now the change beyond that of the controls. Expect about twice as many people in *each* arm as you would
-need pairs without controls.
+`fold_change` is then the change beyond that of the controls. *Each* arm needs approximately twice as many participants as the
+number of pairs without controls.
 
-## Good to know
+## Notes
 
-- `cohens_d` is in SDs between people, not SDs of the change. Some other tools ask for the second, often written *d*z.
-- For counts, `within_person` is the correlation of the true abundances. Counting noise hides part of it: 0.7 looks like
-  0.4 at 5 reads, if the dispersion is 0.5.
-- For single cells, `within_person` is about how much donors differ, not their cells. Each visit samples new cells, and omnipower adds that by itself.
-- Yes/no data can't be paired, and more than two visits aren't covered.
+- `cohens_d` is in SDs between participants, not SDs of the change. Some other tools use the latter, often written *d*z.
+- For counts, `within_person` is the correlation of the true abundances. Counting noise hides part of it: 0.7 appears as 0.4 at 5
+  reads, if the dispersion is 0.5.
+- For single cells, `within_person` refers to variation between donors, not between cells. The sampling of new cells at each visit
+  is included automatically.
+- **Not supported:** paired binary data, and more than two visits.

@@ -2,4 +2,4 @@
 
 ---
 
-In the guide: [Links between omics](../links.md)
+See also: [Cross-omics correlation](../links.md)

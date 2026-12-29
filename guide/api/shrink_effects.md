@@ -2,4 +2,4 @@
 
 ---
 
-In the guide: [Choose an effect](../effects.md)
+See also: [Effect sizes](../effects.md)

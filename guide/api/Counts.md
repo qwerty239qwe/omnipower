@@ -4,4 +4,4 @@
 
 ---
 
-In the guide: [Describe your data](../data.md), [Use a pilot](../pilots.md)
+See also: [Input data](../data.md), [Pilot data](../pilots.md)

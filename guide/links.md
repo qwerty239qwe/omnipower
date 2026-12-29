@@ -1,9 +1,9 @@
-# Links between omics
+# Cross-omics correlation
 
-For questions like "which gut microbes go with which metabolites?" Every feature of one layer is tested against every
-feature of the other.
+For correlations between two sets of measurements, such as gut microbes and metabolites. Every feature of one layer is tested
+against every feature of the other. A correlated pair of features is called a **link**.
 
-## One pair
+## Single pair
 
 A metabolite and a cytokine with an expected correlation of 0.4:
 
@@ -22,11 +22,11 @@ n = 49 with both measurements
   method: formula
 ```
 
-`rho` is the Spearman correlation. `n` counts people with **both** measurements.
+`rho` is the Spearman correlation. `n` is the number of participants with **both** measurements.
 
-## Two whole layers
+## Two complete layers
 
-30 proteins against 20 metabolites makes 600 tests, and omnipower corrects for all of them:
+30 proteins and 20 metabolites give 600 tests, all included in the multiple testing correction:
 
 ```python
 proteins = op.Proteomics(cv=0.5, features=30)
@@ -44,11 +44,12 @@ for result in curve.results:
 100 94%
 ```
 
-`partner_fraction=0.1` says that 10% of the smaller layer have a partner in the other: here, 2 of the 20 metabolites.
+`partner_fraction=0.1` assumes that 10% of the features of the smaller layer have a partner in the other: here, 2 of the 20
+metabolites.
 
-## One feature, several partners
+## One feature with several partners
 
-A cytokine may go with ten metabolites, not one. Say so with `partners`:
+`partners` sets the number of features linked to each one, for example a cytokine that correlates with several metabolites:
 
 ```python
 cytokine = op.Proteomics(cv=0.6)
@@ -65,17 +66,17 @@ for partners in (1, 5, 20):
 20 78%
 ```
 
-Nobody knows `partners` beforehand. It is an assumption, like `rho`:
+`partners` is an assumption, like `rho`. It can be based on:
 
-- **Published studies.** If they found about 10, use 10, and treat it as rough.
-- **The least worth finding.** "This is worth doing if there are at least 5."
-- **A range**, as above.
+- **Published studies.** If they found about 10, use 10 as a rough estimate.
+- **The smallest relevant number,** for example "at least 5 links are needed to justify the study".
+- **A range of values,** as above.
 
-!!! tip "If unsure, guess low"
-    It gives a larger, safer study. It can be much larger than needed: in two real gut cohorts, one partner each asked for
-    about 155 people where 100 to 110 were enough.
+!!! tip "If uncertain, choose a low value"
+    It gives a larger, more conservative sample size. This can be much larger than needed: in two real gut cohorts, one partner
+    each gave about 155 participants where 100 to 110 were enough.
 
-## Named links
+## Named pairs
 
 ```python
 study = op.plan_correlation(
@@ -93,11 +94,11 @@ for cutoff in (0.3, 0.5):
 0.5 99%
 ```
 
-`cutoffs` asks about several strengths at once: all links of at least 0.3, and those of at least 0.5.
+`cutoffs` reports the power for several strengths at once: all links of at least 0.3, and those of at least 0.5.
 
-## True or measured correlation?
+## Measurement error
 
-Lab noise makes a real link look weaker. If you know how reliable your assays are, say which correlation you mean:
+Assay noise weakens the measured correlation. If the reliability of the assays is known, specify which correlation `rho` refers to:
 
 ```python
 for scale in ("underlying", "observed"):
@@ -111,12 +112,12 @@ underlying 103
 observed 49
 ```
 
-- **`"underlying"`**: the real link is 0.4, and noise hides part of it.
-- **`"observed"`**: 0.4 is what gets measured. A correlation from a similar published study is usually this.
+- **`"underlying"`**: the true correlation is 0.4, and noise hides part of it.
+- **`"observed"`**: the measured correlation is 0.4. Correlations from similar published studies are usually of this type.
 
-`reliability` is the share of the variation that is signal, for each layer. Repeated or QC samples tell you.
+`reliability` is the proportion of the variation that is signal, for each layer. It can be estimated from repeated or QC samples.
 
-For counts, `rho` is always the correlation of the true abundances. Confirm that with `effect_scale="underlying"`:
+For counts, `rho` is always the correlation of the true abundances. Confirm this with `effect_scale="underlying"`:
 
 ```python
 microbes = op.Microbiome(mean=1000, log_sd=1.5, features=20)
@@ -129,19 +130,19 @@ print(f"{study.estimate_power(n=100, simulations=200).power:.0%}")
 92%
 ```
 
-## Test your real data the same way
+## Analysis of the collected data
 
-The usual p-values for Spearman correlations (scipy, pandas) are too small when they are very small, which is where large
-panels need them. It gets much worse when both features repeat a value many times, such as zero, or yes and no. omnipower plans
-with corrected ones, so use them for the analysis too:
+Standard p-values for Spearman correlations (scipy, pandas) are too small in the extreme range that large panels rely on. The
+error is much larger if both features contain many repeated values, such as zeros or binary values. omnipower plans with
+corrected p-values, so use the same ones in the analysis:
 
 ```python
 import numpy as np
 from scipy.stats import false_discovery_control
 
 rng = np.random.default_rng(1)
-microbes = np.maximum(rng.normal(size=(40, 50)), 0)         # your tables: people x features
-metabolites = np.maximum(rng.normal(size=(40, 30)), 0)      # here half of the values are zero
+microbes = np.maximum(rng.normal(size=(40, 50)), 0)         # participants x features
+metabolites = np.maximum(rng.normal(size=(40, 30)), 0)      # half of the values are zero
 metabolites[:, 0] = microbes[:, 0] + rng.normal(size=40) / 4
 
 rho, p = op.spearman_test(microbes, metabolites)
@@ -154,9 +155,9 @@ for i, j in np.argwhere(found):
 microbe 0, metabolite 0: rho 0.66, p 7e-06
 ```
 
-Both tables must list the same people in the same order. pandas tables whose row names disagree are refused.
+Both tables must list the same participants in the same order. pandas tables with different row names are rejected.
 
-If you only have correlations, `op.spearman_p(rho, n)` gives p-values, but it can't know about repeated values.
+If only the correlations are available, `op.spearman_p(rho, n)` returns p-values, but without a correction for repeated values.
 
-!!! warning "A link is not a cause"
-    Diet, age, batch or cell mix can link two layers without a direct connection. More people won't fix that.
+!!! warning "Correlation is not causation"
+    Diet, age, batch or cell composition can link two layers without a direct connection. A larger sample does not solve this.

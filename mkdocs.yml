@@ -1,5 +1,5 @@
 site_name: omnipower
-site_description: Plan how many people an omics study needs
+site_description: Sample size and power estimation for omics studies
 site_url: !ENV [READTHEDOCS_CANONICAL_URL, "http://127.0.0.1:8000/"]
 docs_dir: guide          # docs/ holds internal notes, which must not be published
 strict: true
@@ -44,7 +44,11 @@ markdown_extensions:
   - md_in_html
   - pymdownx.details
   - pymdownx.highlight
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - toc: {permalink: true}
 
 validation:
@@ -52,39 +56,39 @@ validation:
 
 nav:
   - Home: index.md
-  - Start here:
-      - Your first plan: first-plan.md
-      - Describe your data: data.md
-      - Choose an effect: effects.md
-      - Read the result: results.md
-  - Study types:
-      - Two groups: groups.md
-      - Before and after: before-after.md
-      - Pathways: pathways.md
-      - Links between omics: links.md
-      - Genetic variants: variants.md
+  - Introduction:
+      - Getting started: first-plan.md
+      - Input data: data.md
+      - Effect sizes: effects.md
+      - Interpreting results: results.md
+  - Study designs:
+      - Two-group comparison: groups.md
+      - Paired designs: before-after.md
+      - Pathway analysis: pathways.md
+      - Cross-omics correlation: links.md
+      - Genetic association: variants.md
       - Polygenic scores: scores.md
-      - Single cells: single-cells.md
-  - Go further:
-      - Use a pilot: pilots.md
-      - Missing values and microbes: assays.md
+      - Single-cell RNA-seq: single-cells.md
+  - Advanced topics:
+      - Pilot data: pilots.md
+      - Missing values and microbiome data: assays.md
       - Tests and corrections: tests.md
-      - Simulation or formula: methods.md
-  - Can I trust it?:
-      - Accuracy: accuracy.md
-      - Limits: limits.md
-  - Reference:
+      - Simulation and formula: methods.md
+  - Validation and limitations:
+      - Validation: accuracy.md
+      - Limitations: limits.md
+  - API reference:
       - Overview: reference.md
-      - Plan a study:
+      - Study plans:
           - plan_comparison: api/plan_comparison.md
           - plan_correlation: api/plan_correlation.md
           - plan_score: api/plan_score.md
-      - Ask and read:
+      - Estimates and results:
           - Study: api/Study.md
           - Result: api/Result.md
           - PowerCurve: api/PowerCurve.md
           - CutoffResult: api/CutoffResult.md
-      - Describe your data:
+      - Data layers:
           - RNASeq: api/RNASeq.md
           - SingleCell: api/SingleCell.md
           - Microbiome: api/Microbiome.md

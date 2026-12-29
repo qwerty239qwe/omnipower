@@ -1,30 +1,30 @@
-# Describe your data
+# Input data
 
-To plan a study, omnipower makes up data like yours. So it needs to know what your data look like. You tell it with one
-object, called a **layer**, such as `op.RNASeq(...)`.
+Power depends on the properties of the data. In omnipower these are described by one object, called a **layer**, such as
+`op.RNASeq(...)`.
 
-## One object is a whole data set
+## Data layers
 
-Think of the table that you will collect: a row for every person, a column for every gene.
+A layer represents a complete data table, with one row per participant and one column per feature:
 
 | | *IL6* | *TNF* | *ACTB* |
 |---|---:|---:|---:|
-| Person 1 | 12 | 55 | 910 |
-| Person 2 | 31 | 48 | 1,020 |
-| Person 3 | 8 | 71 | 870 |
+| Participant 1 | 12 | 55 | 910 |
+| Participant 2 | 31 | 48 | 1,020 |
+| Participant 3 | 8 | 71 | 870 |
 
-The layer stands for that whole table. Its numbers describe **one column at a time**: how high a gene is in the average
-person, and how much **people differ** in it. They never mix different genes.
+Its parameters describe **one feature at a time**: the average level of a gene, and its **variation between participants**.
+Values of different genes are never combined.
 
-| You write | It stands for |
+| Code | Represents |
 |---|---|
 | `op.RNASeq(mean=50, dispersion=0.3)` | One gene |
-| `op.RNASeq(mean=50, dispersion=0.3, features=1000)` | 1,000 genes that are all alike: 50 reads on average, and people differ equally in each |
-| `op.RNASeq(mean=[17, 58, 933], dispersion=[0.5, 0.1, 0.02])` | Three genes, each with its own numbers |
-| `op.RNASeq.from_pilot(table)` | All genes of a real table, each with its own numbers, worked out for you |
-| `op.RNASeq.from_reference("SRP071965")` | All genes of a public study that you chose from a list |
+| `op.RNASeq(mean=50, dispersion=0.3, features=1000)` | 1,000 genes with identical parameters: 50 reads on average and the same dispersion |
+| `op.RNASeq(mean=[17, 58, 933], dispersion=[0.5, 0.1, 0.02])` | Three genes with individual parameters |
+| `op.RNASeq.from_pilot(table)` | All genes of an existing table, with parameters estimated for each |
+| `op.RNASeq.from_reference("SRP071965")` | All genes of a public reference dataset |
 
-You don't say how many people there are. That is the question. Print a layer to see what it stands for:
+The number of participants is not part of a layer. Printing a layer shows its contents:
 
 ```python
 import omnipower as op
@@ -38,11 +38,11 @@ RNASeq: 1,000 features, all alike
   dispersion: 0.3
 ```
 
-!!! warning "The same number for 1,000 genes is only a rough idea"
-    Real genes differ a lot, and the variable ones need more people. In six real data sets, plans that gave every
-    feature the same typical number were always too small:
+!!! warning "Identical parameters underestimate the sample size"
+    Genes differ in variability, and variable genes require larger samples. In six real datasets, plans that assigned the same
+    typical value to every feature were always too small:
 
-    | Data | People per group, one typical number | From the whole table |
+    | Data | n per group, one typical value | n per group, full table |
     |---|---:|---:|
     | Genes, psoriasis | 9 | 14 |
     | Genes, childhood Crohn's | 12 | 24 |
@@ -51,19 +51,18 @@ RNASeq: 1,000 features, all alike
 
     omnipower adds a note to such plans.
 
-## Where do I get the numbers?
+## Sources of input values
 
-### From a table of similar data: best
+### Existing data (recommended)
 
-You don't calculate anything. Give omnipower a table of people like yours, measured the same way, and it works out the numbers for
-every gene:
+Supply a table from a similar population, measured with the same method. The parameters of every feature are estimated from it:
 
 ```python
 import numpy as np
 import pandas as pd
 
-# A made-up table of 20 people and 200 metabolites, so that this page runs.
-# Use a real one instead: table = pd.read_csv("levels.csv", index_col=0)
+# Simulated example data: 20 participants, 200 metabolites
+# With real data: table = pd.read_csv("levels.csv", index_col=0)
 rng = np.random.default_rng(1)
 spread = rng.uniform(0.2, 1, 200)
 table = pd.DataFrame(rng.lognormal(sigma=spread, size=(20, 200)))
@@ -77,25 +76,27 @@ Metabolomics: 200 features from a pilot, each with its own numbers
   cv: 0.18 to 1.6, typically 0.61
 ```
 
-The table can be:
+Suitable tables are:
 
-- **Your own pilot**, even a small one. See [Use a pilot](pilots.md).
-- **A public data set** of the same tissue and method: GEO or recount3 for RNA-seq, CELLxGENE for single cells, MetaboLights or
-  Metabolomics Workbench for metabolites, PRIDE for proteins, curatedMetagenomicData for microbes. It is less reliable than your
-  own pilot, because labs and patients differ: [plans were off by a factor of 1.6](accuracy.md) on average, not 1.15.
+- **Pilot data** of your own, even from a small pilot. See [Pilot data](pilots.md).
+- **Public datasets** from the same tissue and method: GEO or recount3 for RNA-seq, CELLxGENE for single cells, MetaboLights or
+  Metabolomics Workbench for metabolites, PRIDE for proteins, curatedMetagenomicData for microbes. They are less reliable than
+  your own pilot data, because labs and populations differ: plans were typically
+  [off by a factor of 1.6](pilots.md#public-data-as-a-pilot), compared with 1.15 for ten participants
+  of your own.
 
-### From a paper: if you care about one or a few features
+### Published summary statistics
 
-Papers rarely give a `cv`, but often what you need for it:
+This source suits studies of one or a few features. Publications rarely report a `cv`, but it can be calculated:
 
-| The paper gives | `cv` |
+| Reported | `cv` |
 |---|---|
 | Mean and SD | SD / mean |
-| Mean and standard error (SEM) | SEM x √people / mean |
-| Median and quartiles | First s = ln(upper / lower quartile) / 1.35, then √(exp(s²) - 1) |
-| SD of log2 values | First s = 0.69 x SD, then the same |
+| Mean and standard error (SEM) | SEM x √n / mean |
+| Median and quartiles | √(exp(s²) - 1), with s = ln(upper / lower quartile) / 1.35 |
+| SD of log2 values | √(exp(s²) - 1), with s = 0.69 x SD |
 
-Use the control group's numbers. For example, IL-6 with a median of 2.0 and quartiles of 1.3 and 3.1 pg/ml:
+Use the values of the control group. For example, for IL-6 with a median of 2.0 and quartiles of 1.3 and 3.1 pg/ml:
 
 ```python
 s = np.log(3.1 / 1.3) / 1.35
@@ -107,12 +108,11 @@ print(f"{cv:.2f}")
 0.72
 ```
 
-For counts, `dispersion` comes from edgeR or DESeq2, which work it out for every gene. That needs a table, so `from_pilot` is
-simpler.
+For counts, edgeR and DESeq2 estimate the `dispersion` of every gene. Both need a count table, so `from_pilot` is simpler.
 
-### From a public study: if you have no data yet
+### Public reference datasets
 
-omnipower comes with the numbers of public studies of blood, skin, liver, gut and spinal fluid. List those that suit you:
+omnipower includes parameters from public studies of blood, skin, liver, gut and spinal fluid. To list the suitable ones:
 
 ```python
 print(op.list_references(op.RNASeq, tissue="blood"))
@@ -125,7 +125,7 @@ RNASeq  SRP136102  blood  60 people   lupus patients and healthy people       23
 RNASeq  SRP062966  blood  117 people  lupus patients and healthy people       20,924 features  96.2M reads
 ```
 
-They are all "blood", but they are different people, measured by different labs. So plan with each of them:
+These studies all sampled blood, but from different populations and in different labs. Compare the plans from each:
 
 ```python
 for study in op.list_references(op.RNASeq, tissue="blood"):
@@ -141,16 +141,16 @@ SRP136102 33
 SRP062966 51
 ```
 
-With 20,000 genes 10 simulations are plenty, and much faster than the default 1,000.
+With 20,000 genes, 10 simulations are sufficient and much faster than the default of 1,000.
 
-Their [power curves](results.md#power-curves) show the same:
+The [power curves](results.md#power-curves) show the same differences:
 
 ![Power against people per group for the four studies. They reach 80% power at 25 to 51 people per group.](img/four-labs.svg)
 
-The answers are far apart, and that is what you should know before you choose one number. Take the study whose people and
-methods are most like yours, or the largest answer to be safe. Better, measure ten people of your own and use `from_pilot`.
+The estimates vary widely, so compare them before choosing one. Use the study closest to yours in population and
+methods, or the largest estimate to be conservative. Pilot data from ten of your own participants are preferable.
 
-| Data | Studies | Two labs' plans for one tissue differ |
+| Data | Studies | Difference between plans from two labs, same tissue |
 |---|---|---:|
 | `RNASeq` | Blood, skin, liver, rectum | 1.6-fold on average, up to 2.1 |
 | `SingleCell` | Five cell types of blood | 1.8-fold, up to 3.1 |
@@ -158,22 +158,22 @@ methods are most like yours, or the largest answer to be safe. Better, measure t
 | `Metabolomics` | Stool, blood plasma | 1.5-fold, up to 1.8 |
 | `Proteomics` | Blood plasma, spinal fluid | Only one pair to compare |
 
-**What is in a study's numbers**
+**Contents of a reference dataset**
 
-- For every feature, just what its layer takes, such as `mean` and `dispersion`. Read them with `genes.mean`, `genes.dispersion`
-  and `genes.ids`.
-- They were worked out from the raw data by `from_pilot`. Averages are those of healthy people, if the study has any. Patients
-  and healthy people are kept apart, so their differences don't count as variation.
-- They don't tell which features move together, as a table of your own does, so there is no range for `n`. The plans hardly
-  suffer: they were 4% apart from plans made with the study's whole table on average, and 28 of 31 were within 10%.
-- They say nothing about the effect to expect. [That is your choice](effects.md).
-- `study.source` links to the raw data, and `study.license` has its terms. Cite the study if you use it.
+- The parameters of its layer for every feature, such as `mean` and `dispersion`. They are available as `genes.mean`,
+  `genes.dispersion` and `genes.ids`.
+- The parameters were estimated from the raw data with `from_pilot`. Averages are those of healthy participants, if the study
+  has any. Patients and healthy participants were kept apart, so differences between them don't count as variation.
+- Correlations between features are not included, unlike with your own table, so no range for `n` is reported. The effect on
+  plans is small: they differed by 4% on average from plans based on the full table, and 28 of 31 were within 10%.
+- Effect sizes are not included. [They must be chosen](effects.md).
+- `study.source` links to the raw data, and `study.license` states the terms of use. Cite the study if you use it.
 
-`Genotype` has no studies here: take `maf` from a database such as gnomAD.
+`Genotype` has no reference datasets: take `maf` from a database such as gnomAD.
 
-### From none of these: try a range
+### Sensitivity analysis
 
-If you can't find anything, plan with several values and see how much the answer moves:
+If no source is available, compare several values:
 
 ```python
 for cv in (0.4, 0.7, 1.0):
@@ -187,65 +187,65 @@ for cv in (0.4, 0.7, 1.0):
 1.0 68
 ```
 
-If the answers are too far apart to decide, a small pilot is worth its cost.
+If the estimates differ too much for a decision, a small pilot study is worthwhile.
 
-## Which layer?
+## Available layers
 
-The name decides how values are spread. You supply how much they vary.
+The layer defines the distribution of the values. Its parameters define their level and variability.
 
-| Your data | Layer | You give |
+| Data | Layer | Parameters |
 |---|---|---|
 | Bulk RNA-seq read counts | `RNASeq` | `mean`, `dispersion` |
 | Single-cell RNA-seq, one cell type | `SingleCell` | `mean` per cell, `dispersion`, `cells` |
 | Microbiome read counts | `Microbiome` | `mean`, `log_sd` |
 | Metabolites | `Metabolomics` | `cv` |
 | Proteins, cytokines | `Proteomics` | `cv` |
-| Values already on a log scale, scores | `Normal` | `mean`, `sd` |
-| Yes or no, such as a mutation | `Binary` | `p` |
+| Log-transformed values, scores | `Normal` | `mean`, `sd` |
+| Binary data, such as mutation status | `Binary` | `p` |
 | Genetic variants: 0, 1 or 2 copies | `Genotype` | `maf` |
 
-Two general layers cover anything similar: `Counts` for other counts and `LogNormal` for other positive, skewed
-values. `Binary` works only when [comparing groups](groups.md), and `Genotype` only when
-[looking for links](variants.md). The others work in both.
+Two general layers cover similar data: `Counts` for other counts, and `LogNormal` for other positive, skewed values. `Binary` is
+available only for [group comparisons](groups.md), and `Genotype` only for [association studies](variants.md). All others
+support both.
 
-## What the numbers mean
+## Parameters
 
-All of them describe one feature (a gene, protein, metabolite or microbe) across people of the same group.
+All parameters describe one feature (a gene, protein, metabolite or microbe) across participants of the same group.
 
-| Number | Meaning |
+| Parameter | Definition |
 |---|---|
-| `mean` | Average count of the feature at your sequencing depth |
-| `dispersion` | How much people differ in it, beyond counting noise |
-| `cv` | How much people differ in it: standard deviation / mean, before taking logs. 0.6 is 60% |
-| `log_sd` | The same for microbes: SD of the natural log. Typical microbes had 1.4 and 1.9 in two gut cohorts |
-| `sd` | The same for `Normal`: standard deviation of the values |
-| `p` | Share of controls with a yes |
-| `maf` | Frequency of the rarer allele, from public databases |
+| `mean` | Average count of the feature at the planned sequencing depth |
+| `dispersion` | Variation between participants beyond counting noise |
+| `cv` | Coefficient of variation between participants: standard deviation / mean, before log transformation. 0.6 is 60% |
+| `log_sd` | Variation between participants for microbes: SD of the natural log. Typical values were 1.4 and 1.9 in two gut cohorts |
+| `sd` | Standard deviation between participants, for `Normal` |
+| `p` | Proportion of controls with the characteristic |
+| `maf` | Minor allele frequency, from public databases |
 
-omnipower never guesses these for you, because they differ too much between tissues and cohorts.
+omnipower does not guess these values, because they differ too much between tissues and cohorts.
 
-!!! warning "Not from QC reports"
-    Repeated runs of one pooled sample show how exact the instrument is, not how much people differ. That `cv` is far too small:
-    with 0.1 a plan for a 1.5-fold change asks for 3 per group, with 0.6 for 31.
+!!! warning "Technical variation is not biological variation"
+    Repeated runs of a pooled QC sample measure the precision of the instrument, not the variation between participants. Their
+    `cv` is far too small: for a 1.5-fold change, 0.1 gives a plan of 3 per group, and 0.6 gives 31.
 
-## Naming features
+## Feature names
 
-Give a number, or the names:
+`features` accepts a number or a list of names:
 
 ```python
 panel = op.Proteomics(cv=0.6, features=["IL6", "TNF", "CRP"])
 ```
 
-Here all three have the same `cv`. Or give each its own:
+Here all three proteins have the same `cv`. To specify individual values:
 
 ```python
 panel = op.Proteomics(cv=[0.9, 0.7, 0.5], features=["IL6", "TNF", "CRP"])
 study = op.plan_comparison(panel, fold_changes={"IL6": 1.5})
 ```
 
-With so few features, say which ones change, as here. The default, 5% of them, would be none.
+With so few features, specify which ones change, as shown. The default of 5% would round to none.
 
-!!! warning "Common mix-ups"
-    - **Already took logs?** Use `Normal`, not `Metabolomics` or `Proteomics`.
-    - **Microbes?** Use `Microbiome`, not `Counts`. A published dispersion gives plans that are too small.
-    - **Values too low to detect?** See [Missing values and microbes](assays.md).
+!!! warning "Common errors"
+    - **Log-transformed values:** use `Normal`, not `Metabolomics` or `Proteomics`.
+    - **Microbiome data:** use `Microbiome`, not `Counts`. A published dispersion gives plans that are too small.
+    - **Values below the detection limit:** see [Missing values and microbiome data](assays.md).

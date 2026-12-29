@@ -1,9 +1,9 @@
-# Pathways
+# Pathway analysis
 
-A pathway analysis asks whether a group of genes changes together. That can take fewer people than finding the genes one by
-one: many small changes in the same direction add up.
+A pathway analysis tests whether a set of genes changes together. It can require fewer participants than testing genes
+individually, because many small changes in the same direction add up.
 
-You need two things: a pilot, and lists of genes.
+It requires pilot data and gene sets:
 
 ```python
 import numpy as np
@@ -11,7 +11,7 @@ import pandas as pd
 import omnipower as op
 
 rng = np.random.default_rng(1)
-genes = [f"GENE{i}" for i in range(600)]                    # your table: people x genes, raw counts
+genes = [f"GENE{i}" for i in range(600)]                    # simulated data: participants x genes, raw counts
 together = rng.normal(size=(30, 30)).repeat(20, axis=1)
 counts = pd.DataFrame(rng.poisson(100 * np.exp(0.15 * together + 0.4 * rng.normal(size=(30, 600)))), columns=genes)
 pathways = {f"Pathway {k}": genes[20 * k:20 * k + 20] for k in range(30)}
@@ -32,17 +32,18 @@ n = 30 cases and 30 controls
   note: assumes that 50% of the genes in a changed set change, all in the same direction
 ```
 
-- **`gene_sets`** is a dict of names and genes. Use the same kind of gene ID as in your table.
-- **`changed_sets`** are the pathways you expect to change. Leave it out if you don't know which; then `changed_fraction`, 5% if
-  you don't say, are drawn at random.
-- **`changed_in_set`** is the share of their genes that change, by `fold_change`. It is a guess, so try several.
+- **`gene_sets`** is a dict of names and genes. The gene IDs must match those of the table.
+- **`changed_sets`** are the pathways expected to change. If omitted, a proportion of `changed_fraction` (default 5%) is drawn at
+  random.
+- **`changed_in_set`** is the proportion of their genes that change, by `fold_change`. It is an assumption, so compare several
+  values.
 
-`estimate_sample_size` and `estimate_detectable_effect` work as always. So do pairs, single cells, proteins and
+`estimate_sample_size` and `estimate_detectable_effect` are also available, as are paired designs, single cells, proteins and
 metabolites.
 
-## Read your gene sets from a file
+## Gene sets from a file
 
-MSigDB, Reactome and Enrichr offer GMT files:
+MSigDB, Reactome and Enrichr provide GMT files:
 
 ```python
 def read_gmt(path):
@@ -51,58 +52,59 @@ def read_gmt(path):
     return {name: members for name, _, *members in rows}
 ```
 
-Leave out very small and very large sets, for example below 15 and above 200 genes. Fewer tests also mean a milder
+Exclude very small and very large sets, for example below 15 and above 200 genes. Fewer tests also reduce the multiple testing
 correction.
 
-## Analyse your real data the same way
+## Analysis of the collected data
 
-The plan gives every person one score per pathway, and compares the scores between groups. GSVA and ssGSEA work like that too.
-The score here is the average z-score of the genes:
+The plan assumes one score per participant and pathway, compared between groups. GSVA and ssGSEA follow the same principle. The
+score used here is the average z-score of the genes:
 
 ```python
 depth = counts.sum(axis=1)
-logs = np.log(counts.div(depth / depth.mean(), axis=0) + 0.5)       # 1. same depth for everyone, then logs
-z = (logs - logs.mean()) / logs.std()                               # 2. over everyone in the study
-scores = pd.DataFrame({name: z[members].mean(axis=1) for name, members in pathways.items()})    # 3. people x pathways
+logs = np.log(counts.div(depth / depth.mean(), axis=0) + 0.5)       # 1. normalise the depth, take logs
+z = (logs - logs.mean()) / logs.std()                               # 2. z-scores over both groups
+scores = pd.DataFrame({name: z[members].mean(axis=1) for name, members in pathways.items()})    # 3. participants x pathways
 ```
 
-1. Give everyone the same depth and take logs. For metabolites and proteins take logs only; `Normal` values stay as they are.
-2. Turn each gene into z-scores **over both groups together**, and all visits. Within each group apart, you would erase the very
-   difference you look for. A gene that never varies counts as 0.
+1. Normalise all samples to the same depth and take logs. For metabolites and proteins take logs only. `Normal` values remain
+   unchanged.
+2. Convert each gene to z-scores **over both groups together**, and all visits. Z-scores within each group would remove the
+   difference of interest. A gene that never varies counts as 0.
 3. Average over the measured genes of each pathway. For pairs, do this per visit and then take the difference.
-4. Compare the scores between the groups with the test that the plan names (limma's moderated t-test), and correct over all
-   pathways you tested.
+4. Compare the scores between groups with the test named in the plan (limma's moderated t-test), and correct for all pathways
+   tested.
 
-!!! warning "Many pathway tests find things that aren't there"
-    Genes of a pathway rise and fall together, even when nothing differs between the groups. Tests that treat genes as independent
-    take that for a finding. We split patients of the same kind at random, so that every pathway found was false:
+!!! warning "Many pathway tests give false positives"
+    Genes of a pathway are correlated, even without a difference between groups. Tests that treat genes as independent mistake
+    this for a finding. Patients of the same kind were split at random, so that every pathway found was a false positive:
 
     | Test | Studies that reported a pathway |
     |---|---:|
-    | One score per person (this plan) | **1%** |
+    | One score per participant (this plan) | **1%** |
     | Over-representation in a list of genes | 73% |
-    | Ranking all genes, as if independent | 100% |
+    | Ranking of all genes, assumed independent | 100% |
 
-    The last two were our own simple versions, not a published tool. If your tool permutes genes, or takes only a gene list, check it
-    this way on your own controls.
+    The last two are simplified implementations, not published tools. If your tool permutes genes, or takes only a gene list,
+    test it in the same way on your own controls.
 
-To plan with another tool, give it as [your own test](tests.md#your-own-test). It gets all genes, and returns a p-value for each
-gene set.
+To plan with another tool, supply it as a [custom test](tests.md#custom-tests). It receives all genes and returns a p-value for
+each gene set.
 
-## A pilot is a must
+## Pilot data requirement
 
-How far genes move together decides the power, and only data can show it. Without a pilot, genes would be independent and power
-would look far too high, so omnipower asks for one. Use your own people if you can, however few: ten of them beat
-[a larger public study](pilots.md#can-a-public-study-be-the-pilot).
+The power depends on the correlations between genes, which only data can provide. Without them genes would be independent and the
+power far too high, so omnipower requires a pilot. Use your own participants if possible, however few: ten of them were
+better than [a larger public study](pilots.md#public-data-as-a-pilot).
 
-Take the range in the result seriously. A few shared patterns drive most pathways, so when a pilot gets those wrong, all of
-them are off together. We checked this with [real pilots of 20 and 50 people](accuracy.md#pathways).
+Consider the reported range, not only the estimate. A few shared patterns drive most pathways, so errors in a pilot affect all
+of them together. See the validation with [real pilots of 20 and 50 participants](accuracy.md#pathway-analysis).
 
-## What it can't do
+## Limitations
 
-- **Genes that go both ways.** Where some genes of a pathway go up and others down, they partly or fully cancel out in the
-  average. The plan assumes one direction.
-- **Pathways that overlap.** One that shares changed genes with yours truly changes too, so finding it does not count as false.
-  `power` is only about the pathways you named.
-- **Know the effect.** Look at a similar study: which share of the pathway's genes changed, and by how much?
-- **Yes/no data**, such as mutations, and the formula engine.
+- **Mixed directions.** If some genes of a pathway increase and others decrease, they partly or fully cancel out in the average. The
+  plan assumes one direction.
+- **Overlapping pathways.** A pathway that shares changed genes with a specified one also changes, so its detection does not count
+  as false. `power` refers only to the specified pathways.
+- **Effect size.** It must come from elsewhere, such as a similar study: the proportion of genes that changed, and by how much.
+- **Not supported:** binary data, such as mutations, and the formula method.

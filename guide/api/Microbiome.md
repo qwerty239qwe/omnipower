@@ -4,4 +4,4 @@
 
 ---
 
-In the guide: [Missing values and microbes](../assays.md), [Use a pilot](../pilots.md)
+See also: [Missing values and microbiome data](../assays.md), [Pilot data](../pilots.md)
