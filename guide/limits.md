@@ -43,7 +43,18 @@ instead of 5%. The result says so in a note.
 
 **Microbes that many people lack.** Power for extreme changes in them was 8 to 18 points too high in one check.
 
-**Yes/no features** are simulated as independent of each other, even from a pilot.
+**General counts for microbes.** Use `Microbiome`, not `Counts`: the shape of `Counts` has far more values near zero than real
+microbes, and asks for too many people.
+
+**Shares of a total.** `compositional` covers how real changes push the other microbes down, not the correlations that shares
+alone cause between them.
+
+**Links between rare counts.** Learned from a pilot, correlations between features with few reads come out too weak.
+
+**Sequencing depth.** Every simulated sample has the same.
+
+**Yes/no features** are simulated as independent of each other, even from a pilot, and a pilot's share of yes is taken at face
+value.
 
 **A pilot with fewer cells than the study** gives cautious plans.
 

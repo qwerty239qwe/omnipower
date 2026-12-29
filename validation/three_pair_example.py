@@ -1,4 +1,7 @@
-"""Three known links among 12 x 10 features, against an independent earlier simulation."""
+"""Three known links among 12 x 10 features, against an independent earlier simulation.
+
+    uv run python validation/three_pair_example.py
+"""
 import omnipower as op
 
 # n: (power at |rho| >= .30, at >= .40, FDR), from the first draft of the simulator

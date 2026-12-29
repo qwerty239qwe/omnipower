@@ -100,6 +100,9 @@ Features of a pilot move together, so a real link brings weaker ones along. If I
 IL6, then TNF goes with it a little too. Finding that is not a false discovery, and missing it does not lower your power.
 Count direct partners only in `partners`.
 
+There is one exception. If a cytokine has several partners, metabolites similar to those partners don't come along by
+themselves, so count the ones you expect.
+
 ## How sure is a small pilot?
 
 Not very. The 20 people you happened to measure may all be more alike than most people, or less, and then the whole plan is

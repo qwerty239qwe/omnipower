@@ -4,18 +4,20 @@ This takes about five minutes. You need Python 3.11 or newer.
 
 ## Install
 
-omnipower is not on PyPI yet. Get a copy of the repository, go to its folder (the one with `pyproject.toml`) and install it:
+omnipower is not on PyPI yet, so get a copy of the repository first. Then add it to your
+[uv](https://docs.astral.sh/uv/) project, with the path to that copy:
 
 ```bash
-cd omnipower
-python -m pip install .
+uv add path/to/omnipower pandas matplotlib
 ```
 
-Some examples in this guide also use pandas, for tables, and matplotlib, for plots:
+Or use pip:
 
 ```bash
-python -m pip install pandas matplotlib
+python -m pip install path/to/omnipower pandas matplotlib
 ```
+
+pandas and matplotlib are optional. Some examples in this guide use them for tables and plots.
 
 ## The example
 

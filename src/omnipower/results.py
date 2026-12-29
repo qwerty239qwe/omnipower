@@ -388,7 +388,7 @@ class PowerCurve:
         try:
             import matplotlib.pyplot as plt
         except ImportError:
-            raise ImportError("plot needs matplotlib: python -m pip install matplotlib") from None
+            raise ImportError("plot needs matplotlib: uv add matplotlib, or pip install matplotlib") from None
         require(power is None or 0 < power < 1, "power must be between 0 and 1, e.g. 0.8 for 80%")
         ax = plt.gca() if ax is None else ax
         n = [r.n for r in self.results]

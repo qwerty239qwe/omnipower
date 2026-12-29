@@ -1,24 +1,35 @@
+"""The README is short, its examples run and print what it shows, and its links lead somewhere."""
+
+import io
 import re
+from contextlib import redirect_stdout
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+ROOT = Path(__file__).parents[1]
+README = (ROOT / "README.md").read_text(encoding="utf-8")
 
-def test_examples_run():
-    readme = (Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
-    blocks = re.findall(r"```python\n(.*?)```", readme, re.S)
-    assert len(blocks) >= 5
-    rng = np.random.default_rng(0)
-    names = {"taxa_table": pd.DataFrame(rng.negative_binomial(2, .05, (30, 25))),
-             "mets_table": pd.DataFrame(rng.lognormal(size=(30, 40))),
-             "gene_table": pd.DataFrame(rng.negative_binomial(2, .05, (30, 12)), columns=[
-                 "IFIT1", "ISG15", "MX1", "CDK1", "CCNB1", "MKI67", *"ABCDEF"]),
-             "cell_table": rng.poisson(1, (200, 30)), "donor": np.repeat(np.arange(10), 20),
-             "groups": ["case", "control"] * 15,
-             "repeat_table": pd.DataFrame(rng.lognormal(size=(30, 40))),
-             "visit": ["after", "before"] * 15, "person": np.repeat(np.arange(15), 2)}
-    for block in blocks:
-        exec(block, names)
-    assert 95 <= names["people"]("underlying") <= 110
-    assert 45 <= names["people"]("observed") <= 55
+
+def test_examples_print_what_it_shows(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    pd.DataFrame(np.random.default_rng(0).negative_binomial(3, .03, (20, 40))).add_prefix("G").to_csv("counts.csv")
+    examples = re.findall(r"```python\n(.*?)```\n(?:\n```text\n(.*?)```)?", README, re.S)
+    assert sum(bool(shown) for _, shown in examples) >= 2
+    names = {}
+    for code, shown in examples:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            exec(code, names)
+        start = shown.removesuffix("...\n")      # the rest was cut
+        assert out.getvalue().startswith(start) if start != shown else shown in ("", out.getvalue())
+    assert (tmp_path / "power.png").exists()
+
+
+def test_is_short_and_leads_to_the_guide():
+    assert len(README.splitlines()) <= 120
+    links = re.findall(r"\]\((?!http)([^)#]+)", README)
+    assert "guide/first-plan.md" in links and "guide/limits.md" in links
+    for link in links:
+        assert (ROOT / link).exists(), link
