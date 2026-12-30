@@ -2,27 +2,35 @@
 
 Sample size and power estimation for omics studies, by simulation or formula.
 
+[Getting started](first-plan.md){ .md-button .md-button--primary }
+[Validation](accuracy.md){ .md-button }
+
+## Example
+
+How many participants does a study need to find proteins that differ 1.5-fold between patients and controls?
+
 ```python
 import omnipower as op
 
-study = op.plan_comparison(op.Proteomics(cv=0.6), fold_change=1.5)
-print(study.estimate_sample_size(power=0.8, method="formula"))
+proteins = op.Proteomics.from_reference("Bader2020")
+study = op.plan_comparison(proteins, fold_change=1.5, changed_fraction=0.1)
+result = study.estimate_sample_size(power=0.8)
+print(result.n, "cases and", result.n_controls, "controls")
 ```
 
 ```text
-n = 31 cases and 31 controls
-  effect: fold change = 1.5
-  power: 80.9%, 1 changed feature(s)
-  1 test(s), correction: bh, alpha 0.05; t-test
-  method: formula
+33 cases and 33 controls
 ```
 
-`op.Proteomics(cv=0.6)` describes one protein with a coefficient of variation of 60% between participants. Detecting a 1.5-fold
-difference with 80% power requires 31 cases and 31 controls. To plan for many proteins at once, start from
-[existing data](data.md#sources-of-input-values).
+The variability of the 856 proteins comes from Bader2020, one of 31 public datasets included in the package. 10% of the proteins
+are assumed to differ, and 80% of those are expected to be detected. `result.summarize()` lists all assumptions and their sources.
 
-[Getting started](first-plan.md){ .md-button .md-button--primary }
-[Validation](accuracy.md){ .md-button }
+The required number depends strongly on the size of the difference:
+
+![Power against participants per group for three effects in 856 proteins. For 80% power, a 2-fold change requires 12 participants per group, 1.5-fold 33 and 1.3-fold 77.](img/protein-power.svg)
+
+In tests on real data, predicted power was off by 3.1 percentage points on average for known effects, over 98 comparisons. See
+[Validation](accuracy.md).
 
 ## Workflow
 
@@ -60,8 +68,8 @@ flowchart TB
     click detectable "first-plan/#available-estimates"
 ```
 
-Each box links to its page. In the example above, `op.Proteomics(cv=0.6)` is step 1, `plan_comparison` step 2, `fold_change=1.5`
-step 3 and `estimate_sample_size` step 4.
+Each box links to its page. In the example above, `from_reference("Bader2020")` is step 1, `plan_comparison` step 2,
+`fold_change=1.5` step 3 and `estimate_sample_size` step 4.
 
 For a polygenic score, `plan_score` replaces steps 1 to 3. See [Polygenic scores](scores.md).
 

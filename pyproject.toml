@@ -1,16 +1,18 @@
 [project]
 name = "omnipower"
 version = "0.1.0"
-description = "Sample size planning for cross-omics studies, by simulation or formula"
+description = "Sample size and power estimation for omics studies, by simulation or formula"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
+keywords = ["bioinformatics", "omics", "power-analysis", "proteomics", "rna-seq", "sample-size", "statistics"]
 classifiers = [
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 dependencies = ["numpy>=1.26", "scipy>=1.11"]
 
