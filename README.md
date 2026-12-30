@@ -105,3 +105,7 @@ See the [guide](guide/index.md), in particular:
 - [Limitations](guide/limits.md)
 
 Version 0.1.0 is an early release. Review the limitations before using it for a grant or ethics application.
+
+## License
+
+[MIT](LICENSE). The included public datasets keep their own terms, given in the `license` field of `op.list_references()`.

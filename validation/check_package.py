@@ -18,9 +18,11 @@ with tempfile.TemporaryDirectory() as folder:
     (wheel,), (source,) = Path(folder).glob("*.whl"), Path(folder).glob("*.tar.gz")
     inside = set(zipfile.ZipFile(wheel).namelist())
     assert {f for f in inside if ".dist-info/" not in f} == modules, inside
+    assert any(f.endswith(".dist-info/licenses/LICENSE") for f in inside), inside
     with tarfile.open(source) as tar:
         inside = {f.name.split("/", 1)[1] for f in tar if f.isfile()}
-    assert inside == {f"src/{m}" for m in modules} | {"README.md", "pyproject.toml", "PKG-INFO", ".gitignore"}, inside
+    assert inside == {f"src/{m}" for m in modules} | {"README.md", "LICENSE", "pyproject.toml", "PKG-INFO",
+                                                    ".gitignore"}, inside
     subprocess.run(["uv", "run", "--isolated", "--no-project", "--python", sys.executable, "--with", str(wheel),
                     "python", "-c", """
 import omnipower as op, pathlib, sys
