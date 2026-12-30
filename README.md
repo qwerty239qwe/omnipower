@@ -69,7 +69,7 @@ for fold in (1.3, 1.5, 2):
 ax.figure.savefig("power.png")
 ```
 
-![Power against participants per group for three effects. For 80% power, a 2-fold change requires 16 participants per group, 1.5-fold 40 and 1.3-fold about 90.](docs/img/power-curves.svg)
+![Power against participants per group for three effects. For 80% power, a 2-fold change requires 16 participants per group, 1.5-fold 40 and 1.3-fold about 90.](https://omnipower.readthedocs.io/en/latest/img/power-curves.svg)
 
 ### Other designs
 
@@ -96,16 +96,16 @@ Polygenic score: 97 per group
 
 ## Documentation
 
-See the [user guide](docs/index.md), in particular:
+See the [user guide](https://omnipower.readthedocs.io/en/latest/), in particular:
 
-- [Getting started](docs/first-plan.md)
-- [Input data](docs/data.md)
-- [Effect sizes](docs/effects.md)
-- [Validation](docs/accuracy.md)
-- [Limitations](docs/limits.md)
+- [Getting started](https://omnipower.readthedocs.io/en/latest/first-plan/)
+- [Input data](https://omnipower.readthedocs.io/en/latest/data/)
+- [Effect sizes](https://omnipower.readthedocs.io/en/latest/effects/)
+- [Validation](https://omnipower.readthedocs.io/en/latest/accuracy/)
+- [Limitations](https://omnipower.readthedocs.io/en/latest/limits/)
 
 Version 0.1.0 is an early release. Review the limitations before using it for a grant or ethics application.
 
 ## License
 
-[MIT](LICENSE). The included public datasets keep their own terms, given in the `license` field of `op.list_references()`.
+[MIT](https://github.com/qwerty239qwe/omnipower/blob/main/LICENSE). The included public datasets keep their own terms, given in the `license` field of `op.list_references()`.

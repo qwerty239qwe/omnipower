@@ -10,6 +10,7 @@ import pandas as pd
 
 ROOT = Path(__file__).parents[1]
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+SITE = "https://omnipower.readthedocs.io/en/latest/"
 
 
 def test_examples_print_what_it_shows(tmp_path, monkeypatch):
@@ -29,7 +30,9 @@ def test_examples_print_what_it_shows(tmp_path, monkeypatch):
 
 def test_is_short_and_leads_to_the_guide():
     assert len(README.splitlines()) <= 120
-    links = re.findall(r"\]\((?!http)([^)#]+)", README)
-    assert "docs/first-plan.md" in links and "docs/limits.md" in links
-    for link in links:
-        assert (ROOT / link).exists(), link
+    links = re.findall(r"\]\(([^)]+)\)", README)
+    assert all(link.startswith("https://") for link in links)       # PyPI shows the README without the other files
+    pages = {link.removeprefix(SITE) for link in links if link.startswith(SITE)}
+    assert {"first-plan/", "limits/", "img/power-curves.svg"} <= pages
+    for page in pages:
+        assert (ROOT / "docs" / page).exists() or (ROOT / f"docs/{page[:-1]}.md").exists(), page
