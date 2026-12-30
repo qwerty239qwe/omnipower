@@ -69,7 +69,7 @@ for fold in (1.3, 1.5, 2):
 ax.figure.savefig("power.png")
 ```
 
-![Power against participants per group for three effects. For 80% power, a 2-fold change requires 16 participants per group, 1.5-fold 40 and 1.3-fold about 90.](guide/img/power-curves.svg)
+![Power against participants per group for three effects. For 80% power, a 2-fold change requires 16 participants per group, 1.5-fold 40 and 1.3-fold about 90.](docs/img/power-curves.svg)
 
 ### Other designs
 
@@ -96,13 +96,13 @@ Polygenic score: 97 per group
 
 ## Documentation
 
-See the [guide](guide/index.md), in particular:
+See the [user guide](docs/index.md), in particular:
 
-- [Getting started](guide/first-plan.md)
-- [Input data](guide/data.md)
-- [Effect sizes](guide/effects.md)
-- [Validation](guide/accuracy.md)
-- [Limitations](guide/limits.md)
+- [Getting started](docs/first-plan.md)
+- [Input data](docs/data.md)
+- [Effect sizes](docs/effects.md)
+- [Validation](docs/accuracy.md)
+- [Limitations](docs/limits.md)
 
 Version 0.1.0 is an early release. Review the limitations before using it for a grant or ethics application.
 

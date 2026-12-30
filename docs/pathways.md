@@ -10,14 +10,17 @@ import numpy as np
 import pandas as pd
 import omnipower as op
 
+# Simulated example data: raw counts, participants x genes
 rng = np.random.default_rng(1)
-genes = [f"GENE{i}" for i in range(600)]                    # simulated data: participants x genes, raw counts
+genes = [f"GENE{i}" for i in range(600)]
 together = rng.normal(size=(30, 30)).repeat(20, axis=1)
-counts = pd.DataFrame(rng.poisson(100 * np.exp(0.15 * together + 0.4 * rng.normal(size=(30, 600)))), columns=genes)
+mean = 100 * np.exp(0.15 * together + 0.4 * rng.normal(size=(30, 600)))
+counts = pd.DataFrame(rng.poisson(mean), columns=genes)
 pathways = {f"Pathway {k}": genes[20 * k:20 * k + 20] for k in range(30)}
 
 study = op.plan_comparison(op.RNASeq.from_pilot(counts), gene_sets=pathways,
-                           changed_sets=["Pathway 3"], fold_change=1.4, changed_in_set=0.5)
+                           changed_sets=["Pathway 3"], changed_in_set=0.5,
+                           fold_change=1.4)
 print(study.estimate_power(n=30, simulations=200))
 ```
 
@@ -61,10 +64,16 @@ The plan assumes one score per participant and pathway, compared between groups.
 score used here is the average z-score of the genes:
 
 ```python
+# 1. Normalise the depth and take logs
 depth = counts.sum(axis=1)
-logs = np.log(counts.div(depth / depth.mean(), axis=0) + 0.5)       # 1. normalise the depth, take logs
-z = (logs - logs.mean()) / logs.std()                               # 2. z-scores over both groups
-scores = pd.DataFrame({name: z[members].mean(axis=1) for name, members in pathways.items()})    # 3. participants x pathways
+logs = np.log(counts.div(depth / depth.mean(), axis=0) + 0.5)
+
+# 2. Convert to z-scores over both groups
+z = (logs - logs.mean()) / logs.std()
+
+# 3. Average per pathway: participants x pathways
+scores = pd.DataFrame({name: z[members].mean(axis=1)
+                       for name, members in pathways.items()})
 ```
 
 1. Normalise all samples to the same depth and take logs. For metabolites and proteins take logs only. `Normal` values remain

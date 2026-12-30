@@ -56,7 +56,8 @@ taxa = rng.poisson(abundance)
 for compositional in (False, True):
     layer = op.Microbiome.from_pilot(taxa, compositional=compositional)
     study = op.plan_comparison(layer, fold_change=10, changed_fraction=0.1)
-    print(compositional, f"{study.estimate_power(n=30, simulations=200).fdr:.0%} of findings are false")
+    fdr = study.estimate_power(n=30, simulations=200).fdr
+    print(compositional, f"{fdr:.0%} of findings are false")
 ```
 
 ```text

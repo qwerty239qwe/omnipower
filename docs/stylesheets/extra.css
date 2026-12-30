@@ -1,0 +1,4 @@
+/* Wrap long lines of printed results, such as notes. */
+.md-typeset .language-text pre > code {
+  white-space: pre-wrap;
+}

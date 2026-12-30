@@ -38,7 +38,8 @@ n = 20 cases and 20 controls
 for cells in (20, 100, 500):
     layer = op.SingleCell(mean=0.5, dispersion=0.1, cells=cells, features=1000)
     study = op.plan_comparison(layer, fold_change=1.5)
-    powers = [study.estimate_power(n=n, simulations=100).power for n in (10, 20, 40)]
+    powers = [study.estimate_power(n=n, simulations=100).power
+              for n in (10, 20, 40)]
     print(cells, "cells:", *(f"{power:.0%}" for power in powers))
 ```
 
@@ -56,7 +57,8 @@ additional donors do.
 Specify a list of cell numbers from a similar study, not the average:
 
 ```python
-uneven = op.SingleCell(mean=0.5, dispersion=0.1, cells=[30, 85, 140], features=1000)
+uneven = op.SingleCell(mean=0.5, dispersion=0.1, cells=[30, 85, 140],
+                       features=1000)
 ```
 
 Donors with few cells reduce the power more than donors with many increase it. For B cells of real donors, the average predicted

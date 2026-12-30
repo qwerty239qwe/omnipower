@@ -18,7 +18,7 @@ MADE_BY_US = ("Study", "Result", "CutoffResult", "PowerCurve", "Reference")     
 
 
 def page(name):
-    return (ROOT / f"guide/api/{name}.md").read_text(encoding="utf-8")
+    return (ROOT / f"docs/api/{name}.md").read_text(encoding="utf-8")
 
 
 def members(name):
@@ -52,7 +52,7 @@ def functions():
 def test_has_a_page(name):
     assert f"::: omnipower.{name}\n" in page(name)
     assert f"api/{name}.md" in (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
-    assert f"(api/{name}.md)" in (ROOT / "guide/reference.md").read_text(encoding="utf-8")
+    assert f"(api/{name}.md)" in (ROOT / "docs/reference.md").read_text(encoding="utf-8")
 
 
 def test_every_argument_is_explained():

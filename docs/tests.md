@@ -24,7 +24,8 @@ proteins = op.Proteomics(cv=0.5, features=100)
 for correction in ("bh", "holm"):
     study = op.plan_comparison(proteins, fold_change=1.5, changed_fraction=0.1,
                                correction=correction)
-    print(correction, f"{study.estimate_power(n=30, simulations=200).power:.0%}")
+    result = study.estimate_power(n=30, simulations=200)
+    print(correction, f"{result.power:.0%}")
 ```
 
 ```text
@@ -50,7 +51,8 @@ a p-value for each feature:
 from scipy.stats import mannwhitneyu
 
 def rank_test(cases, controls):
-    return {name: mannwhitneyu(cases[name], controls[name]).pvalue for name in cases}
+    return {name: mannwhitneyu(cases[name], controls[name]).pvalue
+            for name in cases}
 
 study = op.plan_comparison(op.Proteomics(cv=0.6, features=20), fold_change=2,
                            changed_fraction=0.1, test=rank_test)

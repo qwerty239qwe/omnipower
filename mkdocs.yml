@@ -1,7 +1,8 @@
 site_name: omnipower
 site_description: Sample size and power estimation for omics studies
 site_url: !ENV [READTHEDOCS_CANONICAL_URL, "http://127.0.0.1:8000/"]
-docs_dir: guide          # docs/ holds internal notes, which must not be published
+repo_url: https://github.com/qwerty239qwe/omnipower
+exclude_docs: superpowers/     # plans and reviews, which git ignores too
 strict: true
 
 theme:
@@ -21,9 +22,11 @@ theme:
       accent: teal
       toggle: {icon: material/weather-sunny, name: Light mode}
 
+extra_css: [stylesheets/extra.css]
+
 plugins:
   - search
-  - mkdocstrings:             # the pages in guide/api come from the docstrings
+  - mkdocstrings:             # the pages in docs/api come from the docstrings
       handlers:
         python:
           paths: [src]
@@ -43,7 +46,7 @@ markdown_extensions:
   - attr_list
   - md_in_html
   - pymdownx.details
-  - pymdownx.highlight
+  - pymdownx.highlight: {pygments_lang_class: true}      # stylesheets/extra.css wraps the printed results
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid

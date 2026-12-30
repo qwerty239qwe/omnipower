@@ -5,7 +5,8 @@ For the effect of a genetic variant on a measured trait, such as a protein level
 ```python
 import omnipower as op
 
-study = op.plan_correlation(op.Genotype(maf=0.3), op.Proteomics(cv=0.5), beta=0.4)
+study = op.plan_correlation(op.Genotype(maf=0.3), op.Proteomics(cv=0.5),
+                            beta=0.4)
 print(study.estimate_sample_size(method="formula"))
 ```
 
@@ -28,7 +29,8 @@ The genotype is always the first argument. The test is linear regression on the 
 Plan for one variant at the genome-wide threshold:
 
 ```python
-study = op.plan_correlation(op.Genotype(maf=0.3), op.Proteomics(cv=0.5), beta=0.2, alpha=5e-8)
+study = op.plan_correlation(op.Genotype(maf=0.3), op.Proteomics(cv=0.5),
+                            beta=0.2, alpha=5e-8)
 print(study.estimate_sample_size(method="formula").n)
 ```
 

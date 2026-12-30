@@ -15,8 +15,11 @@ The accuracy of the score can be specified in several ways. They depend on the p
 ```python
 import omnipower as op
 
-trait = op.PolygenicScore(r2=0.05)               # continuous: explains 5% of a trait
-disease = op.PolygenicScore(odds_ratio=1.5)      # binary: odds of the disease, per SD of the score
+# Continuous phenotype: the score explains 5% of the trait
+trait = op.PolygenicScore(r2=0.05)
+
+# Binary phenotype: odds of the disease, per SD of the score
+disease = op.PolygenicScore(odds_ratio=1.5)
 
 for score in (trait, disease):
     print(op.plan_score(score).estimate_sample_size(method="formula"))
@@ -43,7 +46,8 @@ cases and controls. For two controls per case, use `plan_score(disease, ratio=2)
 If no score exists yet, its expected accuracy follows from the size of the GWAS and the heritability of the trait:
 
 ```python
-score = op.PolygenicScore(heritability=0.3, gwas_n=100_000)      # continuous phenotype, no prevalence
+# Continuous phenotype: no prevalence
+score = op.PolygenicScore(heritability=0.3, gwas_n=100_000)
 print(f"{score.r2:.1%}")
 print(op.plan_score(score).estimate_sample_size(method="formula").n)
 ```
@@ -57,7 +61,9 @@ Use the SNP heritability, which many GWAS report from LDSC. For a disease, speci
 prevalence:
 
 ```python
-disease = op.PolygenicScore(heritability=0.24, gwas_n=(53_386, 77_258), prevalence=0.01)     # binary phenotype
+# Binary phenotype: with prevalence
+disease = op.PolygenicScore(heritability=0.24, gwas_n=(53_386, 77_258),
+                            prevalence=0.01)
 print(f"{disease.r2:.1%}")
 ```
 
@@ -78,10 +84,11 @@ kept continuous and with the highest 30% defined as cases:
 
 ```python
 continuous = op.PolygenicScore(heritability=0.3, gwas_n=100_000)
-binarized = op.PolygenicScore(heritability=0.3, gwas_n=(30_000, 70_000), prevalence=0.3)
+binarized = op.PolygenicScore(heritability=0.3, gwas_n=(30_000, 70_000),
+                              prevalence=0.3)
 
-print(op.plan_score(continuous).estimate_sample_size(method="formula").n_total)
-print(op.plan_score(binarized, ratio=70 / 30).estimate_sample_size(method="formula").n_total)
+for study in op.plan_score(continuous), op.plan_score(binarized, ratio=70 / 30):
+    print(study.estimate_sample_size(method="formula").n_total)
 ```
 
 ```text
@@ -100,7 +107,8 @@ Without an external GWAS, a score can be trained and tested in the same particip
 specify the number of `folds`:
 
 ```python
-score = op.PolygenicScore(heritability=0.2, variants=50_000)      # continuous phenotype
+# Continuous phenotype
+score = op.PolygenicScore(heritability=0.2, variants=50_000)
 study = op.plan_score(score, folds=5, one_sided=True)
 print(study.estimate_power(4500, method="formula"))
 ```
@@ -129,7 +137,9 @@ For a binary phenotype, add `prevalence`. `n` is then the number of cases:
 ```python
 binary = op.PolygenicScore(heritability=0.2, variants=50_000, prevalence=0.3)
 study = op.plan_score(binary, folds=5, one_sided=True, ratio=70 / 30)
-print(f"{study.estimate_power(1350, method='formula').power:.0%}")      # 1,350 cases and 3,150 controls
+
+# 1,350 cases and 3,150 controls
+print(f"{study.estimate_power(1350, method='formula').power:.0%}")
 ```
 
 ```text
@@ -144,7 +154,8 @@ assumption with a large effect on the result, so compare several values:
 ```python
 for variants in (40_000, 50_000, 60_000, 70_000):
     score = op.PolygenicScore(heritability=0.2, variants=variants)
-    result = op.plan_score(score, folds=5, one_sided=True).estimate_power(4500, method="formula")
+    study = op.plan_score(score, folds=5, one_sided=True)
+    result = study.estimate_power(4500, method="formula")
     print(f"{variants:,} variants: {result.power:.0%}")
 ```
 

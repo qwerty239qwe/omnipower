@@ -30,6 +30,6 @@ def test_examples_print_what_it_shows(tmp_path, monkeypatch):
 def test_is_short_and_leads_to_the_guide():
     assert len(README.splitlines()) <= 120
     links = re.findall(r"\]\((?!http)([^)#]+)", README)
-    assert "guide/first-plan.md" in links and "guide/limits.md" in links
+    assert "docs/first-plan.md" in links and "docs/limits.md" in links
     for link in links:
         assert (ROOT / link).exists(), link

@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 here = Path(__file__).parent
-CHART = here.parent / "guide/img/accuracy.svg"
+CHART = here.parent / "docs/img/accuracy.svg"
 rows = pd.concat([pd.read_csv(f) for f in sorted((here / "results").glob("real_*.csv"))], ignore_index=True)
 found_something = rows.kind == "discovered"
 # How much was significant differs between splits, and planned sizes between pilots: neither is a scenario.

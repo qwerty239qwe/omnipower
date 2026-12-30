@@ -10,7 +10,8 @@ A metabolite and a cytokine with an expected correlation of 0.4:
 ```python
 import omnipower as op
 
-study = op.plan_correlation(op.Metabolomics(cv=0.6), op.Proteomics(cv=0.4), rho=0.4)
+study = op.plan_correlation(op.Metabolomics(cv=0.6), op.Proteomics(cv=0.4),
+                            rho=0.4)
 print(study.estimate_sample_size(method="formula"))
 ```
 
@@ -32,7 +33,8 @@ n = 49 with both measurements
 proteins = op.Proteomics(cv=0.5, features=30)
 metabolites = op.Metabolomics(cv=0.6, features=20)
 
-study = op.plan_correlation(proteins, metabolites, rho=0.5, partner_fraction=0.1)
+study = op.plan_correlation(proteins, metabolites, rho=0.5,
+                            partner_fraction=0.1)
 curve = study.estimate_power_curve(n=[50, 75, 100], simulations=200)
 for result in curve.results:
     print(result.n, f"{result.power:.0%}")
@@ -121,8 +123,8 @@ For counts, `rho` is always the correlation of the true abundances. Confirm this
 
 ```python
 microbes = op.Microbiome(mean=1000, log_sd=1.5, features=20)
-study = op.plan_correlation(microbes, metabolites, rho=0.5, partner_fraction=0.1,
-                            effect_scale="underlying")
+study = op.plan_correlation(microbes, metabolites, rho=0.5,
+                            partner_fraction=0.1, effect_scale="underlying")
 print(f"{study.estimate_power(n=100, simulations=200).power:.0%}")
 ```
 
@@ -141,8 +143,9 @@ import numpy as np
 from scipy.stats import false_discovery_control
 
 rng = np.random.default_rng(1)
-microbes = np.maximum(rng.normal(size=(40, 50)), 0)         # participants x features
-metabolites = np.maximum(rng.normal(size=(40, 30)), 0)      # half of the values are zero
+# participants x features; half of the values are zero
+microbes = np.maximum(rng.normal(size=(40, 50)), 0)
+metabolites = np.maximum(rng.normal(size=(40, 30)), 0)
 metabolites[:, 0] = microbes[:, 0] + rng.normal(size=40) / 4
 
 rho, p = op.spearman_test(microbes, metabolites)

@@ -73,7 +73,7 @@ jobs:
       - name: Lint with ruff
         run: uv run --no-sync ruff check . --select=E9,F63,F7,F82 --output-format=github
 
-      - name: Build the guide
+      - name: Build the docs
         run: uv run --no-sync mkdocs build --strict
 
       - name: Build the package and try it

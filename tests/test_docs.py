@@ -1,6 +1,6 @@
-"""Runs every example in guide/ and checks the output shown below it.
+"""Runs every example in docs/ and checks the output shown below it.
 
-After a change that moves the numbers: uv run python tests/test_guide.py
+After a change that moves the numbers: uv run python tests/test_docs.py
 """
 
 import io
@@ -12,7 +12,7 @@ import pytest
 
 import omnipower as op
 
-PAGES = sorted((Path(__file__).parents[1] / "guide").glob("*.md"))
+PAGES = sorted((Path(__file__).parents[1] / "docs").glob("*.md"))
 BLOCK = re.compile(r"(```python\n(.*?)```\n)(\n```text\n(.*?)```\n)?", re.S)
 
 
@@ -33,9 +33,15 @@ def test_examples_print_what_the_page_shows(page):
     assert with_real_output(page) == page.read_text(encoding="utf-8")
 
 
+@pytest.mark.parametrize("page", PAGES, ids=lambda page: page.stem)
+def test_examples_fit_the_width_of_the_page(page):
+    code = "".join(match[2] for match in BLOCK.finditer(page.read_text(encoding="utf-8")))
+    assert [line for line in code.splitlines() if len(line) > 80] == []
+
+
 def test_flowchart_names_real_functions_and_pages():
-    guide = Path(__file__).parents[1] / "guide"
-    chart = re.search(r"```mermaid\n(.*?)```", (guide / "index.md").read_text(encoding="utf-8"), re.S)[1]
+    docs = Path(__file__).parents[1] / "docs"
+    chart = re.search(r"```mermaid\n(.*?)```", (docs / "index.md").read_text(encoding="utf-8"), re.S)[1]
     functions = set(re.findall(r"(?:from|plan|shrink|estimate)_\w+", chart))
     assert len(functions) == 8
     for name in functions:
@@ -43,7 +49,7 @@ def test_flowchart_names_real_functions_and_pages():
     links = re.findall(r'click \w+ "([\w-]+)/#?([\w-]*)"', chart)
     assert len(links) == chart.count("click ")
     for page, section in links:
-        headings = re.findall(r"^#+ (.*)", (guide / f"{page}.md").read_text(encoding="utf-8"), re.M)
+        headings = re.findall(r"^#+ (.*)", (docs / f"{page}.md").read_text(encoding="utf-8"), re.M)
         assert section in ["", *(re.sub(r"\W+", "-", h.lower()).strip("-") for h in headings)], (page, section)
 
 

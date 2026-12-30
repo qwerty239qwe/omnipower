@@ -11,7 +11,8 @@ import omnipower as op
 # Simulated example data: 20 participants, 50 metabolites
 # With real data: table = pd.read_csv("pilot.csv", index_col=0)
 rng = np.random.default_rng(1)
-table = pd.DataFrame(rng.lognormal(sigma=rng.uniform(0.3, 0.9, 50), size=(20, 50)))
+sigma = rng.uniform(0.3, 0.9, 50)
+table = pd.DataFrame(rng.lognormal(sigma=sigma, size=(20, 50)))
 group = ["patient"] * 10 + ["control"] * 10
 
 metabolites = op.Metabolomics.from_pilot(table, groups=group)
@@ -62,7 +63,8 @@ visit = ["before", "after"] * 10
 person = np.repeat(np.arange(10), 2)
 
 layer = op.Metabolomics.from_pilot(table, groups=visit, person=person)
-study = op.plan_comparison(layer, fold_change=2, changed_fraction=0.1, paired=True)
+study = op.plan_comparison(layer, fold_change=2, changed_fraction=0.1,
+                           paired=True)
 print(f"{study.estimate_power(n=20, simulations=200).power:.0%}")
 ```
 
@@ -87,7 +89,8 @@ layer = op.SingleCell.from_pilot(cell_table, donor=donor, cells=200)
 
 ```python
 proteins = op.Proteomics.from_pilot(pd.DataFrame(rng.lognormal(size=(20, 30))))
-study = op.plan_correlation(proteins, metabolites, rho=0.5, partner_fraction=0.1)
+study = op.plan_correlation(proteins, metabolites, rho=0.5,
+                            partner_fraction=0.1)
 print(f"{study.estimate_power(n=80, simulations=200).power:.0%}")
 ```
 

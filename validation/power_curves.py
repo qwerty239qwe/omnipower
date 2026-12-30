@@ -1,4 +1,4 @@
-"""The power curves in the guide, drawn with PowerCurve.plot.
+"""The power curves in the docs, drawn with PowerCurve.plot.
 
     uv run python validation/power_curves.py
 """
@@ -16,7 +16,7 @@ matplotlib.rcParams["svg.hashsalt"] = "omnipower"       # the same file every ti
 
 
 def save(name):
-    plt.savefig(Path(__file__).parents[1] / f"guide/img/{name}.svg", bbox_inches="tight", metadata={"Date": None})
+    plt.savefig(Path(__file__).parents[1] / f"docs/img/{name}.svg", bbox_inches="tight", metadata={"Date": None})
     plt.close()
 
 

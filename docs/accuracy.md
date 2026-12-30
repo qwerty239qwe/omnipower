@@ -265,7 +265,7 @@ than the choice of tool.
 - Several errors were found and corrected with these same datasets. For those, the results show that the correction works, not that
   it applies to new cohorts.
 
-The scripts are in the `validation` folder of the repository, and the individual comparisons in `validation/results`.
+The scripts are in the [`validation` folder](https://github.com/qwerty239qwe/omnipower/tree/main/validation) of the repository, and the individual comparisons in `validation/results`.
 `validation/accuracy.py` produces the summary values and the chart above from them. Two checks were run once and have no script
 there: the other tools on correlations, and public studies as pilots, whose results are in the folder.
 

@@ -6,7 +6,8 @@ Printing a result shows its main values:
 import omnipower as op
 
 proteins = op.Proteomics(cv=0.5, features=100)
-study = op.plan_comparison(proteins, fold_change=1.5, changed_fraction=0.1, dropout=0.1)
+study = op.plan_comparison(proteins, fold_change=1.5, changed_fraction=0.1,
+                           dropout=0.1)
 result = study.estimate_power(n=30, simulations=200)
 print(result)
 ```
@@ -67,7 +68,8 @@ print(result.power)
 
 ```python
 csf = op.Proteomics.from_reference("Bader2020")
-plan = op.plan_comparison(csf, fold_change=1.5, changed_fraction=0.1, dropout=0.1)
+plan = op.plan_comparison(csf, fold_change=1.5, changed_fraction=0.1,
+                          dropout=0.1)
 answer = plan.estimate_sample_size(simulations=200)
 print(answer.summarize())
 ```
